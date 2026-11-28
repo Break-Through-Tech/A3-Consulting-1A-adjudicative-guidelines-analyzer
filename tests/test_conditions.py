@@ -450,5 +450,29 @@ def test_condition_problems_flags_bad_codes_spans_and_quotes():
     assert probs_quote["bad_quotes"][0]["custom_id"] == "run-0"
 
 
+def test_condition_problems_reads_a_crlf_quote_as_its_lf_text():
+    # A core.autocrlf checkout stores the line break inside a quoted CSV field as \r\n.
+    import pandas as pd
+    from src.validate import condition_problems
+
+    text = "ANALYSIS The judge applied AG ¶ 20(b)\nto the medical debt."
+    url = "https://example.com/case-1"
+    df = pd.DataFrame([{"case_number": "20-00001", "source_url": url, "full_text": text}])
+    cases = pd.DataFrame([{"custom_id": "run-0", "source_url": url}])
+    start = text.index("AG ¶ 20(b)")
+    end = text.index(" medical")
+    crlf_quote = text[start:end].replace("\n", "\r\n")
+    assert "\r\n" in crlf_quote
+
+    def problems(offset):
+        kept = pd.DataFrame([{"custom_id": "run-0", "code": "AG ¶ 20(b)",
+                              "start": start + offset, "end": end + offset, "quote": crlf_quote}])
+        return condition_problems(df, extractor=lambda r: [], kept=kept, cases=cases)
+
+    assert problems(0)["bad_quotes"] == []
+    shifted = problems(1)["bad_quotes"]
+    assert len(shifted) == 1 and shifted[0]["start"] == start + 1
+
+
 if __name__ == "__main__":
     raise SystemExit(run_module(dict(globals()), "conditions"))

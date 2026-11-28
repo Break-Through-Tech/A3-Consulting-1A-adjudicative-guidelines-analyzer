@@ -311,6 +311,10 @@ def condition_problems(
             start = row.get("start")
             end = row.get("end")
             quote = row.get("quote")
+            # A checkout with core.autocrlf turns the line breaks inside quoted CSV
+            # fields into \r\n, while full_text has \n. Compare with the \n form.
+            if isinstance(quote, str):
+                quote = quote.replace("\r\n", "\n")
             valid_offsets = (
                 ft is not None
                 and pd.notna(start)
