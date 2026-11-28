@@ -13,6 +13,11 @@ from __future__ import annotations
 import traceback
 from typing import Callable
 
+try:
+    import pytest
+except ImportError:
+    pytest = None
+
 _PARAM_ATTR = "_params"
 
 
@@ -30,6 +35,9 @@ def parametrize(argnames: str, argvalues: list) -> Callable:
             values = value if isinstance(value, tuple) else (value,)
             cases.append(dict(zip(names, values)))
         setattr(func, _PARAM_ATTR, getattr(func, _PARAM_ATTR, []) + cases)
+        if pytest is not None:
+            pt_values = [c[names[0]] for c in cases] if len(names) == 1 else argvalues
+            return pytest.mark.parametrize(argnames, pt_values)(func)
         return func
 
     return decorator

@@ -15,7 +15,6 @@ at-issue threshold from results/heads/modernbert-4096/calibration.json.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 from functools import lru_cache
@@ -68,8 +67,10 @@ def _load(path: str):
 
 
 def _calibration() -> tuple[dict, str]:
+    from src.schema import calibration_digest
+
     raw = CALIBRATION.read_bytes()
-    return json.loads(raw), hashlib.sha256(raw).hexdigest()[:12]
+    return json.loads(raw), calibration_digest(raw)
 
 
 def logits(texts: list[str], batch_size: int = 1):

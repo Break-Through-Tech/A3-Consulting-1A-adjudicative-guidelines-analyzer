@@ -381,5 +381,98 @@ def test_context_refuses_a_span_outside_the_text():
     raise AssertionError("a span past the end was accepted")
 
 
+def test_condition_problems_flags_bad_codes_spans_and_quotes():
+    import pandas as pd
+    from src.validate import condition_problems
+
+    text = "ANALYSIS The judge applied AG ¶ 20(b) to the medical debt."
+    url = "https://example.com/case-1"
+    df = pd.DataFrame([{
+        "case_number": "20-00001",
+        "source_url": url,
+        "full_text": text,
+    }])
+    cases = pd.DataFrame([{"custom_id": "run-0", "source_url": url}])
+    start = text.index("AG ¶ 20(b)")
+    end = start + len("AG ¶ 20(b)")
+
+    # Clean baseline: valid code, valid span, exact quote
+    kept_ok = pd.DataFrame([{
+        "custom_id": "run-0",
+        "code": "AG ¶ 20(b)",
+        "start": start,
+        "end": end,
+        "quote": text[start:end],
+    }])
+    probs_ok = condition_problems(
+        df,
+        extractor=lambda r: [{"code": "AG ¶ 20(b)", "start": start, "end": end}],
+        kept=kept_ok,
+        cases=cases,
+    )
+    assert probs_ok == {"bad_codes": [], "bad_spans": [], "bad_quotes": []}
+
+    # Negative case 1: invented AG ¶ 20(z) code
+    probs_code = condition_problems(
+        df,
+        extractor=lambda r: [{"code": "AG ¶ 20(z)", "start": start, "end": end}],
+        kept=kept_ok,
+        cases=cases,
+    )
+    assert len(probs_code["bad_codes"]) == 1
+    assert probs_code["bad_codes"][0]["code"] == "AG ¶ 20(z)"
+
+    # Negative case 2: hit whose end is past the text
+    probs_span = condition_problems(
+        df,
+        extractor=lambda r: [{"code": "AG ¶ 20(b)", "start": start, "end": len(text) + 5}],
+        kept=kept_ok,
+        cases=cases,
+    )
+    assert len(probs_span["bad_spans"]) == 1
+    assert probs_span["bad_spans"][0]["end"] == len(text) + 5
+
+    # Negative case 3: kept LLM quote shifted by one character
+    kept_shifted = pd.DataFrame([{
+        "custom_id": "run-0",
+        "code": "AG ¶ 20(b)",
+        "start": start + 1,
+        "end": end + 1,
+        "quote": text[start:end],
+    }])
+    probs_quote = condition_problems(
+        df,
+        extractor=lambda r: [{"code": "AG ¶ 20(b)", "start": start, "end": end}],
+        kept=kept_shifted,
+        cases=cases,
+    )
+    assert len(probs_quote["bad_quotes"]) == 1
+    assert probs_quote["bad_quotes"][0]["custom_id"] == "run-0"
+
+
+def test_condition_problems_reads_a_crlf_quote_as_its_lf_text():
+    # A core.autocrlf checkout stores the line break inside a quoted CSV field as \r\n.
+    import pandas as pd
+    from src.validate import condition_problems
+
+    text = "ANALYSIS The judge applied AG ¶ 20(b)\nto the medical debt."
+    url = "https://example.com/case-1"
+    df = pd.DataFrame([{"case_number": "20-00001", "source_url": url, "full_text": text}])
+    cases = pd.DataFrame([{"custom_id": "run-0", "source_url": url}])
+    start = text.index("AG ¶ 20(b)")
+    end = text.index(" medical")
+    crlf_quote = text[start:end].replace("\n", "\r\n")
+    assert "\r\n" in crlf_quote
+
+    def problems(offset):
+        kept = pd.DataFrame([{"custom_id": "run-0", "code": "AG ¶ 20(b)",
+                              "start": start + offset, "end": end + offset, "quote": crlf_quote}])
+        return condition_problems(df, extractor=lambda r: [], kept=kept, cases=cases)
+
+    assert problems(0)["bad_quotes"] == []
+    shifted = problems(1)["bad_quotes"]
+    assert len(shifted) == 1 and shifted[0]["start"] == start + 1
+
+
 if __name__ == "__main__":
     raise SystemExit(run_module(dict(globals()), "conditions"))
