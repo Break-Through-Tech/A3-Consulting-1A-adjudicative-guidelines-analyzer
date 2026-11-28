@@ -1,14 +1,15 @@
 """Compare composed and directly-trained GRANTED/DENIED predictions.
 
-The composed recommendation uses the 13 frozen-split guideline heads:
+The composed recommendations use either TF-IDF or ModernBERT guideline heads:
 DENIED when at least one head predicts AGAINST, GRANTED otherwise.
 
 The direct recommendation trains a separate TF-IDF + logistic outcome head.
-Both are evaluated once on test and broken out by citation regime.
+All methods are evaluated once on test and broken out by citation regime.
 """
 from __future__ import annotations
 
 import sys
+import json
 from pathlib import Path
 
 import numpy as np
@@ -97,11 +98,45 @@ def decode_predictions(probabilities: np.ndarray, threshold: float) -> np.ndarra
     return predictions
 
 
+def compose_published_heads(
+    test_urls: pd.Series,
+    probabilities: pd.DataFrame,
+    thresholds: dict[str, float],
+) -> dict[str, np.ndarray]:
+    if test_urls.duplicated().any():
+        raise ValueError("Test source_url values must be unique")
+    if probabilities["source_url"].duplicated().any():
+        raise ValueError("Published head source_url values must be unique")
+    if probabilities["split"].ne("test").any():
+        raise ValueError("Published head probabilities must contain only test rows")
+
+    test_probabilities = pd.DataFrame({"source_url": test_urls}).merge(
+        probabilities,
+        on="source_url",
+        how="left",
+        validate="one_to_one",
+        indicator=True,
+    )
+    if test_probabilities["_merge"].ne("both").any():
+        missing = int(test_probabilities["_merge"].ne("both").sum())
+        raise ValueError(f"Published head probabilities are missing {missing} test cases")
+
+    predictions: dict[str, np.ndarray] = {}
+    for code in config.GUIDELINE_CODES:
+        predictions[code] = decode_predictions(
+            test_probabilities[[f"p_not_at_issue_{code}", f"p_for_{code}", f"p_against_{code}"]]
+            .to_numpy(),
+            thresholds[code],
+        )
+    return predictions
+
+
 def main() -> None:
     df = load_cases(
         pool=True,
         columns=[
             "case_number",
+            "source_url",
             "guidelines",
             "guideline_findings",
             "guideline_regime",
@@ -160,31 +195,45 @@ def main() -> None:
             val_probabilities,
         )
 
-        test_targets = targets.iloc[test_positions]
-        test_known = test_targets.notna().to_numpy()
-        test_probabilities = aligned_probabilities(model, x_test[test_known])
-        test_predictions = decode_predictions(test_probabilities, threshold)
-
-        full_test_predictions = np.full(int(test_mask.sum()), "NOT_AT_ISSUE", dtype=object)
-        full_test_predictions[np.flatnonzero(test_known)] = test_predictions
-        composed_predictions[code] = full_test_predictions
+        test_probabilities = aligned_probabilities(model, x_test)
+        composed_predictions[code] = decode_predictions(test_probabilities, threshold)
 
     test_df = df.loc[test_mask].reset_index(drop=True)
-    composed = compose_outcomes(composed_predictions)
-    test_df["composed_prediction"] = composed
+    test_df["composed_tfidf_prediction"] = compose_outcomes(composed_predictions)
+
+    heads_dir = PROJECT_ROOT / "results" / "heads" / "modernbert-4096"
+    published_test = pd.read_parquet(heads_dir / "test_probabilities.parquet")
+    with (heads_dir / "calibration.json").open(encoding="utf-8") as calibration_file:
+        calibration = json.load(calibration_file)
+    modernbert_predictions = compose_published_heads(
+        test_df["source_url"],
+        published_test,
+        {
+            code: float(calibration[code]["at_issue_threshold"])
+            for code in config.GUIDELINE_CODES
+        },
+    )
+    test_df["composed_modernbert_4096_prediction"] = compose_outcomes(
+        modernbert_predictions
+    )
 
     direct_model = LogisticRegression(max_iter=1000, class_weight="balanced")
     y_direct_train = df.loc[train_mask, "outcome"]
     direct_model.fit(x_train, y_direct_train)
     direct = direct_model.predict(x_test)
-    test_df["direct_prediction"] = direct
+    test_df["direct_tfidf_prediction"] = direct
     test_df["true_outcome"] = test_df["outcome"]
 
     comparison_rows: list[dict[str, object]] = []
-    for method in ("composed", "direct"):
+    methods = (
+        ("composed_modernbert_4096", "composed_modernbert_4096_prediction"),
+        ("composed_tfidf", "composed_tfidf_prediction"),
+        ("direct_tfidf", "direct_tfidf_prediction"),
+    )
+    for method, prediction_column in methods:
         for regime, regime_df in test_df.groupby("guideline_regime", dropna=False):
             regime_name = "missing" if pd.isna(regime) else str(regime)
-            y_pred = regime_df[f"{method}_prediction"].to_numpy()
+            y_pred = regime_df[prediction_column].to_numpy()
             comparison_rows.append(
                 {
                     "method": method,
@@ -195,7 +244,7 @@ def main() -> None:
 
         overall = outcome_metrics(
             test_df["outcome"],
-            test_df[f"{method}_prediction"].to_numpy(),
+            test_df[prediction_column].to_numpy(),
         )
         comparison_rows.append(
             {
@@ -213,9 +262,9 @@ def main() -> None:
     print(comparison.to_string(index=False, float_format=lambda value: f"{value:.3f}"))
     print(f"\nMetrics saved to {comparison_path}")
 
-    for method in ("composed", "direct"):
-        y_pred = test_df[f"{method}_prediction"].to_numpy()
-        print(f"\n=== {method.title()} confusion matrix (rows=true, cols=predicted) ===")
+    for method, prediction_column in methods:
+        y_pred = test_df[prediction_column].to_numpy()
+        print(f"\n=== {method} confusion matrix (rows=true, cols=predicted) ===")
         print(
             pd.DataFrame(
                 confusion_matrix(test_df["outcome"], y_pred, labels=list(OUTCOME_CLASSES)),
