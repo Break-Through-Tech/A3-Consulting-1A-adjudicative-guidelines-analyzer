@@ -192,5 +192,62 @@ def test_50_query_test_set_structure():
         assert g_counts.get(g, 0) == (n_ag + n_for), f"Guideline {g} count mismatch: {g_counts.get(g, 0)} vs expected {n_ag + n_for}"
 
 
+def test_relevance_rules():
+    from src.query_set import is_precedent_relevant
+
+    query = {
+        "case_number": "20-00001",
+        "source_url": "https://example.com/q",
+        "guidelines": ["F", "E"],
+        "guideline_findings": {"F": "AGAINST", "E": "FOR"},
+        "outcome": "DENIED",
+    }
+
+    # Shared guideline with same ruling -> relevant
+    assert is_precedent_relevant(query, {
+        "case_number": "20-00002",
+        "source_url": "https://example.com/c1",
+        "guidelines": ["F"],
+        "guideline_findings": {"F": "AGAINST"},
+        "outcome": "DENIED",
+    })
+
+    # Negative case: shared guideline with opposite ruling -> not relevant
+    assert not is_precedent_relevant(query, {
+        "case_number": "20-00003",
+        "source_url": "https://example.com/c2",
+        "guidelines": ["F"],
+        "guideline_findings": {"F": "FOR"},
+        "outcome": "GRANTED",
+    })
+
+    # Negative case: same outcome with no ruling on the shared guideline -> not relevant
+    assert not is_precedent_relevant(query, {
+        "case_number": "20-00004",
+        "source_url": "https://example.com/c3",
+        "guidelines": ["F"],
+        "guideline_findings": {},
+        "outcome": "DENIED",
+    })
+
+    # Negative case: query case itself -> not relevant
+    assert not is_precedent_relevant(query, {
+        "case_number": "20-00001",
+        "source_url": "https://example.com/q",
+        "guidelines": ["F", "E"],
+        "guideline_findings": {"F": "AGAINST", "E": "FOR"},
+        "outcome": "DENIED",
+    })
+
+    # Negative case: no shared guideline -> not relevant
+    assert not is_precedent_relevant(query, {
+        "case_number": "20-00005",
+        "source_url": "https://example.com/c4",
+        "guidelines": ["B"],
+        "guideline_findings": {"B": "AGAINST"},
+        "outcome": "DENIED",
+    })
+
+
 if __name__ == "__main__":
     raise SystemExit(run_module(dict(globals()), "retrieval tests"))

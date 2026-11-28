@@ -3,17 +3,14 @@
 Builds and evaluates the 50-query test set for precedent retrieval (Task 13 milestone).
 Queries are drawn exclusively from the held-out test split (Challenge_Data/splits.parquet),
 stratified across all 12 test guidelines (B through M), both directions (FOR and AGAINST),
-and decision regimes (SEAD-4 and Directive 5220.6).
+and all three decision regimes (SEAD-4, Directive 5220.6, and unknown).
 
 Relevance Definition (established strictly beforehand):
-    A candidate precedent counts as relevant to a query iff:
+    A candidate precedent is relevant only when:
     1. It is not the query case itself (source_url / case_number differs).
     2. It shares at least one guideline with the query (set intersection non-empty).
-    3. The direction on the shared guideline(s) matches:
-       - If per-guideline formal rulings are present, the candidate agrees with the query's
-         direction (FOR vs. AGAINST) on at least one shared guideline.
-       - Otherwise, the candidate's overall finding direction matches the query's finding direction
-         (DENIED/REVOKED maps to AGAINST, GRANTED maps to FOR).
+    3. It has the same FOR or AGAINST ruling as the query on at least one shared guideline.
+       A candidate with no ruling on any shared guideline is not relevant.
 """
 from __future__ import annotations
 
@@ -47,16 +44,32 @@ STRATIFICATION_TARGETS: dict[str, tuple[int, int]] = {
 }
 
 RELEVANCE_DEFINITION = (
-    "A precedent counts as relevant when it shares the guidelines and direction of the query. "
-    "Specifically: (1) candidate != query, (2) len(set(candidate.guidelines) & set(query.guidelines)) > 0, "
-    "and (3) the formal finding direction (FOR/AGAINST) on the shared guideline(s) matches the query direction."
+    "A candidate precedent is relevant only when it is not the query case itself, "
+    "shares at least one guideline with the query, and has the same FOR or AGAINST ruling "
+    "as the query on at least one shared guideline. A candidate with no ruling on any "
+    "shared guideline is not relevant."
 )
+
+
+def _load_findings_by_url() -> dict[str, dict[str, str]]:
+    """Load per-guideline formal findings keyed by source_url, dropping None values."""
+    df = load_cases(columns=["source_url", "guideline_findings"])
+    out: dict[str, dict[str, str]] = {}
+    for url, findings in zip(df["source_url"], df["guideline_findings"]):
+        if isinstance(findings, dict):
+            cleaned = {k: v for k, v in findings.items() if v is not None}
+            if cleaned:
+                out[url] = cleaned
+    return out
 
 
 def is_precedent_relevant(query: dict[str, Any], candidate: dict[str, Any]) -> bool:
     """Evaluate whether a candidate precedent is relevant to a query under the predefined criteria."""
     # Rule 1: A case cannot cite itself as a past precedent
-    if candidate.get("source_url") == query.get("source_url") or candidate.get("case_number") == query.get("case_number"):
+    if (
+        (candidate.get("source_url") and candidate.get("source_url") == query.get("source_url"))
+        or (candidate.get("case_number") and candidate.get("case_number") == query.get("case_number"))
+    ):
         return False
 
     q_guidelines = set(query.get("guidelines") or [])
@@ -67,28 +80,15 @@ def is_precedent_relevant(query: dict[str, Any], candidate: dict[str, Any]) -> b
     if not shared:
         return False
 
-    # Rule 3: Direction match
-    # Check per-guideline formal findings if available
+    # Rule 3: Same FOR or AGAINST ruling on at least one shared guideline (no outcome fallback)
     q_findings = query.get("guideline_findings") or {}
     c_findings = candidate.get("guideline_findings") or {}
 
-    matching_findings = [
-        g for g in shared
-        if q_findings.get(g) and c_findings.get(g) and q_findings.get(g) == c_findings.get(g)
-    ]
-    if matching_findings:
-        return True
-
-    # Fallback to overall direction alignment
-    q_dir = query.get("direction")
-    if not q_dir:
-        q_dir = "AGAINST" if query.get("outcome") in ["DENIED", "REVOKED"] else "FOR"
-
-    c_dir = candidate.get("direction")
-    if not c_dir:
-        c_dir = "AGAINST" if candidate.get("outcome") in ["DENIED", "REVOKED"] else "FOR"
-
-    return q_dir == c_dir
+    return any(
+        q_findings.get(g) in ("FOR", "AGAINST")
+        and c_findings.get(g) == q_findings.get(g)
+        for g in shared
+    )
 
 
 def build_50_query_test_set(output_path: Path = QUERY_SET_PATH, seed: int = 42) -> list[dict[str, Any]]:
@@ -242,6 +242,7 @@ def evaluate_retrieval_benchmark(
     if modes is None:
         modes = ["hybrid", "dense", "bm25"]
 
+    findings_by_url = _load_findings_by_url()
     results: dict[str, dict[str, float]] = {}
 
     for mode in modes:
@@ -258,6 +259,8 @@ def evaluate_retrieval_benchmark(
 
             # Filter out self-match if present
             clean_hits = [h for h in hits if h["source_url"] != q["source_url"] and h["case_number"] != q["case_number"]][:top_k]
+            for h in clean_hits:
+                h["guideline_findings"] = findings_by_url.get(h["source_url"], {})
 
             relevant_flags = [is_precedent_relevant(q, h) for h in clean_hits]
 
@@ -307,6 +310,7 @@ def export_team_annotation_tasks(
     queries: list[dict[str, Any]] | None = None,
     output_json: Path = config.OUT_DIR / "retrieval_annotation_tasks.json",
     output_md: Path = config.OUT_DIR / "retrieval_annotation_tasks.md",
+    output_csv: Path = config.OUT_DIR / "retrieval_relevance_sheet.csv",
 ) -> dict[str, Any]:
     """Export top-5 hybrid search hits for all 50 test queries partitioned across 4 teammates.
 
@@ -319,6 +323,8 @@ def export_team_annotation_tasks(
     if queries is None:
         queries = load_query_set()
 
+    findings_by_url = _load_findings_by_url()
+
     assignments = {
         "Aryan": queries[0:13],
         "Brian": queries[13:25],
@@ -327,11 +333,10 @@ def export_team_annotation_tasks(
     }
 
     team_export: dict[str, list[dict[str, Any]]] = {}
+    sheet_rows: list[dict[str, Any]] = []
     md_lines: list[str] = [
         "# Milestone #3 Task 6: Precedent Retrieval Relevance Labeling\n",
-        "**Relevance Standard:** A precedent is relevant (`1`) if it is not the query case itself, ",
-        "shares at least one guideline with the query, and agrees with the query's formal direction (FOR / AGAINST).\n",
-        "Otherwise mark `0`.\n",
+        f"**Relevance Standard:** {RELEVANCE_DEFINITION} Mark `1` if relevant, otherwise `0`.\n",
     ]
 
     for member, member_queries in assignments.items():
@@ -342,18 +347,24 @@ def export_team_annotation_tasks(
             hits = retriever.search(q["query_text"], top_k=7, mode="hybrid", highlight_paragraph=True)
             clean_hits = [h for h in hits if h["source_url"] != q["source_url"] and h["case_number"] != q["case_number"]][:5]
 
+            q_guidelines = q.get("guidelines") or []
+            q_findings = q.get("guideline_findings") or {}
+            q_findings_str = "; ".join(f"{g} {d}" for g, d in q_findings.items() if d)
+            q_case_formula = f'=HYPERLINK("{q["source_url"]}","{q["case_number"]}")'
+
             candidates_data = []
             md_lines.append(f"### Query `{q['query_id']}` (Case {q['case_number']})")
             md_lines.append(f"- **Primary Guideline:** `{q['primary_guideline']}` | **Direction:** `{q['direction']}` | **Regime:** `{q['guideline_regime']}`")
             md_lines.append(f"- **Fact Pattern:** \"{q['query_text'][:250]}...\"\n")
-            md_lines.append("| Rank | Case Number | Guidelines | Outcome | Score (RRF) | Rule Match | Human Label [0/1] | Notes |")
-            md_lines.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
+            md_lines.append("| Rank | Case Number | Guidelines | Outcome | Score (RRF) | Human Label [0/1] | Notes |")
+            md_lines.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
 
             for rank, c in enumerate(clean_hits, 1):
+                c["guideline_findings"] = findings_by_url.get(c["source_url"], {})
                 rule_match = 1 if is_precedent_relevant(q, c) else 0
                 g_str = ",".join(c.get("guidelines") or [])
                 md_lines.append(
-                    f"| {rank} | [{c['case_number']}]({c['source_url']}) | {g_str} | {c['outcome']} | {c['score']:.4f} | {rule_match} | [ ] | |"
+                    f"| {rank} | [{c['case_number']}]({c['source_url']}) | {g_str} | {c['outcome']} | {c['score']:.4f} | [ ] | |"
                 )
                 candidates_data.append({
                     "rank": rank,
@@ -367,6 +378,20 @@ def export_team_annotation_tasks(
                     "rule_relevant": rule_match,
                     "human_label": None,
                 })
+                sheet_rows.append({
+                    "query_id": q["query_id"],
+                    "reviewer": member,
+                    "query_case": q_case_formula,
+                    "query_guidelines": ", ".join(q_guidelines),
+                    "query_findings": q_findings_str,
+                    "regime": q.get("guideline_regime", ""),
+                    "rank": rank,
+                    "precedent_case": f'=HYPERLINK("{c["source_url"]}","{c["case_number"]}")',
+                    "relevant": "",
+                    "notes": "",
+                    "query_url": q["source_url"],
+                    "precedent_url": c["source_url"],
+                })
 
             md_lines.append("")
             team_export[member].append({
@@ -374,7 +399,7 @@ def export_team_annotation_tasks(
                 "case_number": q["case_number"],
                 "source_url": q["source_url"],
                 "primary_guideline": q["primary_guideline"],
-                "guidelines": q.get("guidelines") or [],
+                "guidelines": q_guidelines,
                 "direction": q["direction"],
                 "query_text": q["query_text"],
                 "candidates": candidates_data,
@@ -387,7 +412,23 @@ def export_team_annotation_tasks(
     with open(output_md, "w", encoding="utf-8") as f:
         f.write("\n".join(md_lines))
 
-    print(f"Exported annotation tasks to {output_json} and {output_md}")
+    sheet_cols = [
+        "query_id",
+        "reviewer",
+        "query_case",
+        "query_guidelines",
+        "query_findings",
+        "regime",
+        "rank",
+        "precedent_case",
+        "relevant",
+        "notes",
+        "query_url",
+        "precedent_url",
+    ]
+    pd.DataFrame(sheet_rows, columns=sheet_cols).to_csv(output_csv, index=False)
+
+    print(f"Exported annotation tasks to {output_json}, {output_md}, and {output_csv}")
     return team_export
 
 
