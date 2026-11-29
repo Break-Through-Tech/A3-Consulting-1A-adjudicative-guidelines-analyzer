@@ -105,8 +105,7 @@ def apply_view(
     view = df
     if tier != "all":
         view = view[view["label_source"] == tier]
-    if regimes:
-        view = view[view["guideline_regime"].isin(regimes)]
+    view = view[view["guideline_regime"].isin(regimes)]
     undated = int(view["decision_year"].isna().sum())
     dated = view["decision_year"].between(year_min, year_max)
     return view.loc[dated].copy(), undated
