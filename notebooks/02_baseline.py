@@ -38,6 +38,19 @@ TEXT_COL = "text_features"
 SPLITS = ("train", "val", "test")
 
 
+def fit_baseline(X_train, y_train):
+    """Fit the vectorizer and the classifier. tests/test_leakage.py calls this too."""
+    print("\nVectorizing...")
+    vec = TfidfVectorizer(max_features=20000, ngram_range=(1, 2), min_df=2)
+    Xtr = vec.fit_transform(X_train)
+    print(f"  {Xtr.shape[1]:,} features")
+
+    print("Fitting...")
+    clf = LogisticRegression(max_iter=1000, class_weight="balanced")
+    clf.fit(Xtr, y_train)
+    return vec, clf
+
+
 def main():
     df = load_cases(
         pool=True,
@@ -78,17 +91,8 @@ def main():
     X_train, y_train = train[TEXT_COL], train["outcome"]
     X_test, y_test = test[TEXT_COL], test["outcome"]
 
-    print("\nVectorizing...")
-    vec = TfidfVectorizer(max_features=20000, ngram_range=(1, 2), min_df=2)
-    Xtr = vec.fit_transform(X_train)
-    Xte = vec.transform(X_test)
-    print(f"  {Xtr.shape[1]:,} features")
-
-    print("Fitting...")
-    clf = LogisticRegression(max_iter=1000, class_weight="balanced")
-    clf.fit(Xtr, y_train)
-
-    preds = clf.predict(Xte)
+    vec, clf = fit_baseline(X_train, y_train)
+    preds = clf.predict(vec.transform(X_test))
 
     # A model that always guesses the majority class is the bar to beat.
     baseline = y_test.value_counts(normalize=True).max()
