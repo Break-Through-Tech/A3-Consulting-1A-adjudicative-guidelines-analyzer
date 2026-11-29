@@ -608,6 +608,8 @@ _FALLBACK_COLUMNS = (
 def _has(row, name: str) -> bool:
     if isinstance(row, dict):
         return name in row
+    if isinstance(row, tuple):
+        return hasattr(row, name)     # an itertuples row, whose .index is a method
     try:
         return name in row.index
     except AttributeError:
