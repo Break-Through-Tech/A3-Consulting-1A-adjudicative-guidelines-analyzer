@@ -2,11 +2,15 @@
 
 ## What this is
 
+<!-- Sam writes this section. -->
+
 This project reads DOHA security clearance decisions and estimates which SEAD-4 guidelines are at issue and
 which way each goes. It is a Break Through Tech AI Studio project for A3 Consulting, and it doesn't decide a
 clearance.
 
 ## Quickstart
+
+<!-- Sam writes this section. -->
 
 Use Python 3.14 and run these from the repo root. The last command needs the analyzer app, which is not
 merged yet.

@@ -10,7 +10,7 @@ Every guideline metric uses the judge-ruled `guideline_findings` labels, never t
 these labels from each decision's formal findings. The extraction scores use the rule-based extractor as
 truth instead. The outcome comparison uses the case outcome.
 
-A pair with no FOR or AGAINST direction stays out of the metrics. The check that will measure the labels is
+A guideline that is at issue with no FOR or AGAINST ruling stays out of the metrics. The check that will measure the labels is
 described in [LABEL_CHECK.md](Challenge_Data/LABEL_CHECK.md).
 
 The label check accuracy goes here. `TODO(S4.1) label check accuracy and 95% interval from R2.1`
@@ -175,7 +175,7 @@ direction for each guideline. These numbers come from
 | unknown | 264 | TF-IDF direct | 0.773 | 0.772 |
 
 ModernBERT-4096 composed has the best overall accuracy. Direct beats TF-IDF composed in sead4 and
-directive, and they tie in unknown. On accuracy, direct leads ModernBERT-4096 composed only in directive, by
+directive, and they tie on accuracy in unknown. On accuracy, direct leads ModernBERT-4096 composed only in directive, by
 0.003. The full text is in
 [composed_vs_direct_outcome_results.txt](composed_vs_direct_outcome_results.txt).
 
