@@ -286,8 +286,8 @@ def test_compose_outcomes_handles_parallel_head_arrays():
 def _published_head_rows(source_url: str, against_code: str | None = None) -> pd.DataFrame:
     row: dict[str, object] = {"source_url": source_url, "split": "test"}
     for code in config.GUIDELINE_CODES:
-        row[f"p_for_{code}"] = 0.2
-        row[f"p_against_{code}"] = 0.2
+        row[f"p_for_{code}"] = 0.1
+        row[f"p_against_{code}"] = 0.3
     if against_code:
         row[f"p_for_{against_code}"] = 0.1
         row[f"p_against_{against_code}"] = 0.6
