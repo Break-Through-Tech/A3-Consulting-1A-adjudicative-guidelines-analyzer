@@ -1,0 +1,93 @@
+{
+  "A": {
+    "against_cutoff": 0.5,
+    "val_for": 0,
+    "val_against": 0,
+    "val_macro_f1_at_0_5": null,
+    "val_macro_f1_tuned": null
+  },
+  "B": {
+    "against_cutoff": 0.42,
+    "val_for": 220,
+    "val_against": 154,
+    "val_macro_f1_at_0_5": 0.6464393140357045,
+    "val_macro_f1_tuned": 0.6810750411667843
+  },
+  "C": {
+    "against_cutoff": 0.47,
+    "val_for": 85,
+    "val_against": 41,
+    "val_macro_f1_at_0_5": 0.6608851674641147,
+    "val_macro_f1_tuned": 0.6816114359974008
+  },
+  "D": {
+    "against_cutoff": 0.7,
+    "val_for": 13,
+    "val_against": 50,
+    "val_macro_f1_at_0_5": 0.4814814814814815,
+    "val_macro_f1_tuned": 0.6111111111111112
+  },
+  "E": {
+    "against_cutoff": 0.55,
+    "val_for": 318,
+    "val_against": 541,
+    "val_macro_f1_at_0_5": 0.7467422944244483,
+    "val_macro_f1_tuned": 0.7484954777365491
+  },
+  "F": {
+    "against_cutoff": 0.56,
+    "val_for": 632,
+    "val_against": 1119,
+    "val_macro_f1_at_0_5": 0.878262284365978,
+    "val_macro_f1_tuned": 0.8840494671092167
+  },
+  "G": {
+    "against_cutoff": 0.67,
+    "val_for": 85,
+    "val_against": 117,
+    "val_macro_f1_at_0_5": 0.6969601263324121,
+    "val_macro_f1_tuned": 0.7365325458348714
+  },
+  "H": {
+    "against_cutoff": 0.5,
+    "val_for": 131,
+    "val_against": 248,
+    "val_macro_f1_at_0_5": 0.7706766621875418,
+    "val_macro_f1_tuned": 0.7706766621875418
+  },
+  "I": {
+    "against_cutoff": 0.73,
+    "val_for": 9,
+    "val_against": 17,
+    "val_macro_f1_at_0_5": 0.48468468468468473,
+    "val_macro_f1_tuned": 0.6533333333333333
+  },
+  "J": {
+    "against_cutoff": 0.58,
+    "val_for": 123,
+    "val_against": 215,
+    "val_macro_f1_at_0_5": 0.6796675657942699,
+    "val_macro_f1_tuned": 0.7298108793137064
+  },
+  "K": {
+    "against_cutoff": 0.35,
+    "val_for": 13,
+    "val_against": 17,
+    "val_macro_f1_at_0_5": 0.475,
+    "val_macro_f1_tuned": 0.7285067873303167
+  },
+  "L": {
+    "against_cutoff": 0.18,
+    "val_for": 3,
+    "val_against": 2,
+    "val_macro_f1_at_0_5": 0.375,
+    "val_macro_f1_tuned": 0.8
+  },
+  "M": {
+    "against_cutoff": 0.51,
+    "val_for": 9,
+    "val_against": 19,
+    "val_macro_f1_at_0_5": 0.561877667140825,
+    "val_macro_f1_tuned": 0.6571428571428571
+  }
+}
