@@ -21,6 +21,11 @@ import pyarrow as pa  # noqa: E402
 import pyarrow.parquet as pq  # noqa: E402
 from _harness import parametrize, run_module  # noqa: E402
 from src import config, fields, labels, normalize, segment  # noqa: E402
+from src.outcome_comparison import (  # noqa: E402
+    compose_outcome,
+    compose_outcomes,
+    compose_published_heads,
+)
 
 
 # --- the two bugs that shipped ----------------------------------------------
@@ -261,6 +266,63 @@ def test_regime_detection():
     assert fields.extract_regime("cited under AG \u00b6 19(a)") == "sead4"
     assert fields.extract_regime("under E2.A2.1.2.1 of the Directive") == "directive"
     assert fields.extract_regime("no citation scheme present") == "unknown"
+
+
+# --- composed outcome --------------------------------------------------------
+
+def test_composed_outcome_is_denied_if_any_head_is_against():
+    assert compose_outcome({"F": "FOR", "E": "AGAINST"}) == "DENIED"
+    assert compose_outcome({"F": "FOR", "E": "NOT_AT_ISSUE"}) == "GRANTED"
+
+
+def test_compose_outcomes_handles_parallel_head_arrays():
+    predictions = compose_outcomes({
+        "F": ["FOR", "AGAINST", "NOT_AT_ISSUE"],
+        "E": ["NOT_AT_ISSUE", "FOR", "FOR"],
+    })
+    assert predictions.tolist() == ["GRANTED", "DENIED", "GRANTED"]
+
+
+def _published_head_rows(source_url: str, against_code: str | None = None) -> pd.DataFrame:
+    row: dict[str, object] = {"source_url": source_url, "split": "test"}
+    for code in config.GUIDELINE_CODES:
+        row[f"p_for_{code}"] = 0.1
+        row[f"p_against_{code}"] = 0.3
+    if against_code:
+        row[f"p_for_{against_code}"] = 0.1
+        row[f"p_against_{against_code}"] = 0.6
+    return pd.DataFrame([row])
+
+
+def test_published_heads_below_threshold_compose_to_granted():
+    url = "https://example.test/case"
+    probabilities = _published_head_rows(url)
+    thresholds = {code: 0.5 for code in config.GUIDELINE_CODES}
+    predictions = compose_published_heads(pd.Series([url]), probabilities, thresholds)
+    assert compose_outcomes(predictions).tolist() == ["GRANTED"]
+
+
+def test_one_published_against_head_composes_to_denied():
+    url = "https://example.test/case"
+    probabilities = _published_head_rows(url, against_code="F")
+    thresholds = {code: 0.5 for code in config.GUIDELINE_CODES}
+    predictions = compose_published_heads(pd.Series([url]), probabilities, thresholds)
+    assert compose_outcomes(predictions).tolist() == ["DENIED"]
+
+
+def test_published_heads_reject_missing_source_url():
+    probabilities = _published_head_rows("https://example.test/other")
+    thresholds = {code: 0.5 for code in config.GUIDELINE_CODES}
+    try:
+        compose_published_heads(
+            pd.Series(["https://example.test/missing"]),
+            probabilities,
+            thresholds,
+        )
+    except ValueError as exc:
+        assert "missing 1 test cases" in str(exc)
+    else:
+        raise AssertionError("Missing source_url should raise instead of matching by position")
 
 
 # --- shard schema ------------------------------------------------------------
