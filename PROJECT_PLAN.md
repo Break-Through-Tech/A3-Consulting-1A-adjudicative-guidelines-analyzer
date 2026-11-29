@@ -160,11 +160,12 @@ cite `AG ¶`. Implementing only the SEAD-4 patterns would silently drop 937 case
 the Directive-era Guideline F citation — it appears in only 0.30% of a 3,000-case sample of non-F
 decisions.
 
-The `unknown` cases are not citation-free. In their analysis and conclusions, 593 of the 931 (64%) cite a
+The `unknown` cases are not citation-free. In their analysis and conclusions, many cite a
 condition in a short form the patterns above miss — bare `20(a)` / `19(a)`, `¶ 20(a)` without `AG`,
 `MC 20(a)`, `DC 1` / `MC 3`, `FC MC 1`, or `Disqualifying Condition 1` — so `src/conditions.py` covers
 them too. `DC n` / `MC n` don't name their guideline, so they are tied to the F discussion by position and
-hand-checked before any coverage is claimed. The remaining 338 (36%) are a stated limitation.
+hand-checked before any coverage is claimed. With these forms, `python -m src.conditions` finds a
+condition in 669 of the 931 (72%). The remaining 262 (28%) are a stated limitation.
 
 ### Evidence and retrieval assets
 
