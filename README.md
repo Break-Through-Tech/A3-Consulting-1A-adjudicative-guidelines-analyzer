@@ -9,7 +9,7 @@ clearance.
 ## Quickstart
 
 Use Python 3.14 and run these from the repo root. The last command needs the analyzer app, which is not
-merged yet. `TODO(S4.1) app/analyzer.py from B1.2`
+merged yet.
 
 ```bash
 python -m pip install -r requirements.txt
