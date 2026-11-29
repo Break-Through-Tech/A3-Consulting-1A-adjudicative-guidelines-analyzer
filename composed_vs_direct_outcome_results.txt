@@ -42,10 +42,11 @@ GRANTED          193      996
 Conclusion
 ----------
 The ModernBERT-4096 composed prediction performs best overall (0.835 accuracy
-versus 0.824 for direct and 0.821 for TF-IDF composed). It leads in the SEAD-4
-and unknown regimes; direct is slightly higher in the directive regime.
-Therefore direct does not outperform composed predictions in every regime.
-The TF-IDF composed and direct predictions tie at 0.773 in the unknown regime.
+versus 0.824 for direct and 0.821 for TF-IDF composed). Direct beats TF-IDF
+composed in SEAD-4 (0.837 vs 0.833) and directive (0.775 vs 0.772), and ties
+in unknown (0.773 each). Against ModernBERT composed, direct leads only in the
+directive regime, by 0.003 (0.775 vs 0.772); ModernBERT leads in SEAD-4 and
+unknown. Thus direct does not outperform ModernBERT composed in every regime.
 
 Reproduction
 ------------

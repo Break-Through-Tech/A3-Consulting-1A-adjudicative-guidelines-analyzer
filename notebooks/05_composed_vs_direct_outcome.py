@@ -30,6 +30,7 @@ from src import config
 from src.dataset import load_cases
 from src.outcome_comparison import (
     OUTCOME_CLASSES,
+    compose_published_heads,
     compose_outcomes,
     outcome_metrics,
 )
@@ -95,39 +96,6 @@ def decode_predictions(probabilities: np.ndarray, threshold: float) -> np.ndarra
         "FOR",
         "AGAINST",
     )
-    return predictions
-
-
-def compose_published_heads(
-    test_urls: pd.Series,
-    probabilities: pd.DataFrame,
-    thresholds: dict[str, float],
-) -> dict[str, np.ndarray]:
-    if test_urls.duplicated().any():
-        raise ValueError("Test source_url values must be unique")
-    if probabilities["source_url"].duplicated().any():
-        raise ValueError("Published head source_url values must be unique")
-    if probabilities["split"].ne("test").any():
-        raise ValueError("Published head probabilities must contain only test rows")
-
-    test_probabilities = pd.DataFrame({"source_url": test_urls}).merge(
-        probabilities,
-        on="source_url",
-        how="left",
-        validate="one_to_one",
-        indicator=True,
-    )
-    if test_probabilities["_merge"].ne("both").any():
-        missing = int(test_probabilities["_merge"].ne("both").sum())
-        raise ValueError(f"Published head probabilities are missing {missing} test cases")
-
-    predictions: dict[str, np.ndarray] = {}
-    for code in config.GUIDELINE_CODES:
-        predictions[code] = decode_predictions(
-            test_probabilities[[f"p_not_at_issue_{code}", f"p_for_{code}", f"p_against_{code}"]]
-            .to_numpy(),
-            thresholds[code],
-        )
     return predictions
 
 
