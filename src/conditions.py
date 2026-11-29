@@ -800,6 +800,59 @@ def _hyperlink(url: str, label: str) -> str:
     return f'=HYPERLINK("{safe_url}","{safe_label}")'
 
 
+def _sample_numbered(df, regime: str | None = None) -> list[dict]:
+    """Every numbered citation in the pool, optionally one regime only."""
+    rows = []
+    for row in df.itertuples(index=False):
+        if regime is not None and row.guideline_regime != regime:
+            continue
+        text = row.full_text or ""
+        decided = _as_date(row.date)
+        for hit in extract_case(row):
+            if not hit.get("numbered"):
+                continue
+            before = text[max(0, hit["start"] - 200):hit["start"]]
+            after = text[hit["end"]:hit["end"] + 120]
+            context = " ".join(f"{before} {text[hit['start']:hit['end']]} {after}".split())
+            rows.append({
+                "case_number": row.case_number,
+                "date": "" if decided is None else decided.isoformat(),
+                "regime": row.guideline_regime,
+                "code": hit["code"],
+                "cited_as": " ".join(text[hit["start"]:hit["end"]].split()),
+                "context": context,
+            })
+    return rows
+
+
+def _write_numbered(path, rows) -> None:
+    import csv
+
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow([
+            "case_number",
+            "date",
+            "regime",
+            "code",
+            "cited_as",
+            "context",
+            "correct",
+            "notes",
+        ])
+        for row in rows:
+            writer.writerow([
+                row["case_number"],
+                row["date"],
+                row["regime"],
+                row["code"],
+                row["cited_as"],
+                row["context"],
+                "",
+                "",
+            ])
+
+
 def _write_samples(df) -> None:
     import csv
 
@@ -808,6 +861,7 @@ def _write_samples(df) -> None:
     out_dir = config.OUT_DIR
     cases_path = out_dir / "conditions_check_cases.csv"
     numbered_path = out_dir / "conditions_check_numbered.csv"
+    unknown_path = out_dir / "conditions_check_numbered_unknown.csv"
 
     frames = []
     for regime, count in (("sead4", 10), ("directive", 5), ("unknown", 5)):
@@ -844,50 +898,15 @@ def _write_samples(df) -> None:
                 row.source_url,
             ])
 
-    numbered = []
-    for row in df.itertuples(index=False):
-        text = row.full_text or ""
-        decided = _as_date(row.date)
-        for hit in extract_case(row):
-            if not hit.get("numbered"):
-                continue
-            before = text[max(0, hit["start"] - 200):hit["start"]]
-            after = text[hit["end"]:hit["end"] + 120]
-            context = " ".join(f"{before} {text[hit['start']:hit['end']]} {after}".split())
-            numbered.append({
-                "case_number": row.case_number,
-                "date": "" if decided is None else decided.isoformat(),
-                "regime": row.guideline_regime,
-                "code": hit["code"],
-                "cited_as": " ".join(text[hit["start"]:hit["end"]].split()),
-                "context": context,
-            })
+    numbered = _sample_numbered(df)
+    unknown = _sample_numbered(df, "unknown")
     chosen = pd.DataFrame(numbered).sample(n=30, random_state=42)
-    with numbered_path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.writer(handle)
-        writer.writerow([
-            "case_number",
-            "date",
-            "regime",
-            "code",
-            "cited_as",
-            "context",
-            "correct",
-            "notes",
-        ])
-        for row in chosen.itertuples(index=False):
-            writer.writerow([
-                row.case_number,
-                row.date,
-                row.regime,
-                row.code,
-                row.cited_as,
-                row.context,
-                "",
-                "",
-            ])
+    unknown_chosen = pd.DataFrame(unknown).sample(n=30, random_state=42)
+    _write_numbered(numbered_path, chosen.to_dict("records"))
+    _write_numbered(unknown_path, unknown_chosen.to_dict("records"))
     print(f"Wrote {cases_path}")
     print(f"Wrote {numbered_path}")
+    print(f"Wrote {unknown_path}")
 
 
 def main() -> None:
