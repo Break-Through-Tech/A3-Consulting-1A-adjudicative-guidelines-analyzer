@@ -2,6 +2,7 @@
 # For the GPU, install the CUDA build of torch first; the pin below accepts it:
 #   python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cu132
 altair==6.3.0
+altair==6.3.0
 anthropic==2.7.0
 faiss-cpu==1.15.1
 matplotlib==3.11.2

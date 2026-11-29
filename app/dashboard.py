@@ -128,9 +128,12 @@ def main() -> None:
     )
 
     st.title("DOHA security-clearance decisions")
-    st.caption(
-        "Outcomes by guideline, decision year, and citation regime. "
-        "Direction rates use only rulings that say FOR or AGAINST."
+    st.write(
+        "Counts of Defense Office of Hearings and Appeals decisions by guideline, "
+        "decision year, and citation regime. The year is the date of the decision, "
+        "not the year in the docket number. FOR and AGAINST rates use only rulings "
+        "that state a direction. Label tiers stay separate, and the last section "
+        "compares the stored values with the cleaned ones."
     )
 
     if view.empty:
@@ -163,20 +166,20 @@ def main() -> None:
     with left:
         st.altair_chart(
             outcome_by(named, "guideline", list("ABCDEFGHIJKLM")),
-            use_container_width=True,
+            width="stretch",
         )
         st.caption("By guideline. A decision that cites two guidelines is counted under both.")
     with right:
         by_year = cases.dropna(subset=["year"])
         st.altair_chart(
             outcome_by(by_year, "year", sorted(by_year["year"].unique())),
-            use_container_width=True,
+            width="stretch",
         )
         st.caption("By decision year. Each decision is counted once.")
 
     st.altair_chart(
         outcome_by(cases, "regime", [REGIME_LABELS[key] for key in REGIMES]),
-        use_container_width=True,
+        width="stretch",
     )
     st.caption("By citation regime. SEAD-4 and Directive 5220.6 number the rules differently.")
 
@@ -215,7 +218,7 @@ def main() -> None:
             )
             .properties(height=280)
         )
-        st.altair_chart(chart, use_container_width=True)
+        st.altair_chart(chart, width="stretch")
         table = stated[["guideline", "name", "against", "for", "stated"]].rename(columns={
             "guideline": "Guideline",
             "name": "Name",
@@ -223,7 +226,7 @@ def main() -> None:
             "for": "For",
             "stated": "Stated",
         })
-        st.dataframe(table, hide_index=True, use_container_width=True)
+        st.dataframe(table, hide_index=True, width="stretch")
 
     st.header("Label tiers")
     st.caption(
@@ -238,7 +241,7 @@ def main() -> None:
     st.dataframe(
         coverage[["label", "Cases", "Share"]].rename(columns={"label": "Tier"}),
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
     tier_chart = (
         alt.Chart(coverage)
@@ -250,7 +253,7 @@ def main() -> None:
         )
         .properties(height=240)
     )
-    st.altair_chart(tier_chart, use_container_width=True)
+    st.altair_chart(tier_chart, width="stretch")
 
     st.header("Before and after cleaning")
     st.caption(
@@ -303,8 +306,8 @@ def main() -> None:
         )
         .properties(height=280, title="Guidelines")
     )
-    st.altair_chart(outcome_chart, use_container_width=True)
-    st.altair_chart(guideline_chart, use_container_width=True)
+    st.altair_chart(outcome_chart, width="stretch")
+    st.altair_chart(guideline_chart, width="stretch")
     st.caption(
         "Guideline A collapses after cleaning because the old pattern treated paragraph 2, "
         "which almost every decision quotes, as Allegiance to the United States."
