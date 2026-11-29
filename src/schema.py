@@ -702,6 +702,15 @@ def _published(heads_dir: str, split: str):
     return frame
 
 
+def calibration_digest(raw: bytes) -> str:
+    """The first 12 hex digits of the sha256 of a calibration file, read with \\n line ends.
+
+    A checkout with core.autocrlf writes the file with \\r\\n, so the bytes on disk differ
+    between Windows and Linux for the same commit. Hashing the \\n form gives one digest.
+    """
+    return hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()[:12]
+
+
 def load_head_outputs(source_url: str, split: str, heads_dir: Path = HEADS_DIR) -> dict:
     """The published head probabilities and thresholds for one val or test case."""
     heads_dir = Path(heads_dir)
@@ -714,7 +723,7 @@ def load_head_outputs(source_url: str, split: str, heads_dir: Path = HEADS_DIR) 
     row = frame.loc[source_url]
     return {
         "model": heads_dir.name,
-        "calibration": f"results/heads/{heads_dir.name}/calibration.json sha256:{hashlib.sha256(raw).hexdigest()[:12]}",
+        "calibration": f"results/heads/{heads_dir.name}/calibration.json sha256:{calibration_digest(raw)}",
         "guidelines": {
             code: {
                 "p_not_at_issue": float(row[f"p_not_at_issue_{code}"]),

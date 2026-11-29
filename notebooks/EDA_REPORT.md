@@ -1,8 +1,8 @@
 # Exploratory Data Analysis Report
 ## DOHA Security Clearance Decisions Dataset
 
-**Date:** October 13, 2026  
-**Dataset:** Challenge_Data (30,517 cases)  
+**Date:** October 13, 2026
+**Dataset:** Challenge_Data (30,517 cases)
 **Analysis:** Outcome distribution, guideline frequency, text length characteristics
 
 ---
@@ -306,10 +306,10 @@ The frozen split keeps hearing-appeal pairs on the same side, keeps every guidel
 
 ### Data Quality Issues Resolved
 
-✓ Empty strings excluded from text analysis  
-✓ Label tiers separated in visualizations  
-✓ Formal rulings isolated for guideline statistics  
-✓ Accurate case counts throughout  
+✓ Empty strings excluded from text analysis
+✓ Label tiers separated in visualizations
+✓ Formal rulings isolated for guideline statistics
+✓ Accurate case counts throughout
 
 ---
 
@@ -330,4 +330,3 @@ The frozen split keeps hearing-appeal pairs on the same side, keeps every guidel
 - **Visualizations**: All charts regenerated with fixed analysis
 - **Runtime**: ~48 seconds on full dataset
 - **Dependencies**: pandas, numpy, matplotlib, seaborn
-

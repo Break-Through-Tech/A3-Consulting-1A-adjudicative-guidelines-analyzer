@@ -11,6 +11,7 @@ published head outputs.
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -386,6 +387,13 @@ def test_decode_matches_the_baseline_on_published_test_outputs():
         expected = baseline().decode_predictions(probs, threshold)
         ours = np.array([S.decode_status(p[1], p[2], threshold) for p in probs], dtype=object)
         assert (ours == expected).all(), code
+
+
+def test_calibration_digest_is_the_same_for_crlf_and_lf_checkouts():
+    raw = (S.HEADS_DIR / "calibration.json").read_bytes()
+    lf = raw.replace(b"\r\n", b"\n")
+    crlf = lf.replace(b"\n", b"\r\n")
+    assert S.calibration_digest(lf) == S.calibration_digest(crlf) == hashlib.sha256(lf).hexdigest()[:12]
 
 
 def test_committed_example_rebuilds_and_validates():

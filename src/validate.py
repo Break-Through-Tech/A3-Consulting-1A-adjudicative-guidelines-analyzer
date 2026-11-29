@@ -13,7 +13,13 @@ import sys
 
 import pandas as pd
 
-from src import config, dataset, segment
+from src import conditions, config, dataset, sead4_reference, segment
+
+_DIRECTIVE_F_CODES = frozenset(
+    [f"E2.A6.1.2.{i}" for i in range(1, 6)]
+    + [f"E2.A6.1.3.{i}" for i in range(1, 7)]
+)
+_VALID_CONDITION_CODES = sead4_reference.CODES | _DIRECTIVE_F_CODES
 
 # Phrases that must never survive into the model input. If any appear, the
 # section boundaries drifted and the outcome task is silently invalidated --
@@ -227,7 +233,104 @@ def run_checks(df: pd.DataFrame) -> list[tuple[str, bool, str]]:
         pmeta = pd.read_parquet(precedents_meta_path)
         check("precedents_metadata.parquet covers exactly 24,238 cases", len(pmeta) == 24238, f"{len(pmeta):,} rows found")
 
+    probs = condition_problems(df)
+    check(
+        "every extracted condition code is on the closed list",
+        len(probs["bad_codes"]) == 0,
+        f"{len(probs['bad_codes'])} bad hits",
+    )
+    check(
+        "every extracted condition span indexes full_text",
+        len(probs["bad_spans"]) == 0,
+        f"{len(probs['bad_spans'])} bad hits",
+    )
+    check(
+        "every kept LLM quote equals full_text[start:end]",
+        len(probs["bad_quotes"]) == 0,
+        f"{len(probs['bad_quotes'])} bad hits",
+    )
+
     return checks
+
+
+def condition_problems(
+    df: pd.DataFrame | None = None,
+    *,
+    extractor=None,
+    kept: pd.DataFrame | None = None,
+    cases: pd.DataFrame | None = None,
+) -> dict[str, list[dict]]:
+    """Return bad extracted condition codes, out-of-range spans, and mismatched LLM quotes."""
+    if df is None or "full_text" not in df.columns:
+        df = conditions._f_cases()
+    extract_fn = conditions.extract_case if extractor is None else extractor
+
+    bad_codes: list[dict] = []
+    bad_spans: list[dict] = []
+    bad_quotes: list[dict] = []
+    ft_by_url: dict[str, str] = {}
+
+    for row in df.to_dict("records"):
+        text = row.get("full_text") or ""
+        url = row.get("source_url")
+        if url is not None:
+            ft_by_url[url] = text
+        text_len = len(text)
+        for hit in extract_fn(row):
+            code = hit.get("code")
+            if code not in _VALID_CONDITION_CODES:
+                bad_codes.append({
+                    "case_number": row.get("case_number"),
+                    "source_url": url,
+                    "code": code,
+                })
+            start = hit.get("start")
+            end = hit.get("end")
+            if not (isinstance(start, int) and isinstance(end, int) and 0 <= start < end <= text_len):
+                bad_spans.append({
+                    "case_number": row.get("case_number"),
+                    "source_url": url,
+                    "code": code,
+                    "start": start,
+                    "end": end,
+                    "text_len": text_len,
+                })
+
+    if kept is None:
+        kept_path = config.REPO_ROOT / "results" / "llm" / "run" / "kept.csv"
+        kept = pd.read_csv(kept_path) if kept_path.exists() else pd.DataFrame()
+    if cases is None:
+        cases_path = config.REPO_ROOT / "results" / "llm" / "run" / "cases.csv"
+        cases = pd.read_csv(cases_path) if cases_path.exists() else pd.DataFrame()
+
+    if not kept.empty and not cases.empty:
+        merged = kept.merge(cases[["custom_id", "source_url"]], on="custom_id", how="left")
+        for row in merged.to_dict("records"):
+            url = row.get("source_url")
+            ft = ft_by_url.get(url) if pd.notna(url) else None
+            start = row.get("start")
+            end = row.get("end")
+            quote = row.get("quote")
+            # A checkout with core.autocrlf turns the line breaks inside quoted CSV
+            # fields into \r\n, while full_text has \n. Compare with the \n form.
+            if isinstance(quote, str):
+                quote = quote.replace("\r\n", "\n")
+            valid_offsets = (
+                ft is not None
+                and pd.notna(start)
+                and pd.notna(end)
+                and 0 <= int(start) < int(end) <= len(ft)
+            )
+            if not valid_offsets or ft[int(start):int(end)] != quote:
+                bad_quotes.append({
+                    "custom_id": row.get("custom_id"),
+                    "source_url": url,
+                    "code": row.get("code"),
+                    "start": start,
+                    "end": end,
+                })
+
+    return {"bad_codes": bad_codes, "bad_spans": bad_spans, "bad_quotes": bad_quotes}
 
 
 def summary_stats(df: pd.DataFrame) -> dict:
