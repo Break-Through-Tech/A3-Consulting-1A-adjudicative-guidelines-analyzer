@@ -1,0 +1,29 @@
+{
+  "dense": {
+    "queries": 50.0,
+    "precision@1": 0.26,
+    "precision@3": 0.3133,
+    "precision@5": 0.316,
+    "mrr": 0.394,
+    "exact_docket_hit@1": 0.0,
+    "exact_docket_hit@5": 0.0
+  },
+  "bm25": {
+    "queries": 50.0,
+    "precision@1": 0.4,
+    "precision@3": 0.3933,
+    "precision@5": 0.376,
+    "mrr": 0.5257,
+    "exact_docket_hit@1": 0.94,
+    "exact_docket_hit@5": 0.94
+  },
+  "hybrid": {
+    "queries": 50.0,
+    "precision@1": 0.32,
+    "precision@3": 0.34,
+    "precision@5": 0.356,
+    "mrr": 0.4573,
+    "exact_docket_hit@1": 0.5,
+    "exact_docket_hit@5": 0.92
+  }
+}

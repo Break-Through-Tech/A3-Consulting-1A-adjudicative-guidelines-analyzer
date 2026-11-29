@@ -63,6 +63,18 @@ def test_outcome_view_stays_inside_one_tier():
     assert docket_year("99-00001") == 1999
 
 
+def test_no_regime_selected_shows_no_rows():
+    df = prepare(pd.DataFrame({
+        "guideline_regime": ["sead4", "directive"],
+        "label_source": ["formal_ruling", "formal_ruling"],
+        "date": ["2014-01-01", "2006-01-01"],
+    }))
+    view, undated = apply_view(df, "all", [], 1996, 2026)
+    assert view.empty and undated == 0
+    view, _ = apply_view(df, "all", ["directive"], 1996, 2026)
+    assert list(view["guideline_regime"]) == ["directive"]
+
+
 def test_direction_rate_uses_only_stated_rulings():
     df = pd.DataFrame({
         "guideline_findings": [

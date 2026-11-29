@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _harness import parametrize, run_module  # noqa: E402
+from src import conditions as context_tools  # noqa: E402
 from src.conditions import extract  # noqa: E402
 
 
@@ -251,6 +252,240 @@ def test_search_can_be_limited_to_the_analysis():
     hits = extract(text, spans=spans)
     assert [hit["code"] for hit in hits] == ["AG ¶ 20(b)"]
     assert hits[0]["start"] == text.index("AG ¶ 20(b)")
+
+
+
+# --- analysis_span: the analysis the segmenter missed --------------------------------
+
+from src.conditions import analysis_span, extract_case  # noqa: E402
+
+FOF = "FINDINGS OF FACT \nApplicant owes $20,000. "
+POL = "POLICIES \nAG ¶ 19(a) is one of the conditions that could raise a concern. "
+DISC = "Discussion \nI considered AG ¶ 19(a) and AG ¶ 20(b) as most pertinent. "
+FORMAL = "FORMAL FINDINGS \nParagraph 1, Guideline F: AGAINST APPLICANT "
+CONC = "CONCLUSION \nEligibility is denied. "
+
+
+def _row(with_policies: bool = True, with_analysis: bool = False) -> dict:
+    parts = [FOF] + ([POL] if with_policies else []) + [DISC, FORMAL, CONC]
+    text = "".join(parts)
+    def span(piece):
+        start = text.index(piece)
+        return start, start + len(piece)
+    row = {"full_text": text, "guidelines": ["F"], "date": None, "guideline_regime": "sead4"}
+    for name, piece in (("findings_of_fact", FOF), ("formal_findings", FORMAL), ("conclusions", CONC)):
+        row[f"sec_{name}_start"], row[f"sec_{name}_end"] = span(piece)
+    row["sec_policies_start"], row["sec_policies_end"] = span(POL) if with_policies else (None, None)
+    row["sec_analysis_start"], row["sec_analysis_end"] = span(DISC) if with_analysis else (None, None)
+    return row
+
+
+def test_fallback_finds_an_analysis_under_another_heading():
+    row = _row()
+    start, end = analysis_span(row)
+    assert row["full_text"][start:end] == DISC
+    codes = [h["code"] for h in extract_case(row)]
+    assert codes == ["AG ¶ 19(a)", "AG ¶ 20(b)"]
+
+
+def test_without_fallback_the_nov_9_behaviour_is_kept():
+    row = _row()
+    assert analysis_span(row, fallback=False) is None
+    assert extract_case(row, fallback=False) == []
+
+
+def test_fallback_skips_policies_and_starts_after_findings_when_policies_is_missing():
+    row = _row()
+    start, _ = analysis_span(row)
+    assert start == row["sec_policies_end"]
+    bare = _row(with_policies=False)
+    start, end = analysis_span(bare)
+    assert start == bare["sec_findings_of_fact_end"] and bare["full_text"][start:end] == DISC
+
+
+def test_a_segmented_analysis_is_used_as_it_is():
+    row = _row(with_analysis=True)
+    assert analysis_span(row) == (row["sec_analysis_start"], row["sec_analysis_end"])
+
+
+def test_fallback_refuses_a_row_without_the_section_columns():
+    row = _row()
+    del row["sec_formal_findings_start"]
+    try:
+        analysis_span(row)
+    except KeyError:
+        return
+    raise AssertionError("a row without the fallback columns was searched silently")
+
+LISTED = (
+    "The debts are listed in the SOR. Four are potentially applicable in this case: \n \n"
+    "(a) inability to satisfy debts; \n \n(b) unwillingness to satisfy debts regardless of "
+    "the ability to do so; \n\n 7 \n\n(c) a history of not meeting financial obligations, "
+    "e.g., credit cards. Applicant paid one debt."
+)
+
+
+def _span(text: str, needle: str) -> tuple[int, int]:
+    start = text.index(needle)
+    return start, start + len(needle)
+
+
+def _context(text: str, needle: str) -> str:
+    start, end = _span(text, needle)
+    c_start, c_end = context_tools.hit_context(text, start, end)
+    assert c_start <= start and end <= c_end
+    return text[c_start:c_end]
+
+
+def test_context_of_a_list_item_is_that_item():
+    assert _context(LISTED, "(b)") == "(b) unwillingness to satisfy debts regardless of the ability to do so;"
+    assert _context(LISTED, "(a)") == "(a) inability to satisfy debts;"
+
+
+def test_context_does_not_stop_at_e_g():
+    assert _context(LISTED, "(c)").endswith("e.g., credit cards.")
+
+
+def test_context_of_an_inline_citation_is_its_sentence():
+    text = "He has debts. Under AG ¶ 20(b), the layoff was beyond his control. He paid none."
+    assert _context(text, "AG ¶ 20(b)") == "Under AG ¶ 20(b), the layoff was beyond his control."
+
+
+def test_context_is_capped_at_a_word_break():
+    text = "x " * 600 + "AG ¶ 19(a)" + " y" * 600
+    start, end = _span(text, "AG ¶ 19(a)")
+    c_start, c_end = context_tools.hit_context(text, start, end, limit=50)
+    assert start - 50 <= c_start <= start and end <= c_end <= end + 50
+    assert text[c_start] != " " and text[c_end - 1] != " "
+
+
+def test_lead_in_is_the_sentence_that_opens_the_list():
+    for needle in ("(a)", "(b)", "(c)"):
+        start, _ = _span(LISTED, needle)
+        lead = context_tools.list_lead_in(LISTED, start)
+        assert LISTED[lead[0]:lead[1]] == "Four are potentially applicable in this case:", needle
+
+
+def test_no_lead_in_outside_a_list():
+    start, _ = _span(LISTED, "Applicant paid")
+    assert context_tools.list_lead_in(LISTED, start) is None
+    text = "He has debts. AG ¶ 19(a) applies."
+    assert context_tools.list_lead_in(text, text.index("AG")) is None
+
+
+def test_context_refuses_a_span_outside_the_text():
+    try:
+        context_tools.hit_context("short", 2, 10)
+    except ValueError:
+        return
+    raise AssertionError("a span past the end was accepted")
+
+
+def test_extract_case_reads_an_itertuples_row_with_no_analysis():
+    """--sample and the coverage report pass these rows, and a tuple has its own .index."""
+    import pandas as pd
+
+    frame = pd.DataFrame([_row()])
+    row = next(frame.itertuples(index=False))
+    assert analysis_span(row) == analysis_span(_row()) is not None
+    assert extract_case(row) == extract_case(_row())
+
+    # Negative case: a tuple row with no section columns still finds no analysis.
+    bare = next(pd.DataFrame([{"full_text": "AG 20(b)"}]).itertuples(index=False))
+    assert analysis_span(bare) is None
+
+
+def test_condition_problems_flags_bad_codes_spans_and_quotes():
+    import pandas as pd
+    from src.validate import condition_problems
+
+    text = "ANALYSIS The judge applied AG ¶ 20(b) to the medical debt."
+    url = "https://example.com/case-1"
+    df = pd.DataFrame([{
+        "case_number": "20-00001",
+        "source_url": url,
+        "full_text": text,
+    }])
+    cases = pd.DataFrame([{"custom_id": "run-0", "source_url": url}])
+    start = text.index("AG ¶ 20(b)")
+    end = start + len("AG ¶ 20(b)")
+
+    # Clean baseline: valid code, valid span, exact quote
+    kept_ok = pd.DataFrame([{
+        "custom_id": "run-0",
+        "code": "AG ¶ 20(b)",
+        "start": start,
+        "end": end,
+        "quote": text[start:end],
+    }])
+    probs_ok = condition_problems(
+        df,
+        extractor=lambda r: [{"code": "AG ¶ 20(b)", "start": start, "end": end}],
+        kept=kept_ok,
+        cases=cases,
+    )
+    assert probs_ok == {"bad_codes": [], "bad_spans": [], "bad_quotes": []}
+
+    # Negative case 1: invented AG ¶ 20(z) code
+    probs_code = condition_problems(
+        df,
+        extractor=lambda r: [{"code": "AG ¶ 20(z)", "start": start, "end": end}],
+        kept=kept_ok,
+        cases=cases,
+    )
+    assert len(probs_code["bad_codes"]) == 1
+    assert probs_code["bad_codes"][0]["code"] == "AG ¶ 20(z)"
+
+    # Negative case 2: hit whose end is past the text
+    probs_span = condition_problems(
+        df,
+        extractor=lambda r: [{"code": "AG ¶ 20(b)", "start": start, "end": len(text) + 5}],
+        kept=kept_ok,
+        cases=cases,
+    )
+    assert len(probs_span["bad_spans"]) == 1
+    assert probs_span["bad_spans"][0]["end"] == len(text) + 5
+
+    # Negative case 3: kept LLM quote shifted by one character
+    kept_shifted = pd.DataFrame([{
+        "custom_id": "run-0",
+        "code": "AG ¶ 20(b)",
+        "start": start + 1,
+        "end": end + 1,
+        "quote": text[start:end],
+    }])
+    probs_quote = condition_problems(
+        df,
+        extractor=lambda r: [{"code": "AG ¶ 20(b)", "start": start, "end": end}],
+        kept=kept_shifted,
+        cases=cases,
+    )
+    assert len(probs_quote["bad_quotes"]) == 1
+    assert probs_quote["bad_quotes"][0]["custom_id"] == "run-0"
+
+
+def test_condition_problems_reads_a_crlf_quote_as_its_lf_text():
+    # A core.autocrlf checkout stores the line break inside a quoted CSV field as \r\n.
+    import pandas as pd
+    from src.validate import condition_problems
+
+    text = "ANALYSIS The judge applied AG ¶ 20(b)\nto the medical debt."
+    url = "https://example.com/case-1"
+    df = pd.DataFrame([{"case_number": "20-00001", "source_url": url, "full_text": text}])
+    cases = pd.DataFrame([{"custom_id": "run-0", "source_url": url}])
+    start = text.index("AG ¶ 20(b)")
+    end = text.index(" medical")
+    crlf_quote = text[start:end].replace("\n", "\r\n")
+    assert "\r\n" in crlf_quote
+
+    def problems(offset):
+        kept = pd.DataFrame([{"custom_id": "run-0", "code": "AG ¶ 20(b)",
+                              "start": start + offset, "end": end + offset, "quote": crlf_quote}])
+        return condition_problems(df, extractor=lambda r: [], kept=kept, cases=cases)
+
+    assert problems(0)["bad_quotes"] == []
+    shifted = problems(1)["bad_quotes"]
+    assert len(shifted) == 1 and shifted[0]["start"] == start + 1
 
 
 if __name__ == "__main__":

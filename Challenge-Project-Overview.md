@@ -1,8 +1,8 @@
 # Explainable AI for Security Clearance Decision
 
-**Company / Org:** A3 Consulting LLC  
-**Challenge Advisor:** Teneika Askew, teneika.askew@a3consultingllc.com  
-**AI Studio Coach:** Shaun Figueiro, shaun.figueiro@breakthroughtech.org                 
+**Company / Org:** A3 Consulting LLC
+**Challenge Advisor:** Teneika Askew, teneika.askew@a3consultingllc.com
+**AI Studio Coach:** Shaun Figueiro, shaun.figueiro@breakthroughtech.org
 **Program:** Break Through Tech AI Studio - Fall 2026
 
 ---
@@ -40,7 +40,7 @@ Build an explainable NLP + LLM pipeline that ingests ~36,700 public DOHA securit
 - Fairness / consistency audits (do similar fact patterns across years produce consistent outputs?).
 - Fine‑tune a compact open LLM on the parsed DOHA corpus for improved extraction quality.
 - Automated evaluation of explanation traceability (matching extracted spans against ground truth).
-  
+
 ## Project Milestones
 
 Use these milestones as your high‑level roadmap; teams should create a GitHub Projects board to track weekly tasks.
@@ -57,9 +57,9 @@ Use these milestones as your high‑level roadmap; teams should create a GitHub 
 
 ## 📊 Dataset
 
-**Name and Source:** DOHA Security Clearance Decision Documents  
-**Format:** Parquet (committed shards), JSON (larger, local), PDF (original documents)  
-**Size:** Parquet shards committed (~100–200 MB total); full PDF+JSON archive ~5–10 GB if re-created locally  
+**Name and Source:** DOHA Security Clearance Decision Documents
+**Format:** Parquet (committed shards), JSON (larger, local), PDF (original documents)
+**Size:** Parquet shards committed (~100–200 MB total); full PDF+JSON archive ~5–10 GB if re-created locally
 **Location:** https://github.com/TeneikaAskew/doha
 
 ### Key Details
@@ -95,16 +95,16 @@ Use these milestones as your high‑level roadmap; teams should create a GitHub 
 ## 📚 Resources to Get Started
 
 **Repo & Docs**
-- Primary dataset & tooling: https://github.com/TeneikaAskew/doha (README contains step-by-step scrape, parse, and index instructions)  
+- Primary dataset & tooling: https://github.com/TeneikaAskew/doha (README contains step-by-step scrape, parse, and index instructions)
 - Project codebase: see `sead4_llm/` for `analyze.py`, `build_index.py`, and prompt templates.
 
 **Background Reading**
-- SEAD‑4 Adjudicative Guidelines: https://www.dni.gov/files/NCSC/documents/Regulations/SEAD-4-Adjudicative-Guidelines-U.pdf  
+- SEAD‑4 Adjudicative Guidelines: https://www.dni.gov/files/NCSC/documents/Regulations/SEAD-4-Adjudicative-Guidelines-U.pdf
 - Intro to RAG and retrieval-augmented generation: search for "RAG retrieval augmented generation tutorial"
 
 **Technical Tutorials**
-- Pandas & Parquet quick start: pandas docs on `read_parquet`  
-- sentence-transformers quickstart: https://www.sbert.net/  
+- Pandas & Parquet quick start: pandas docs on `read_parquet`
+- sentence-transformers quickstart: https://www.sbert.net/
 - Streamlit quickstart: https://docs.streamlit.io/
 
 **Code Examples**
@@ -116,7 +116,7 @@ Use these milestones as your high‑level roadmap; teams should create a GitHub 
 
 **Official check-ins:** During our biweekly 60-minute AI Studio Lab Section meeting block (2nd and 4th week of every month)
 
- **Other ways to reach out to me with questions:** 
+ **Other ways to reach out to me with questions:**
 * Email; please copy your teammates and AI Studio Coach
 * Note: I will aim to respond within 48 hours. Please reach out to your AI Studio Coach with urgent questions.
 

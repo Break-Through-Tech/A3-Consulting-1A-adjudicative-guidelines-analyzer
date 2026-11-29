@@ -266,7 +266,7 @@ def main() -> None:
     )
     st.caption(
         f"That is {differ_share:.0%} of {compared['compared']:,} decisions that have both years. "
-        "Using the docket year would date those decisions too early."
+        "Using the docket year would put those decisions in the wrong year."
     )
 
     outcomes_wide = outcome_comparison(df).melt(

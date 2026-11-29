@@ -160,11 +160,12 @@ cite `AG ¶`. Implementing only the SEAD-4 patterns would silently drop 937 case
 the Directive-era Guideline F citation — it appears in only 0.30% of a 3,000-case sample of non-F
 decisions.
 
-The `unknown` cases are not citation-free. In their analysis and conclusions, 593 of the 931 (64%) cite a
+The `unknown` cases are not citation-free. In their analysis and conclusions, many cite a
 condition in a short form the patterns above miss — bare `20(a)` / `19(a)`, `¶ 20(a)` without `AG`,
 `MC 20(a)`, `DC 1` / `MC 3`, `FC MC 1`, or `Disqualifying Condition 1` — so `src/conditions.py` covers
 them too. `DC n` / `MC n` don't name their guideline, so they are tied to the F discussion by position and
-hand-checked before any coverage is claimed. The remaining 338 (36%) are a stated limitation.
+hand-checked before any coverage is claimed. With these forms, `python -m src.conditions` finds a
+condition in 669 of the 931 (72%). The remaining 262 (28%) are a stated limitation.
 
 ### Evidence and retrieval assets
 
@@ -195,13 +196,15 @@ Four in the dataset, four in the EDA script. All measured; each has a short fix.
 
 ### In `Challenge_Data/`
 
-**`guideline_findings` struct keys differ across shards.** pyarrow inferred the struct schema per output
-shard, so `cases_clean_1–3` carry 12 keys (B–M) and `cases_clean_4` carries 13 (A–M). After
-`pd.concat`, 22,890 rows have no `A` key at all and 7,627 do — so `d.get("A")` means "key absent" or
+**`guideline_findings` struct keys differed across shards. Fixed on Nov 27 in PR #58.** pyarrow inferred the struct schema per output
+shard, so `cases_clean_1–3` carried 12 keys (B–M) and `cases_clean_4` carried 13 (A–M). After
+`pd.concat`, 22,890 rows had no `A` key at all and 7,627 did — so `d.get("A")` means "key absent" or
 "value null" depending only on which file a row came from. Most likely no findings were lost, since
-Guideline A has ~3 corpus-wide and they land in shard 4, but the schema is not self-consistent. Fix in
+Guideline A has ~3 corpus-wide and they land in shard 4, but the schema was not self-consistent. Fix in
 the writer in `src/build_dataset.py` with an explicit A–M schema, then rebuild (~2 min); a loader-side
-patch would leave the files wrong. Until that rebuild, `load_cases()` normalizes every row to A–M on load.
+patch would leave the files wrong. PR #58 did this. `write()` now pins the column to a struct of keys A to M.
+All four shards were rebuilt and carry A–M, with the same 30,517 rows. `load_cases()` returns an identical
+frame before and after. It still normalizes every row to A–M on load, as a guard.
 
 **Missing values are empty strings, not nulls.** `text_features` has **0 nulls and 4,199 empty
 strings**. Any filter written as `.notna()` therefore excludes nothing. Use `.str.len() > 0`.
@@ -257,7 +260,8 @@ below has an owner and a due date, and nothing is due before the work it depends
 Check-ins fall in the 2nd and 4th week of each month (Oct 8–14, Oct 22–28, Nov 8–14, Nov 22–28), so each
 check-in's showcase items are due just before it; if a check-in falls early in its week, move that week's
 dates up. Thanksgiving is Thursday Nov 26, so the final deliverables are due Tuesday Nov 24, with Nov 25–30
-as buffer. All LLM calls are Rashed's, so prompts, credentials and spending stay in one place; the app shows
+as buffer. That date slipped. As of Nov 27, everything left is due Sun Nov 29, and the presentation is
+Tue Dec 1. All LLM calls are Rashed's, so prompts, credentials and spending stay in one place; the app shows
 those outputs from his cached runs.
 
 ### Schedule
@@ -265,43 +269,46 @@ those outputs from his cached runs.
 | Due | Owner | Deliverable | Needs first |
 |---|---|---|---|
 | Oct 11 (done) | Rashed | Loader `src/dataset.py`, pinned `requirements.txt`, this plan | — |
-| Tue Oct 13 | Sam | Leak-free baseline committed: the existing TF-IDF model re-run on `text_features` with a grouped split | Loader |
+| Tue Oct 13 (done) | Sam | Leak-free baseline committed: the existing TF-IDF model re-run on `text_features` with a grouped split | Loader |
 | Wed Oct 14 (done) | Aryan | `Challenge_Data/splits.parquet`, plus split checks in `src/validate.py` | Loader |
-| Fri Oct 16 | Brian | EDA fixes (§5) and `notebooks/EDA_REPORT.md` | Loader |
-| Fri Oct 16 | Sam | Baseline re-run on the frozen split | Split |
-| Fri Oct 16 | Rashed | Laptop GPU ready: CUDA 12.8+ PyTorch, local LLM installed | — |
-| Tue Oct 20 | Aryan | `Challenge_Data/DATA_CARD.md` | EDA report |
-| Tue Oct 20 | Brian | `src/sead4_reference.py`, the closed list of condition codes | — |
-| Fri Oct 23 | Everyone | Label check: 50 cases, ~13 each (§7) | — |
-| Fri Oct 23 | Sam | 13-head TF-IDF baseline (per-guideline FOR/AGAINST) | Split, baseline |
-| Fri Oct 23 | Rashed | LLM prompt templates and `src/llm/verify.py` | Code list |
-| Tue Oct 27 | Brian | Rule-based extractor `src/conditions.py`, with negative tests | Code list |
-| Tue Oct 27 | Aryan | Precedent index v1: embeddings + FAISS, smoke-tested | Loader |
-| Fri Oct 30 | Rashed | LLM pilot: ~50 cited cases, scored against the rule-based extractor | Templates, extractor |
-| Fri Oct 30 | Sam | First ModernBERT run (2,048-token cap) | 13-head baseline |
-| Fri Nov 6 | Rashed | LLM run on the test split's uncited F cases; `src/schema.py` | Pilot, split, extractor |
-| Fri Nov 6 | Sam | ModernBERT at 4,096 tokens and the Legal-BERT comparison; per-head calibration; composed-vs-direct outcome | First run |
-| Fri Nov 6 | Aryan | Hybrid retrieval (BM25 + dense, RRF); the 50-query set with relevance defined | Index v1 |
-| Fri Nov 6 | Brian | Dashboard | Loader |
-| Fri Nov 6 | Everyone | Traceability check: ~25 findings each (§7) | Extractor, pilot |
-| Wed Nov 11 | Everyone | Retrieval relevance labels: ~13 queries each (§7) | Query set |
-| Fri Nov 13 | Rashed | LLM layer, part two: similarity notes and narrative rationale | Retrieval, classifier |
-| Fri Nov 13 | Sam | Mitigator head; metrics against the judge-ruled labels by regime, with the label check's accuracy | Extractor, classifier, label check |
-| Fri Nov 13 | Aryan | precision@5 and MRR | Relevance labels |
-| Fri Nov 13 | Brian | Analyzer app shell running on cached outputs | `schema.py` |
-| Wed Nov 18 | Rashed | Pipeline integration, plus cached outputs for the demo | Classifier, extraction, retrieval, LLM layer |
-| Fri Nov 20 | Brian | Analyzer wired to the pipeline, end to end from a raw PDF | Integration |
-| Fri Nov 20 | Sam | Evaluation write-up, model card, README draft | All metrics |
-| Fri Nov 20 | Aryan | CI: `pytest`, pre-commit and GitHub Actions running the tests and `src.validate` | — |
-| Tue Nov 24 | Everyone | Final README, demo rehearsal, final presentation | Everything above |
+| Fri Oct 16 (done) | Brian | EDA fixes (§5) and `notebooks/EDA_REPORT.md` | Loader |
+| Fri Oct 16 (done) | Sam | Baseline re-run on the frozen split | Split |
+| Fri Oct 16 (done) | Rashed | Laptop GPU ready: CUDA 12.8+ PyTorch | — |
+| Tue Oct 20 (done) | Aryan | `Challenge_Data/DATA_CARD.md` | EDA report |
+| Tue Oct 20 (done) | Brian | `src/sead4_reference.py`, the closed list of condition codes | — |
+| Sat Nov 28, results Sun Nov 29 | Everyone | Label check: 50 cases, ~13 each (§7) | — |
+| Fri Oct 23 (done) | Sam | 13-head TF-IDF baseline (per-guideline FOR/AGAINST) | Split, baseline |
+| Fri Oct 23 (done) | Rashed | LLM prompt templates and `src/llm/verify.py` | Code list |
+| Tue Oct 27 (done) | Brian | Rule-based extractor `src/conditions.py`, with negative tests | Code list |
+| Tue Oct 27 (done, PR #24) | Aryan | Precedent index v1: embeddings + FAISS, smoke-tested | Loader |
+| Fri Oct 30 (done) | Rashed | LLM pilot: ~50 cited cases, scored against the rule-based extractor | Templates, extractor |
+| Fri Oct 30 (done) | Rashed | First ModernBERT run (2,048-token cap) | 13-head baseline |
+| Tue Nov 10 (done) | Rashed | LLM run on the test split's uncited F cases, PR #49; `src/schema.py`, PR #51 | Pilot, split, extractor |
+| Tue Nov 10 (done) | Rashed | ModernBERT at 4,096 tokens and the Legal-BERT comparison; per-head calibration | First run |
+| Sat Nov 28 (in review, PR #45) | Sam | Composed-vs-direct outcome | Head outputs |
+| Sat Nov 28 (built on `aryan_hybrid_search`, no PR yet) | Aryan | Hybrid retrieval (BM25 + dense, RRF); the 50-query set with relevance defined | Index v1 |
+| Sat Nov 28 (in review, PR #44) | Brian | Dashboard | Loader |
+| Rows Sat Nov 28, pass rate Sun Nov 29 (sheet built, PR #48 merged) | Everyone | Traceability check: ~25 findings each (§7) | Extractor, pilot |
+| Sun Nov 29 | Everyone | Retrieval relevance labels: ~13 queries each (§7) | Query set |
+| Sun Nov 29 (built and merged, PR #52; rationale rule done, PR #57; hybrid re-run Sun Nov 29) | Rashed | LLM layer, part two: similarity notes and narrative rationale | Retrieval, classifier |
+| Sun Nov 29 | Sam | Mitigator head; metrics against the judge-ruled labels by regime, with the label check's accuracy | Extractor, classifier, label check |
+| Sun Nov 29 | Aryan | precision@5 and MRR | Relevance labels |
+| Sat Nov 28 | Brian | Analyzer app shell running on cached outputs | `schema.py` |
+| Sun Nov 29 (skeleton merged, PR #53; live ModernBERT and pasted text done, PR #59; final demo cache Sun Nov 29) | Rashed | Pipeline integration, plus cached outputs for the demo | Classifier, extraction, retrieval, LLM layer |
+| Sun Nov 29 | Brian | Analyzer wired to the pipeline, end to end from a raw PDF | Integration |
+| Sun Nov 29 | Sam | Evaluation write-up, model card, README draft | All metrics |
+| Sat Nov 28 | Aryan | CI: `pytest`, pre-commit and GitHub Actions running the tests and `src.validate` | — |
+| README Sun Nov 29, presentation Tue Dec 1 | Everyone | Final README, demo rehearsal, final presentation | Everything above |
 
 **Two chains decide the final date.** Extraction: code list (Oct 20) → extractor (Oct 27) → LLM pilot
-(Oct 30) → LLM run (Nov 6). Retrieval: index (Oct 27) → hybrid retrieval (Nov 6) → similarity notes
-(Nov 13). Both feed integration (Nov 18) → the wired app (Nov 20) → the final week (Nov 24). A slip on
+(Oct 30) → LLM run (done, PR #49). Retrieval: index (done, PR #24) → hybrid retrieval (Nov 28) → similarity
+notes (built in PR #52, hybrid re-run Nov 29). Both feed integration (Nov 29) → the wired app (Nov 29) → the
+presentation (Dec 1). A slip on
 either chain moves everything after it, so tasks on them get help first.
 
-**If something has to give,** cut in this order: the Legal-BERT comparison, the local-vs-Claude comparison,
-then the stretch goals. The heaviest week is Sam's, Oct 30 to Nov 6.
+**Stretch goals come last.** Nothing is cut. They start once every item above is finished, as the stretch
+goals section says. The Legal-BERT comparison is done, and the plan no longer has a local model to compare
+against Claude.
 
 ### Foundations — due by October 20
 
@@ -313,10 +320,10 @@ builds on them.
 |---|---|---|---|
 | `src/dataset.py` | Rashed | done | The single loader described above |
 | `PROJECT_PLAN.md` | Rashed | done | This document |
-| Baseline | Sam | Oct 13; on the split Oct 16 | `notebooks/02_baseline.py` uses `load_cases()`, `text_features`, and the committed frozen train/val/test split. It fits on train, holds val out, and reports test metrics overall and by citation regime. The earlier 82.7% vs 64.3% result used a random grouped split; `updated-baseline-frozen-split.txt` records the comparable frozen-test result. |
+| Baseline | Sam | done | `notebooks/02_baseline.py` uses `load_cases()`, `text_features`, and the committed frozen train/val/test split. It fits on train, holds val out, and reports test metrics overall and by citation regime. The earlier 82.7% vs 64.3% result used a random grouped split; `updated-baseline-frozen-split.txt` records the comparable frozen-test result. |
 | `Challenge_Data/splits.parquet` | Aryan | done | Frozen train/val/test, committed |
-| `notebooks/EDA_REPORT.md` | Brian | Oct 16 | Written EDA report with corrected figures |
-| `Challenge_Data/DATA_CARD.md` | Aryan | Oct 20 | Data dictionary, per-tier counts, known gaps, ethics note |
+| `notebooks/EDA_REPORT.md` | Brian | done | Written EDA report with corrected figures |
+| `Challenge_Data/DATA_CARD.md` | Aryan | done | Data dictionary, per-tier counts, known gaps, ethics note |
 
 **On the split:** use `StratifiedGroupKFold`, not `GroupShuffleSplit` — the latter takes no `stratify`
 argument, and we need grouping and stratification together. Group on `split_group` (= `case_number`) so
@@ -350,12 +357,10 @@ AGAINST*. Collapsing {FOR, AGAINST} gives the multi-label A–M classifier, whic
 - Baseline: TF-IDF + one-vs-rest logistic regression, 13 × 3-class, extending `02_baseline.py`. This has
   to be beaten before a transformer is justified.
 - Main: fine-tuned ModernBERT-base on `text_features`, with Legal-BERT at 512 tokens as the comparison.
-- Compute: fine-tuning runs on free Colab (T4, 16 GB). Rashed's RTX 5060 laptop GPU (8 GB) runs the local
-  LLM — template testing, the pilot and the run — from Oct 19 to Nov 6, and is free for training outside
-  that window. Iterate at a
-  2,048-token cap and run the final model at 4,096, which keeps ~94% of documents whole (estimated at
-  characters ÷ 4 — confirm with the real tokenizer); bf16, gradient checkpointing, small batches with
-  accumulation.
+- Compute: Legal-BERT at 512 tokens trained on Rashed's RTX 5060 laptop GPU, 8 GB, in 16 minutes. The two
+  ModernBERT runs trained on Kaggle T4s in 3 h 44 min and 6 h 15 min. The LLM runs on the Claude API, so
+  the laptop GPU was free for training. We iterated at a 2,048-token cap and ran the final model at 4,096.
+  Measured with the real tokenizer, 4,096 cuts 5% of texts, 2,048 cuts 36% and Legal-BERT at 512 cuts 97%.
 - Missing directions: 1,823 pool cases (8.3%) list guidelines with no FOR/AGAINST at all, and 223 more
   lack it on some guidelines — 3,234 (case, guideline) pairs in all. Those pairs are masked out of the
   direction loss, not treated as *not at issue*.
@@ -384,17 +389,16 @@ SEAD-4 JSON with offsets on every finding.
 > has to be explicit in the write-up — it is the line between an honest result and a leaked one.
 
 **3. Extraction, channel two — LLM prompt templates.** The rule-based channel only fires where the judge
-cited a paragraph number, which leaves 2,907 F cases citing nothing and 4,532 citing no `AG ¶ 20`
-mitigator (that count includes Directive-era cases that cite `E2.A6` mitigators instead). That gap is the
-LLM's job.
+cited a paragraph number, which leaves 603 F cases citing nothing and 4,532 citing no `AG ¶ 20`
+mitigator (that count includes Directive-era cases that cite `E2.A6` mitigators instead). The 603 counts
+cases where the rule extractor finds no citation, after a fallback that finds the analysis section when
+segmentation misses it. That gap is the LLM's job.
 
-- **Model and runs (Rashed):** the default is an open-source model run locally — a 7–8B instruct model,
-  4-bit, e.g. via Ollama, on the 8 GB laptop GPU — so the run needs no key and no spending. Prompts are
-  drafted and hand-checked in Claude on a Pro subscription first; it has no API key, so it can't run a
-  script. The pilot (Oct 30) runs ~50 cited cases and scores them against the rule-based channel; the run
-  (Nov 6) covers the test split's uncited F cases (~650) plus a validation sample of cited ones. If the
-  advisor covers a small API credit (§8, question 4), the same pilot also runs on Claude Haiku 5.5 through
-  the Batch API (under $1 at this scope), and whichever model scores better does the run.
+- **Model and runs (Rashed):** Claude Haiku 5.5 on the Batch API, with total spend capped at $1.00. The
+  pilot scored it against the rule-based channel on 50 cited cases. On the pilot, citation mode reached F1
+  83.3% and blind mode 80.0%. The run (merged in PR #49) covers the 74 F cases in the test split where the rule extractor
+  finds no citation, plus a sample of 100 cited test cases run blind. Every quote goes through
+  `src/llm/verify.py` before it is kept.
 - `src/sead4_reference.py` — the closed list of 142 `AG ¶` condition codes with their paragraph text, so
   the model selects from a fixed set and cannot invent a code. Vendored, with attribution, from
   `sead4_llm/config/guidelines.py` in the `doha` repo (§8, question 1, answered).
@@ -416,16 +420,18 @@ evaluation follows in November. `sentence-transformers` for embeddings, FAISS fo
 over FINDINGS OF FACT paragraphs. Never index `full_text` — retrieving a verdict-bearing passage would
 leak the answer into the demo.
 
-**5. Label check — due Oct 23.** 50 pool cases, about 13 each. See §7.
+**5. Label check — due Oct 23, now Sat Nov 28 with results Sun Nov 29.** 50 pool cases, about 13 each. See §7.
 
 **Done when (Oct 30):** the 13-head TF-IDF baseline and a first ModernBERT run, each in a 13-label table
 with tier caveats; rule-based extractor validated on a hand-checked sample; LLM pilot scored against it;
 index returns sensible neighbours; 50-case label check done. Calibration curves, the Legal-BERT comparison
-and the composed-vs-direct outcome comparison follow by Nov 6.
+and the composed-vs-direct outcome comparison follow by Nov 10. As of Nov 27, the extractor hand check and the
+label check are due Sat Nov 28. The Legal-BERT comparison and per-head temperature scaling are done in PR #26.
+The reliability curve plots with the pooled curve, and composed-vs-direct in PR #45, are due Sat Nov 28.
 
 ---
 
-### November — End-to-End Analyzer & Demo (through Nov 24)
+### November — End-to-End Analyzer & Demo (through Nov 29)
 
 **Goal: everything wired into one app that takes a PDF and returns a traceable assessment, with every
 number tied to a hand-checked sample.**
@@ -451,8 +457,8 @@ only from findings the classifier and extractor already established. Same guardr
   label-tier coverage; and the cleaning before-and-after. Built on `src/dataset.py` so it cannot repeat
   the tier-mixing issue.
 - Ships with cached model outputs — no API key and no GPU required to run the demo. For a newly uploaded
-  PDF, the classifier and the rule-based channel run offline; the LLM channel runs if the local model is
-  installed.
+  PDF, the classifier and the rule-based channel run offline. The LLM quotes, notes and rationale come
+  from the cached Haiku 5.5 runs, so a new PDF gets them only if its case is in the cache.
 
 **4. Evaluation and portfolio.** Report every metric against the judge-ruled labels, with the label
 check's measured accuracy beside it. Traceability pass rate and retrieval relevance (§7). Rewrite
@@ -466,9 +472,9 @@ repo's 147 regex tests all assert `should_match=True`, which is how two label bu
 
 **At each check-in:** Oct 8–14 the leak-free baseline and the split; Oct 22–28 the 13-head baseline, the
 extractor and index v1; Nov 8–14 retrieval, the calibrated classifier and the LLM layer; Nov 22–28 the full
-app and the presentation. Each item's date is in the schedule above.
+app and the presentation. Each item's date is in the schedule above. The presentation itself is on Tue Dec 1.
 
-**Done when (Nov 24):** the app runs end to end from a raw PDF, offline; every displayed span resolves in
+**Done when (Nov 29):** the app runs end to end from a raw PDF, offline; every displayed span resolves in
 `full_text`; metrics carry the label check's measured accuracy; README is no longer a template; CI is
 green.
 
@@ -505,9 +511,9 @@ rather than a full gold set.
 
 | Check | What a person does | When |
 |---|---|---|
-| **Label check** — 50 pool cases, ~13 each | Read the decision's FORMAL FINDINGS and confirm each stored guideline and FOR/AGAINST, noting any guideline the labels missed | Due Oct 23 |
-| **Traceability** — ~100 extracted findings | Confirm each cited span supports the `AG ¶` condition it is attached to | Due Nov 6, after the extractor (Oct 27) and the LLM pilot (Oct 30) |
-| **Retrieval relevance** — 50 queries × top 5 | Mark each precedent relevant or not, against a definition fixed before looking at results | Due Nov 11, after the query set (Nov 6) |
+| **Label check** — 50 pool cases, ~13 each | Read the decision's FORMAL FINDINGS and confirm each stored guideline and FOR/AGAINST, noting any guideline the labels missed | Rows Sat Nov 28, results Sun Nov 29 |
+| **Traceability** — ~100 extracted findings | Confirm each cited span supports the `AG ¶` condition it is attached to | Rows Sat Nov 28, pass rate Sun Nov 29 |
+| **Retrieval relevance** — 50 queries × top 5 | Mark each precedent relevant or not, against a definition fixed before looking at results | Due Sun Nov 29, after the query set (Sat Nov 28) |
 
 **What 50 cases buys, stated plainly:** the judge-ruled labels' accuracy to roughly ±6 points (95% CI, if
 it is near 95%), corpus-wide. Not per guideline, and not the Guideline F conditions — the LLM channel is
@@ -538,7 +544,9 @@ get done if left until November.
    uneven quality.
 4. **Can the program cover a small Claude API credit?** Optional: our default is an open-source model run
    locally. A credit would let us compare it against Claude Haiku 5.5 on the same pilot, which costs under
-   $1 at our scope (§6 October, item 3). A Claude subscription doesn't include API access.
+   $1 at our scope (§6 October, item 3). A Claude subscription doesn't include API access. **Decided
+   (Nov 9):** we use Claude Haiku 5.5 on the Batch API with our own API key, and the code caps total spend at
+   $1.00; $0.1924 was spent by Nov 27. No local model is run, so there is no local-versus-Claude comparison.
 
 ### One clarification on corpus size
 
@@ -597,10 +605,9 @@ The brief's September items are our Foundations block, due by Oct 20 (§6).
 | Automated explanation-traceability evaluation | §7 — treated as core, not stretch |
 
 Recommended stack, all used: `pandas`, `pyarrow`, `PyMuPDF`, `scikit-learn`, `transformers`, `PyTorch`,
-`sentence-transformers`, `faiss`, an open-source LLM run locally (Claude through the API as an optional
-comparison), `streamlit`, `pytest`, pre-commit, GitHub Actions. The brief also suggests small open models
-for reproducibility — running the extraction channel on one by default means the write-up reports a fully
-reproducible, zero-key version.
+`sentence-transformers`, `faiss`, Claude Haiku 5.5 through the Batch API, `streamlit`, `pytest`,
+pre-commit, GitHub Actions. The brief also suggests small open models for reproducibility. We use Haiku
+instead and ship its outputs cached, so the demo runs with no key.
 
 ---
 
@@ -619,7 +626,7 @@ cols = ["case_number", "case_type", "label_source", "guidelines",
         "guideline_regime", "use_for_training", "split_group"]
 df = pd.concat([pd.read_parquet(f, columns=cols) for f in files], ignore_index=True)
 
-# guideline_findings struct keys differ per shard (see section 5) - normalize first.
+# Every shard carries keys A to M since PR #58 (see section 5). This only uppercases the directions.
 def directions(d):
     if d is None:
         return {}
@@ -649,6 +656,9 @@ Anything that would invalidate a result, checked as a test rather than by eye:
 1. `python -m src.validate` — existing checks plus split and condition assertions.
 2. `python tests/test_units.py` — including negative cases for the new `AG ¶ 19(x)` / `20(x)` and
    Directive-era patterns: they must not match bare `AG ¶ 19`, `AG ¶ 190`, or a POLICIES recitation.
+   These negative tests live in `tests/test_conditions.py`, in
+   `test_bare_paragraphs_and_invented_codes_do_not_match` and `test_a_policies_recitation_is_not_a_citation`,
+   not in `tests/test_units.py`.
 3. **Leakage** — retrain the outcome baseline on `text_features` and confirm it lands near 82.5%, not
    95.7%. Movement toward 95% means verdict text has re-entered the features.
 4. **Split integrity** — zero `split_group` overlap across train/val/test, and every guideline and
@@ -661,7 +671,9 @@ Anything that would invalidate a result, checked as a test rather than by eye:
 7. LLM extraction scored against the rule-based channel on the cases where the judge cited, before being
    applied to those where they did not. Dropped quotes counted and reported, not silently discarded.
 8. Retrieval precision@5 and MRR on the 50-query set, relevance criterion fixed beforehand.
-9. Every span the app displays resolves exactly in `full_text`; report the pass rate.
+9. Every span the app displays resolves exactly in `full_text`; report the pass rate. Done in PR #56 with
+   `python -m src.span_check`. 1,339 of 1,339 spans resolve, 338 in the 10 demo documents and 1,001 kept
+   LLM quotes.
 10. End to end: feed a held-out case never seen in training, download the JSON, and confirm each offset
     quotes the text it claims to.
 

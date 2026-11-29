@@ -127,6 +127,10 @@ _CASE_COLUMNS = [
     "sec_conclusions_end",
     "sec_policies_start",
     "sec_policies_end",
+    "sec_findings_of_fact_start",
+    "sec_findings_of_fact_end",
+    "sec_formal_findings_start",
+    "sec_formal_findings_end",
 ]
 
 
@@ -593,19 +597,61 @@ def _as_guidelines(value) -> list[str] | None:
         return None
 
 
-def extract_case(row) -> list[dict]:
+_FALLBACK_COLUMNS = (
+    "sec_policies_end",
+    "sec_findings_of_fact_end",
+    "sec_formal_findings_start",
+    "sec_conclusions_start",
+)
+
+
+def _has(row, name: str) -> bool:
+    if isinstance(row, dict):
+        return name in row
+    if isinstance(row, tuple):
+        return hasattr(row, name)     # an itertuples row, whose .index is a method
+    try:
+        return name in row.index
+    except AttributeError:
+        return hasattr(row, name)
+
+
+def analysis_span(row, fallback: bool = True) -> tuple[int, int] | None:
+    """(start, end) of the judge's analysis in `full_text`, or None.
+
+    The segmenter finds the analysis only under an ANALYSIS heading. Many
+    decisions title it "Discussion" or give it no heading, and then the row has
+    no analysis section although the text is there. With `fallback`, that text is
+    taken from the end of POLICIES, or of FINDINGS OF FACT when POLICIES is
+    missing, to the start of FORMAL FINDINGS, or of CONCLUSIONS when there are
+    no formal findings. POLICIES is left out, so its recital of the guideline
+    is not searched. `fallback=False` is the Nov 9 behaviour the pilot pins.
+    """
+    pair = _pair(row, "analysis")
+    if pair is not None or not fallback:
+        return pair
+    if not _has(row, "sec_analysis_start"):
+        return None                       # no segmentation at all, such as pasted text
+    for name in _FALLBACK_COLUMNS:
+        if not _has(row, name):
+            raise KeyError(f"analysis_span needs {name}; load it, e.g. with conditions._CASE_COLUMNS")
+    after = _pair(row, "policies") or _pair(row, "findings_of_fact")
+    before = _pair(row, "formal_findings") or _pair(row, "conclusions")
+    if after is None or before is None or before[0] <= after[1]:
+        return None
+    return after[1], before[0]
+
+
+def extract_case(row, fallback: bool = True) -> list[dict]:
     """Conditions cited in one `load_cases()` row.
 
-    The search is the analysis and conclusions. POLICIES is passed so a
+    The search is the analysis and conclusions, with `analysis_span` finding
+    an analysis the segmenter missed unless `fallback` is False. POLICIES is passed so a
     recital of the guideline is not treated as a citation. The row's
     guidelines, date and regime decide what a numbered `DC n` / `MC n` means.
     """
     text = _cell(row, "full_text") or ""
-    spans = []
-    for name in ("analysis", "conclusions"):
-        pair = _pair(row, name)
-        if pair is not None:
-            spans.append(pair)
+    spans = [p for p in (analysis_span(row, fallback), _pair(row, "conclusions")) if p is not None]
     policies = _pair(row, "policies")
     decided = _as_date(_cell(row, "date"))
     regime = _cell(row, "guideline_regime")
@@ -619,6 +665,81 @@ def extract_case(row) -> list[dict]:
         decided=decided,
         regime=None if regime is None else str(regime),
     )
+
+
+CONTEXT_LIMIT = 400
+LEAD_IN_LIMIT = 3000
+_SENTENCE_START = re.compile(r"[.!?][\"'’”)\]]*\s+(?=[\"'‘“(\[]?[A-Z])")
+_CLAUSE_START = re.compile(r"[;:]\s+")
+_CONTEXT_END = re.compile(r"(?<!i\.e)(?<!e\.g)[.;!?][\"'’”)\]]*(?=\s|$)")
+
+
+def _last_boundary(text: str, pattern: re.Pattern, floor: int, position: int) -> int | None:
+    found = None
+    for match in pattern.finditer(text, floor, position + 1):
+        if match.end() <= position:
+            found = match.end()
+    return found
+
+
+def hit_context(text: str, start: int, end: int, limit: int = CONTEXT_LIMIT) -> tuple[int, int]:
+    """Offsets of the sentence or list item that holds `text[start:end]`.
+
+    For display and review: a hit is often a bare `(b)` in a list such as
+    "Four are potentially applicable in this case: (a) inability to satisfy
+    debts; (b) unwillingness to satisfy debts ...;". The context starts after
+    the nearest sentence break, `;` or `:` before the span and ends at the
+    first `.`, `;`, `!` or `?` after it, so it is that one item or sentence.
+    `list_lead_in` gives the sentence that introduces the list. Each side
+    stops after `limit` characters, at a word break.
+    """
+    if not 0 <= start <= end <= len(text):
+        raise ValueError(f"span {start}:{end} is outside a text of length {len(text)}")
+    floor = max(0, start - limit)
+    starts = [
+        found
+        for found in (
+            _last_boundary(text, _SENTENCE_START, floor, start),
+            _last_boundary(text, _CLAUSE_START, floor, start),
+        )
+        if found is not None
+    ]
+    if starts:
+        c_start = max(starts)
+    elif floor > 0:
+        space = text.find(" ", floor, start)
+        c_start = space + 1 if space >= 0 else start
+    else:
+        c_start = 0
+    ceiling = min(len(text), end + limit)
+    match = _CONTEXT_END.search(text, end, ceiling)
+    if match:
+        c_end = match.end()
+    elif ceiling < len(text):
+        space = text.rfind(" ", end, ceiling)
+        c_end = space if space >= 0 else end
+    else:
+        c_end = ceiling
+    return c_start, max(c_end, end)
+
+
+def list_lead_in(text: str, start: int, limit: int = LEAD_IN_LIMIT) -> tuple[int, int] | None:
+    """Offsets of the sentence, ending at a colon, that introduces the list `start` is in.
+
+    None when no colon comes before `start` within `limit` characters, or when
+    a new sentence begins between that colon and `start`. The lead-in is what
+    tells a reader whether the judge applied the listed conditions, as in
+    "Four are potentially applicable in this case:", or only recited them.
+    """
+    colon = text.rfind(":", max(0, start - limit), start)
+    if colon < 0 or _last_boundary(text, _SENTENCE_START, colon, start) is not None:
+        return None
+    floor = max(0, colon - CONTEXT_LIMIT)
+    found = _last_boundary(text, _SENTENCE_START, floor, colon)
+    if found is None:
+        space = text.find(" ", floor, colon) if floor > 0 else -1
+        found = space + 1 if space >= 0 else floor
+    return found, colon + 1
 
 
 def _f_cases():
