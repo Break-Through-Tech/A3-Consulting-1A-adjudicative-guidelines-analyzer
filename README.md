@@ -1,121 +1,100 @@
-# AI Studio Challenge Project Title
+# SEAD-4 adjudication analyzer
 
-> 💡 **Note for the team:** This is just a template. Update the above title with your AI Studio Challenge Project name. Remove all guidance notes and example text in this template and populate this README with your own content. You can work on this README throughout AI Studio, and get feedback from your AI Studio Coach and Challenge Advisor before finalizing it.
+## What this is
 
----
+This project reads DOHA security clearance decisions and estimates which SEAD-4 guidelines are at issue and
+which way each goes. It is a Break Through Tech AI Studio project for A3 Consulting, and it doesn't decide a
+clearance.
 
-### 👥 **Team Members**
+## Quickstart
 
-**Example:**
+Use Python 3.14 and run these from the repo root. The last command needs the analyzer app, which is not
+merged yet. `TODO(S4.1) app/analyzer.py from B1.2`
 
-| Name             | GitHub Handle | Contribution                                                             |
-|------------------|---------------|--------------------------------------------------------------------------|
-| Taylor Nguyen    | @taylornguyen | Data exploration, visualization, overall project coordination            |
-| Jordan Ramirez   | @jramirez     | Data collection, exploratory data analysis (EDA), dataset documentation  |
-| Amina Hassan     | @aminahassan  | Data preprocessing, feature engineering, data validation                 |
-| Priya Mehta      | @pmehta       | Model selection, hyperparameter tuning, model training and optimization  |
-| Chris Park       | @chrispark    | Model evaluation, performance analysis, results interpretation           |
+```bash
+python -m pip install -r requirements.txt
+python -m src.pipeline --fit-fallback
+streamlit run app/analyzer.py
+```
 
----
+## Data
 
-## 🎯 **Project Highlights**
+<!-- Aryan writes this section in A4.1. -->
 
-**Example:**
+The cleaned decisions are in `Challenge_Data/` and load through [src/dataset.py](src/dataset.py). See the
+[data card](Challenge_Data/DATA_CARD.md).
 
-- Developed a machine learning model using `[model type/technique]` to address `[challenge project task]`.
-- Achieved `[key metric or result]`, demonstrating `[value or impact]` for `[host company]`.
-- Generated actionable insights to inform business decisions at `[host company or stakeholders]`.
-- Implemented `[specific methodology]` to address industry constraints or expectations.
+## Pipeline
 
----
+<!-- Rashed writes this section in R4.2. -->
 
-## 👩🏽‍💻 **Setup and Installation**
+[src/pipeline.py](src/pipeline.py) turns one decision into one SEAD-4 JSON document, in the format
+[src/schema.py](src/schema.py) defines.
 
-**Provide step-by-step instructions so someone else can run your code and reproduce your results. Depending on your setup, include:**
+## Heads
 
-* How to clone the repository
-* How to install dependencies
-* How to set up the environment
-* How to access the dataset(s)
-* How to run the notebook or scripts
+<!-- Rashed writes this section in R4.2. -->
 
----
+13 three-way heads, one per guideline A to M, predict not at issue, FOR or AGAINST. See
+[src/heads/README.md](src/heads/README.md).
 
-## 🏗️ **Project Overview**
+## LLM layer
 
-**Describe:**
+<!-- Rashed writes this section in R4.2. -->
 
-- How this project is connected to the Break Through Tech AI Program
-- Your AI Studio host company and the project objective and scope
-- The real-world significance of the problem and the potential impact of your work
+Claude Haiku 5.5 extracts quotes and writes similarity notes and rationales through [src/llm/](src/llm/). It
+gives no prediction and no confidence.
 
----
+## Models
 
-## 📊 **Data Exploration**
+<!-- Sam writes this section in S5.1. -->
 
-**You might consider describing the following (as applicable):**
+The project compares a TF-IDF baseline, Legal-BERT and ModernBERT guideline heads. See the
+[model card](MODEL_CARD.md).
 
-* The dataset(s) used: origin, format, size, type of data
-* Data exploration and preprocessing approaches
-* Insights from your Exploratory Data Analysis (EDA)
-* Challenges and assumptions when working with the dataset(s)
+## Evaluation
 
-**Potential visualizations to include:**
+<!-- Sam writes this section in S5.1. -->
 
-* Plots, charts, heatmaps, feature visualizations, sample dataset images
+See [EVALUATION.md](EVALUATION.md). The label check has not finished, so the accuracy of the labels is not
+measured yet.
 
----
+## Retrieval
 
-## 🧠 **Model Development**
+<!-- Aryan writes this section in A4.1. -->
 
-**You might consider describing the following (as applicable):**
+Precedent search combines BM25 and dense search in [src/retrieval.py](src/retrieval.py) and
+[src/bm25.py](src/bm25.py).
 
-* Model(s) used (e.g., CNN with transfer learning, regression models)
-* Feature selection and Hyperparameter tuning strategies
-* Training setup (e.g., % of data for training/validation, evaluation metric, baseline performance)
+## App and dashboard
 
+<!-- Brian writes this section in B4.1. -->
 
----
+The Streamlit pages are in `app/`. Run the dashboard with `streamlit run app/dashboard.py`.
 
-## 📈 **Results & Key Findings**
+## Extractor
 
-**You might consider describing the following (as applicable):**
+<!-- Brian writes this section in B4.1. -->
 
-* Performance metrics (e.g., Accuracy, F1 score, RMSE)
-* How your model performed
-* Insights from evaluating model fairness
+[src/conditions.py](src/conditions.py) finds the conditions a judge cites, with character offsets. It reads
+post-verdict sections, so it gives labels, never features.
 
-**Potential visualizations to include:**
+## CI and tests
 
-* Confusion matrix, precision-recall curve, feature importance plot, prediction distribution, outputs from fairness or explainability tools
+<!-- Aryan writes this section in A4.1. -->
 
----
+Run the tests with `pytest` after fitting the fallback heads. The
+[CI workflow](.github/workflows/ci.yml) runs pre-commit, `src.validate` and the tests.
 
-## 🚀 **Next Steps**
+## Repository layout
 
-**You might consider addressing the following (as applicable):**
+<!-- Sam writes this section. -->
 
-* What are some of the limitations of your model?
-* What would you do differently with more time/resources?
-* What additional datasets or techniques would you explore?
+`src/` holds the library code, `app/` the Streamlit pages, `notebooks/` the numbered scripts and `tests/` the
+tests. `Challenge_Data/` holds the dataset and `results/` the committed outputs.
 
----
+## Team
 
-## 📝 **License**
+<!-- Sam writes this section. -->
 
-Specify how your project can be used by others. Choose an appropriate license and link it here (e.g., MIT, Apache 2.0). Make sure your Challenge Advisor approves of the selected license type.
-
-**Example:**
-This project is licensed under the MIT License.
-
----
-
-## 📄 **References** (Optional but encouraged)
-
-Cite relevant papers, articles, or resources that supported your project.
-
----
-
-## 🙏 **Acknowledgements** (Optional but encouraged)
-
-Thank your Challenge Advisor, host company representatives, TA, and others who supported your project.
+Rashed Alsaidi, Aryan Sigdel, Brian Martinez Flores and Samriddhi Srivastava.
