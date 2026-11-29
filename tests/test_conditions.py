@@ -381,6 +381,20 @@ def test_context_refuses_a_span_outside_the_text():
     raise AssertionError("a span past the end was accepted")
 
 
+def test_extract_case_reads_an_itertuples_row_with_no_analysis():
+    """--sample and the coverage report pass these rows, and a tuple has its own .index."""
+    import pandas as pd
+
+    frame = pd.DataFrame([_row()])
+    row = next(frame.itertuples(index=False))
+    assert analysis_span(row) == analysis_span(_row()) is not None
+    assert extract_case(row) == extract_case(_row())
+
+    # Negative case: a tuple row with no section columns still finds no analysis.
+    bare = next(pd.DataFrame([{"full_text": "AG 20(b)"}]).itertuples(index=False))
+    assert analysis_span(bare) is None
+
+
 def test_condition_problems_flags_bad_codes_spans_and_quotes():
     import pandas as pd
     from src.validate import condition_problems
