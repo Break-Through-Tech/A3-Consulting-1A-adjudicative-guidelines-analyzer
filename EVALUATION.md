@@ -198,8 +198,9 @@ counts, not checked by hand.
 | directive | 937 | 735, or 78.4% | `E2.A6.1.2.x` and `E2.A6.1.3.x` |
 | unknown | 931 | 62, or 6.7%, with these patterns | short forms |
 
-The same section says 593 of the 931 unknown cases cite a condition in a short form that those patterns
-miss. [PROJECT_PLAN.md](PROJECT_PLAN.md) §6 says the current extractor finds no citation in 603 F cases.
+With the short forms, the current extractor finds a condition in 669 of the 931 unknown cases and none in
+262, as `python -m src.conditions` reports. [PROJECT_PLAN.md](PROJECT_PLAN.md) §6 says it finds no citation
+in 603 F cases.
 
 The extractor hand check goes here. `TODO(S4.1) extractor hand check precision and recall from B1.3`
 
@@ -275,8 +276,7 @@ back in the features.
 
 ## Limitations
 
-- [PROJECT_PLAN.md](PROJECT_PLAN.md) §4 lists 338 unknown-regime F cases with no citation the extractor
-  reads.
+- The extractor reads no citation in 262 of the 931 unknown-regime F cases.
 - Appeals are out of scope as a prediction target. Only 7 of 4,763 appeals carry the labels this approach needs,
   according to [PROJECT_PLAN.md](PROJECT_PLAN.md) §3.
 - The tail heads are small. Pool counts come from [PROJECT_PLAN.md](PROJECT_PLAN.md) §3 and test counts
