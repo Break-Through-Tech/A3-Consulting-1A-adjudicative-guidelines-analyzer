@@ -7,7 +7,7 @@ A filled judge_direction reads the row as Y, whatever guideline_correct says.
 
 ## Headline
 
-stored-label accuracy 96.2% (76 of 79), 95% interval 89.4% to 98.7%.
+Stored-label accuracy 96.2% (76 of 79), 95% interval 89.4% to 98.7%.
 
 ## Results
 

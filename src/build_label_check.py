@@ -46,10 +46,10 @@ LABEL_CHECK_PATH = config.OUT_DIR / "label_check.csv"
 N_CASES = 50
 SEED = 42
 FILL_IN = ["guideline_correct", "judge_direction", "missed_guidelines", "notes"]
-# Consecutive blocks of an already random sample, so each share is random too.
 RESULTS_DIR = config.REPO_ROOT / "results"
 DIRECTIONS = ("FOR", "AGAINST")
 REGIMES = ("sead4", "directive", "unknown")
+# Consecutive blocks of an already random sample, so each share is random too.
 REVIEWERS = [("Rashed", 13), ("Sam", 13), ("Aryan", 12), ("Brian", 12)]
 
 
@@ -208,12 +208,14 @@ def headline(res: dict) -> str:
 
 def render_md(res: dict) -> str:
     cols = ("all", *REGIMES)
+    top = headline(res)
     L = ["# Label check", "",
-         "50 cases drawn at random with a fixed seed, 79 stored guideline labels, each checked by hand "
+         f"{res['all_case_accuracy_n']} cases drawn at random with a fixed seed, "
+         f"{res['all_label_accuracy_n']} stored guideline labels, each checked by hand "
          "against FORMAL FINDINGS in the decision.", "",
          "A stored label is correct when the row reads Y and the judge direction equals the stored direction.",
          "A filled judge_direction reads the row as Y, whatever guideline_correct says.", "",
-         "## Headline", "", headline(res) + ".", "",
+         "## Headline", "", top[0].upper() + top[1:] + ".", "",
          "## Results", "",
          "Each rate shows its counts and its Wilson 95% interval.", "",
          "| Measure | " + " | ".join(cols) + " |", "|---|" + "---|" * len(cols)]
