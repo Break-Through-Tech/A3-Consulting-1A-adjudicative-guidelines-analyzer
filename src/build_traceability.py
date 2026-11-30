@@ -59,9 +59,11 @@ Context
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import sys
 import time
+from pathlib import Path
 from collections import Counter, defaultdict
 
 import numpy as np
@@ -74,6 +76,8 @@ from src.sead4_reference import CODES, condition
 
 SHEET_PATH = config.OUT_DIR / "traceability.csv"
 KEY_PATH = config.OUT_DIR / "traceability_key.csv"
+REPORT_MD = config.REPO_ROOT / "results" / "traceability.md"
+REPORT_JSON = config.REPO_ROOT / "results" / "traceability.json"
 KEPT_PATH = config.REPO_ROOT / "results" / "llm" / "run" / "kept.csv"
 CASES_PATH = config.REPO_ROOT / "results" / "llm" / "run" / "cases.csv"
 
@@ -289,8 +293,8 @@ def wilson(passes: int, n: int, z: float = 1.96) -> tuple[float, float]:
     return (centre - half, centre + half)
 
 
-def score_sheet(filled: pd.DataFrame, key: pd.DataFrame) -> pd.DataFrame:
-    """One row per source, then per source and regime: yes, no, unsure, answered, rate, interval."""
+def _clean_answers(filled: pd.DataFrame, key: pd.DataFrame) -> pd.DataFrame:
+    """The sheet's answers joined to the key's source and regime, one row per finding."""
     sheet = filled[["finding", "supports"]].copy()
     sheet["supports"] = sheet["supports"].fillna("").astype(str).str.strip().str.lower()
     bad = sorted(set(sheet["supports"]) - set(ANSWERS) - {""})
@@ -300,8 +304,20 @@ def score_sheet(filled: pd.DataFrame, key: pd.DataFrame) -> pd.DataFrame:
     df = sheet.merge(key[["finding", "source", "regime"]], on="finding", how="left", validate="1:1")
     if df["source"].isna().any():
         raise ValueError("a finding in the sheet is not in the key")
+    return df
+
+
+def score_sheet(filled: pd.DataFrame, key: pd.DataFrame) -> pd.DataFrame:
+    """Pass rates: all findings, then per regime, per source, and per source and regime.
+
+    The combined rows use source "all", and a regime of "all" means every regime.
+    Columns: yes, no, unsure, blank, answered, rate and Wilson interval.
+    """
+    df = _clean_answers(filled, key)
     rows = []
-    groups = [(s, "all", df[df["source"] == s]) for s in ("rule", "llm")]
+    groups = [("all", "all", df)]
+    groups += [("all", regime, df[df["regime"] == regime]) for regime in sorted(df["regime"].unique())]
+    groups += [(s, "all", df[df["source"] == s]) for s in ("rule", "llm")]
     for s in ("rule", "llm"):
         for regime in sorted(df.loc[df["source"] == s, "regime"].unique()):
             groups.append((s, regime, df[(df["source"] == s) & (df["regime"] == regime)]))
@@ -316,26 +332,103 @@ def score_sheet(filled: pd.DataFrame, key: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def misses(filled: pd.DataFrame, key: pd.DataFrame) -> pd.DataFrame:
+    """Every finding answered no or unsure, with its channel and the reviewer's note."""
+    df = _clean_answers(filled, key)
+    notes = filled[["finding", "case_number", "code", "notes"]].copy()
+    notes["finding"] = notes["finding"].astype(int)
+    notes["notes"] = notes["notes"].fillna("").astype(str).str.strip()
+    out = df[df["supports"].isin(["no", "unsure"])].merge(notes, on="finding", how="left", validate="1:1")
+    out = out.rename(columns={"source": "channel", "supports": "answer"})
+    return out[["finding", "case_number", "code", "channel", "regime", "answer", "notes"]] \
+        .sort_values("finding").reset_index(drop=True)
+
+
+def _rate_text(r: dict) -> str:
+    if r["answered"] == 0:
+        return "n/a"
+    return f"{r['pass_rate']:.1%} (95% interval {r['low']:.1%} to {r['high']:.1%})"
+
+
 def print_scores(table: pd.DataFrame) -> None:
     print("pass rate = yes / (yes + no); unsure and blank rows are not counted as passes or fails")
     for r in table.to_dict("records"):
-        rate = "n/a" if r["answered"] == 0 else (
-            f"{r['pass_rate']:.1%} (95% interval {r['low']:.1%} to {r['high']:.1%})")
-        print(f"{r['source']:>4} {r['regime']:<9} {r['yes']} yes, {r['no']} no of {r['answered']} answered: {rate}; "
-              f"{r['unsure']} unsure, {r['blank']} blank")
+        print(f"{r['source']:>4} {r['regime']:<9} {r['yes']} yes, {r['no']} no of {r['answered']} answered: "
+              f"{_rate_text(r)}; {r['unsure']} unsure, {r['blank']} blank")
+
+
+def _cell(value) -> str:
+    """Text safe inside a markdown table cell."""
+    return " ".join(str(value).replace("|", "/").split())
+
+
+def render_markdown(table: pd.DataFrame, missed: pd.DataFrame) -> str:
+    """The pass-rate table, its definition, and every no and unsure with the reviewer's note."""
+    lines = [
+        "# Traceability pass rate",
+        "",
+        "The pass rate is the share of answered findings where the reviewer said the cited span supports its "
+        "condition, yes / (yes + no), with a 95% Wilson interval, and unsure or blank rows count in neither.",
+        "",
+        "Source is the channel, rule for the extractor and llm for the language model, and all means both. "
+        "Regime all means every regime.",
+        "",
+        "| Source | Regime | Findings | Yes | No | Unsure | Blank | Pass rate | 95% interval |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in table.to_dict("records"):
+        rate = "n/a" if r["answered"] == 0 else f"{r['pass_rate']:.1%}"
+        interval = "n/a" if r["answered"] == 0 else f"{r['low']:.1%} to {r['high']:.1%}"
+        lines.append(f"| {r['source']} | {r['regime']} | {r['findings']} | {r['yes']} | {r['no']} | "
+                     f"{r['unsure']} | {r['blank']} | {rate} | {interval} |")
+    lines += ["", "## Findings answered no or unsure", ""]
+    if missed.empty:
+        lines.append("No finding was answered no or unsure.")
+    else:
+        lines += ["| Finding | Case number | Code | Channel | Answer | Reviewer's note |", "|---|---|---|---|---|---|"]
+        for r in missed.to_dict("records"):
+            lines.append(f"| {r['finding']} | {r['case_number']} | {_cell(r['code'])} | {r['channel']} | "
+                         f"{r['answer']} | {_cell(r['notes'])} |")
+    return "\n".join(lines) + "\n"
+
+
+def _json_value(v):
+    if isinstance(v, float) and math.isnan(v):
+        return None
+    return v.item() if hasattr(v, "item") else v
+
+
+def write_results(table: pd.DataFrame, missed: pd.DataFrame, md_path=REPORT_MD, json_path=REPORT_JSON) -> None:
+    """results/traceability.md and results/traceability.json from one scored sheet."""
+    md_path, json_path = Path(md_path), Path(json_path)
+    md_path.parent.mkdir(parents=True, exist_ok=True)
+    json_path.parent.mkdir(parents=True, exist_ok=True)
+    md_path.write_text(render_markdown(table, missed), encoding="utf-8", newline="\n")
+    overall = table[(table["source"] == "all") & (table["regime"] == "all")].iloc[0]
+    payload = {
+        "definition": "pass rate = yes / (yes + no); unsure and blank rows count in neither; "
+                      "95% Wilson interval; source all means rule and llm together, regime all means every regime",
+        "overall": {k: _json_value(overall[k]) for k in overall.index},
+        "rows": [{k: _json_value(v) for k, v in r.items()} for r in table.to_dict("records")],
+        "no_or_unsure": [{k: _json_value(v) for k, v in r.items()} for r in missed.to_dict("records")],
+    }
+    json_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def run_score(path: str) -> None:
     filled = pd.read_csv(path, keep_default_na=False, encoding="utf-8-sig")
     key = pd.read_csv(KEY_PATH, keep_default_na=False)
-    print_scores(score_sheet(filled, key))
+    table = score_sheet(filled, key)
+    print_scores(table)
+    write_results(table, misses(filled, key))
+    print(f"wrote {REPORT_MD} and {REPORT_JSON}")
 
 
 # --- command line --------------------------------------------------------------------------
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--score", metavar="FILLED_CSV", help="print pass rates from a filled sheet")
+    parser.add_argument("--score", metavar="FILLED_CSV", help="print pass rates from a filled sheet and write results/traceability.md and .json")
     args = parser.parse_args(argv)
     if args.score:
         run_score(args.score)
