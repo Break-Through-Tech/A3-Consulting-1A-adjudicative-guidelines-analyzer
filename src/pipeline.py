@@ -24,7 +24,7 @@ The steps, each a function below:
     conditions  src.conditions.extract_case
     llm         verified quotes from the cached test-split run; never a live call
     precedents  PrecedentRetriever.search over train cases with the findings of
-                fact, index v1. Hybrid search plugs in here when it lands
+                fact, hybrid search (BM25 plus dense, fused by reciprocal rank)
     notes       rationale and similarity notes from the task 6 cache, demo cases only
     validate    schema.validate against full_text
 
@@ -236,8 +236,10 @@ def tfidf_heads(text_features: str, path: Path = FALLBACK_PATH) -> dict:
     for code in config.GUIDELINE_CODES:
         p = baseline().aligned_probabilities(bundle["models"][code], x, tuple(bundle["classes"]))[0]
         p = p / p.sum()
+        # 0.5 for every guideline: the direction cutoffs were tuned on ModernBERT val
+        # probabilities and say nothing about this model's.
         out[code] = {"p_not_at_issue": float(p[0]), "p_for": float(p[1]), "p_against": float(p[2]),
-                     "at_issue_threshold": float(bundle["thresholds"][code])}
+                     "at_issue_threshold": float(bundle["thresholds"][code]), "against_cutoff": 0.5}
     return {"model": FALLBACK_MODEL,
             "calibration": f"runs/pipeline/{path.name} sha256:{digest}, val at-issue thresholds, no temperature",
             "guidelines": out}
@@ -269,12 +271,12 @@ def _retriever():
 
 
 def precedents(row: dict, top_k: int = TOP_K) -> list[dict]:
-    """Train precedents for the case's findings of fact, from index v1. Hybrid search plugs in here."""
+    """Train precedents for the case's findings of fact, by hybrid BM25 plus dense search."""
     start, end = row.get("sec_findings_of_fact_start"), row.get("sec_findings_of_fact_end")
     if start is None or end is None:
         return []
     query = normalize.normalize_body(row["full_text"][int(start):int(end)])
-    found = _retriever().search(query, top_k=top_k + 1, split="train")
+    found = _retriever().search(query, top_k=top_k + 1, mode="hybrid", split="train")
     found = [p for p in found if p["source_url"] != row.get("source_url")][:top_k]
     return [{"case_number": str(p["case_number"]), "source_url": p["source_url"], "score": p["score"],
              "outcome": str(p["outcome"]), "guidelines": list(p["guidelines"]),

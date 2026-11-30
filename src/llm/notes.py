@@ -20,8 +20,7 @@ The demo set is 10 test cases from the Guideline F test-split run, 5 DENIED and
 
 `predict` saves the retrieval results and the exact requests, so the paid stages
 send what was counted. Spend goes in results/llm/spend.jsonl under the same
-$1.00 cap as the pilot and the run. Precedents come from index v1; re-run all
-four stages once hybrid search lands.
+$1.00 cap as the pilot and the run. Precedents come from hybrid BM25 plus dense search.
 """
 from __future__ import annotations
 
@@ -183,7 +182,7 @@ def retrieve(rows: list[dict]) -> dict[str, list[dict]]:
     out = {}
     for row in rows:
         a, b = facts_span(row)
-        found = retriever.search(normalize_body(row["full_text"][a:b]), top_k=TOP_K, split="train")
+        found = retriever.search(normalize_body(row["full_text"][a:b]), top_k=TOP_K, mode="hybrid", split="train")
         out[row["source_url"]] = [{
             "case_number": str(p["case_number"]), "source_url": p["source_url"], "score": p["score"],
             "outcome": str(p["outcome"]), "guidelines": list(p["guidelines"]),

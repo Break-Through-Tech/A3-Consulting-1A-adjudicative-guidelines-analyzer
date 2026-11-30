@@ -93,7 +93,11 @@ class CaseInfo(TypedDict):
     text_length: int          # len(full_text); every offset in the document indexes it
 
 
-class Guideline(TypedDict):
+class _GuidelineOptional(TypedDict, total=False):
+    against_cutoff: float     # AGAINST when p_against / (p_for + p_against) exceeds it; absent reads as 0.5
+
+
+class Guideline(_GuidelineOptional):
     code: str                 # A to M
     name: str
     tier: Tier                # defensible B C D E F G H J, caveat A I K L M
@@ -337,11 +341,24 @@ def _check_type(value, hint, path: str, problems: list[str]) -> None:
 # --- decoding, the same rule as the 04 baseline's decode_predictions ------------------
 
 
-def decode_status(p_for: float, p_against: float, threshold: float) -> str:
-    """At issue when p_for + p_against reaches the threshold; then the likelier direction."""
-    if p_for + p_against < threshold:
+DEFAULT_AGAINST_CUTOFF = 0.5
+
+
+def decode_status(p_for: float, p_against: float, threshold: float, against_cutoff: float = DEFAULT_AGAINST_CUTOFF) -> str:
+    """At issue when p_for + p_against reaches the threshold; then the direction.
+
+    AGAINST when p_against / (p_for + p_against) exceeds `against_cutoff`, else FOR. At 0.5
+    that is the likelier direction with a tie going to FOR; that case compares the two
+    probabilities directly so no rounding of the share can change a status.
+    """
+    total = p_for + p_against
+    if total < threshold:
         return "NOT_AT_ISSUE"
-    return "FOR" if p_for >= p_against else "AGAINST"
+    if against_cutoff == DEFAULT_AGAINST_CUTOFF:
+        return "AGAINST" if p_against > p_for else "FOR"
+    if total <= 0:
+        return "FOR"
+    return "AGAINST" if p_against / total > against_cutoff else "FOR"
 
 
 def compose(statuses: Mapping[str, str]) -> tuple[str, list[str]]:
@@ -390,9 +407,13 @@ def problems(doc, full_text: str) -> list[str]:
         total = sum(probabilities)
         if abs(total - 1.0) > PROBABILITY_TOLERANCE:
             found.append(f"{where}: probabilities sum to {total:.8f}, not 1")
-        expected = decode_status(entry["p_for"], entry["p_against"], entry["at_issue_threshold"])
+        cutoff = entry.get("against_cutoff", DEFAULT_AGAINST_CUTOFF)
+        if not 0 <= cutoff <= 1:
+            found.append(f"{where}: against_cutoff must lie in [0, 1], got {cutoff}")
+        expected = decode_status(entry["p_for"], entry["p_against"], entry["at_issue_threshold"], cutoff)
         if entry["status"] != expected:
-            found.append(f"{where}: status {entry['status']}, but the probabilities and threshold give {expected}")
+            found.append(
+                f"{where}: status {entry['status']}, but the probabilities and threshold give {expected} at against_cutoff {cutoff}")
         statuses[code] = entry["status"]
 
     outcome, against = compose(statuses)
@@ -604,7 +625,7 @@ def build_document(
     `row` is a `load_cases()` row, or any mapping with `full_text` and the case
     columns. `head_probs` is what `load_head_outputs` returns: `model`,
     `calibration`, and per guideline code `p_not_at_issue`, `p_for`, `p_against`
-    and `at_issue_threshold`. `rule_hits` come from `conditions.extract_case` and
+    `at_issue_threshold` and, optionally, `against_cutoff` (0.5 when absent). `rule_hits` come from `conditions.extract_case` and
     `llm_hits` from `verify`'s kept quotes, as `VerifiedQuote` or as dicts with
     `code`, `start` and `end`. Directive-era rule hits use their `sead4` code and
     keep the original in `cited_as`; hits with no SEAD-4 code are counted in
@@ -627,7 +648,8 @@ def build_document(
         probs = head_probs["guidelines"][code]
         p_none, p_for, p_against = (float(probs[k]) for k in ("p_not_at_issue", "p_for", "p_against"))
         threshold = float(probs["at_issue_threshold"])
-        status = decode_status(p_for, p_against, threshold)
+        cutoff = float(probs.get("against_cutoff", DEFAULT_AGAINST_CUTOFF))
+        status = decode_status(p_for, p_against, threshold, cutoff)
         statuses[code] = status
         guidelines.append({
             "code": code,
@@ -637,6 +659,7 @@ def build_document(
             "p_for": p_for,
             "p_against": p_against,
             "at_issue_threshold": threshold,
+            "against_cutoff": cutoff,
             "status": status,
             "model": str(head_probs["model"]),
             "calibration": str(head_probs["calibration"]),
@@ -711,25 +734,41 @@ def calibration_digest(raw: bytes) -> str:
     return hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()[:12]
 
 
+def read_against_cutoffs(heads_dir: Path) -> tuple[dict[str, float], str]:
+    """(code -> against_cutoff, digest) from direction_thresholds.json beside calibration.json."""
+    path = Path(heads_dir) / "direction_thresholds.json"
+    raw = path.read_bytes()
+    table = json.loads(raw)
+    missing = [code for code in GUIDELINE_CODES if code not in table or "against_cutoff" not in table[code]]
+    if missing:
+        raise KeyError(f"{path} has no against_cutoff for guidelines {missing}")
+    return {code: float(table[code]["against_cutoff"]) for code in GUIDELINE_CODES}, calibration_digest(raw)
+
+
 def load_head_outputs(source_url: str, split: str, heads_dir: Path = HEADS_DIR) -> dict:
-    """The published head probabilities and thresholds for one val or test case."""
+    """The published head probabilities, at-issue thresholds and direction cutoffs for one val or test case."""
     heads_dir = Path(heads_dir)
     calibration_path = heads_dir / "calibration.json"
     raw = calibration_path.read_bytes()
     calibration = json.loads(raw)
+    cutoffs, cutoff_digest = read_against_cutoffs(heads_dir)
     frame = _published(str(heads_dir), split)
     if source_url not in frame.index:
         raise KeyError(f"{source_url} is not in the published {split} head outputs")
     row = frame.loc[source_url]
     return {
         "model": heads_dir.name,
-        "calibration": f"results/heads/{heads_dir.name}/calibration.json sha256:{calibration_digest(raw)}",
+        "calibration": (
+            f"results/heads/{heads_dir.name}/calibration.json sha256:{calibration_digest(raw)}, "
+            f"results/heads/{heads_dir.name}/direction_thresholds.json sha256:{cutoff_digest}"
+        ),
         "guidelines": {
             code: {
                 "p_not_at_issue": float(row[f"p_not_at_issue_{code}"]),
                 "p_for": float(row[f"p_for_{code}"]),
                 "p_against": float(row[f"p_against_{code}"]),
                 "at_issue_threshold": float(calibration[code]["at_issue_threshold"]),
+                "against_cutoff": cutoffs[code],
             }
             for code in GUIDELINE_CODES
         },
@@ -768,7 +807,7 @@ def _pick_example(df) -> int:
             continue
         heads = load_head_outputs(row["source_url"], "test")
         statuses = {
-            code: decode_status(p["p_for"], p["p_against"], p["at_issue_threshold"])
+            code: decode_status(p["p_for"], p["p_against"], p["at_issue_threshold"], p["against_cutoff"])
             for code, p in heads["guidelines"].items()
         }
         if {"FOR", "AGAINST"} <= set(statuses.values()):
