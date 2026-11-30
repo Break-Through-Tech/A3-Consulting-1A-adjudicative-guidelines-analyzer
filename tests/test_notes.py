@@ -231,7 +231,7 @@ def test_demo_rationale_citing_only_f_conditions_for_e_and_f_is_dropped():
     demo = json.loads((Path(__file__).resolve().parents[1] / "results" / "demo" / "01_14-01234.json")
                       .read_text(encoding="utf-8"))
     row = N.load_rows({demo["case"]["source_url"]})[0]
-    answer = dict(demo["rationale"], quotes=[])
+    answer = dict(demo["rationale"], guideline_codes=["E", "F"], quotes=[])   # the kept rationale cites F only; this one adds E
     assert answer["guideline_codes"] == ["E", "F"] and {c["guideline"] for c in demo["conditions"]} == {"F"}
     rationale, problems = N.check_rationale(answer, demo, row["full_text"])
     assert rationale is None and "guideline_without_conditions" in problems, problems

@@ -205,7 +205,7 @@ def test_demo_documents_carry_the_task_6_notes_and_rationales():
         doc = json.loads((pipeline.DEMO_DIR / name).read_text(encoding="utf-8"))
         rationales += doc["rationale"] is not None
         notes_kept += sum(p["note"] is not None for p in doc["precedents"])
-    assert rationales == 9 and notes_kept == 49, (rationales, notes_kept)
+    assert rationales == 8 and notes_kept == 49, (rationales, notes_kept)
 
 
 def test_reading_text_returns_it_and_bad_input_is_refused():
