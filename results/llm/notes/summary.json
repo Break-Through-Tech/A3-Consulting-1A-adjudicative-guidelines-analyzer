@@ -2,18 +2,19 @@
   "requests": 60,
   "succeeded": 60,
   "end_turn": 60,
-  "rationale_kept": 9,
+  "rationale_kept": 8,
   "note_kept": 49,
-  "rationale_dropped": 1,
+  "rationale_dropped": 2,
   "note_dropped": 1,
   "rationale_problems": {
-    "names_ids_or_codes": 1
+    "names_ids_or_codes": 1,
+    "guideline_without_conditions": 1
   },
   "note_problems": {
-    "too_long": 1
+    "states_score": 1
   },
-  "input_tokens": 191642,
-  "output_tokens": 20269,
-  "cost": 0.01464935,
-  "spent_total": 0.19241740000000002
+  "input_tokens": 188876,
+  "output_tokens": 21820,
+  "cost": 0.0148988,
+  "spent_total": 0.2073162
 }

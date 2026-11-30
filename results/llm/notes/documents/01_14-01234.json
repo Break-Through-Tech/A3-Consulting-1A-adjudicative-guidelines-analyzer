@@ -17,9 +17,10 @@
       "p_for": 3.1654606090017424e-11,
       "p_against": 2.0826979872143748e-11,
       "at_issue_threshold": 1.01,
+      "against_cutoff": 0.5,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "B",
@@ -29,9 +30,10 @@
       "p_for": 0.0007348323733069672,
       "p_against": 0.0004788280581187699,
       "at_issue_threshold": 0.2708350157832362,
+      "against_cutoff": 0.42,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "C",
@@ -41,9 +43,10 @@
       "p_for": 0.00022558319368961308,
       "p_against": 0.00038854013934718705,
       "at_issue_threshold": 0.4344678951148843,
+      "against_cutoff": 0.47,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "D",
@@ -53,9 +56,10 @@
       "p_for": 0.00011332514492312586,
       "p_against": 4.032832599684906e-05,
       "at_issue_threshold": 0.2243578427714344,
+      "against_cutoff": 0.7,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "E",
@@ -65,9 +69,10 @@
       "p_for": 0.630553121983976,
       "p_against": 0.3549316139916133,
       "at_issue_threshold": 0.38284409814864107,
+      "against_cutoff": 0.55,
       "status": "FOR",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "F",
@@ -77,9 +82,10 @@
       "p_for": 0.8336254229983412,
       "p_against": 0.16123929302716172,
       "at_issue_threshold": 0.39001645419889885,
+      "against_cutoff": 0.56,
       "status": "FOR",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "G",
@@ -89,9 +95,10 @@
       "p_for": 0.002768662117417324,
       "p_against": 0.0014552223770476947,
       "at_issue_threshold": 0.08784649685824163,
+      "against_cutoff": 0.67,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "H",
@@ -101,9 +108,10 @@
       "p_for": 0.005932081882014162,
       "p_against": 0.001586084359702301,
       "at_issue_threshold": 0.3212893676387018,
+      "against_cutoff": 0.5,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "I",
@@ -113,9 +121,10 @@
       "p_for": 1.1232373582798526e-06,
       "p_against": 1.5437075082226395e-06,
       "at_issue_threshold": 0.1817011706800583,
+      "against_cutoff": 0.73,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "J",
@@ -125,9 +134,10 @@
       "p_for": 0.0022602434472689765,
       "p_against": 0.00187455430195436,
       "at_issue_threshold": 0.335743971105018,
+      "against_cutoff": 0.58,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "K",
@@ -137,9 +147,10 @@
       "p_for": 0.0002692122163027926,
       "p_against": 0.00023341587357092572,
       "at_issue_threshold": 0.4703825191272647,
+      "against_cutoff": 0.35,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "L",
@@ -149,9 +160,10 @@
       "p_for": 6.169812729735205e-05,
       "p_against": 9.992897093784772e-05,
       "at_issue_threshold": 0.011664012290079098,
+      "against_cutoff": 0.18,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "M",
@@ -161,9 +173,10 @@
       "p_for": 6.24252139324769e-05,
       "p_against": 7.040671112333092e-05,
       "at_issue_threshold": 0.1595426970557416,
+      "against_cutoff": 0.51,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     }
   ],
   "recommendation": {
@@ -360,9 +373,52 @@
   "precedents": [
     {
       "id": "p1",
+      "case_number": "15-00816",
+      "source_url": "https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2017-ISCR-Hearing-Decisions/FileId/92296/",
+      "score": 0.0245,
+      "outcome": "GRANTED",
+      "guidelines": [
+        "F"
+      ],
+      "label_source": "formal_ruling",
+      "start": 2412,
+      "end": 4564,
+      "note": "Both applicants carry multiple delinquent debts including student loans and an unpaid rent or lease-related debt, and both have made or arranged payment plans on their delinquencies. Both also describe periods of unemployment or reduced income that contributed to falling behind on their debts."
+    },
+    {
+      "id": "p2",
+      "case_number": "14-06127",
+      "source_url": "https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2017-ISCR-Hearing-Decisions/FileId/92106/",
+      "score": 0.0229,
+      "outcome": "DENIED",
+      "guidelines": [
+        "E",
+        "F"
+      ],
+      "label_source": "formal_ruling",
+      "start": 2308,
+      "end": 3374,
+      "note": "Both applicants are single adults who accumulated substantial delinquent debt after a period of unemployment, and both have been working to satisfy their debts through payment plans and partial payments."
+    },
+    {
+      "id": "p3",
+      "case_number": "12-06481",
+      "source_url": "https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-10/FileId/137073/",
+      "score": 0.0167,
+      "outcome": "GRANTED",
+      "guidelines": [
+        "F"
+      ],
+      "label_source": "formal_ruling",
+      "start": 4275,
+      "end": 7051,
+      "note": "Both involve applicants with multiple delinquent debts, including student loans and unemployment-related financial strain, with some debts paid or placed on repayment plans. Both also involve medical-related and miscellaneous delinquencies addressed through payments or consolidation."
+    },
+    {
+      "id": "p4",
       "case_number": "22-00436",
       "source_url": "https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2023-ISCR-Hearing-Decisions/FileId/185764/",
-      "score": 0.9295,
+      "score": 0.0161,
       "outcome": "DENIED",
       "guidelines": [
         "F"
@@ -370,91 +426,49 @@
       "label_source": "formal_ruling",
       "start": 2396,
       "end": 5437,
-      "note": "Both applicants are 33-year-old men who work for a defense contractor and have delinquent debts that followed periods of unemployment. Both also have a child and a fiancée or engaged partner, and both describe arranging payment plans on their delinquent debts."
-    },
-    {
-      "id": "p2",
-      "case_number": "09-00837",
-      "source_url": "https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-5/FileId/131875/",
-      "score": 0.9267,
-      "outcome": "DENIED",
-      "guidelines": [
-        "F"
-      ],
-      "label_source": "formal_ruling",
-      "start": 1803,
-      "end": 3622,
-      "note": "Both involve applicants with delinquent debts that grew delinquent after periods of unemployment, and both include debts from a lease or utility-type accounts alongside bank or credit card debts. Both also describe applicants who are single men with no clear record of a spouse, and the precedent's applicant likewise has a security-related job."
-    },
-    {
-      "id": "p3",
-      "case_number": "22-01009",
-      "source_url": "https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2023-ISCR-Hearing-Decisions/FileId/188543/",
-      "score": 0.9263,
-      "outcome": "DENIED",
-      "guidelines": [
-        "F"
-      ],
-      "label_source": "formal_ruling",
-      "start": 2253,
-      "end": 4622,
-      "note": "Both applicants work for defense contractors, and both had periods of unemployment that led to multiple delinquent debts, including student loans and a delinquent credit card. Both are in their early thirties and have young children."
-    },
-    {
-      "id": "p4",
-      "case_number": "20-01470",
-      "source_url": "https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2022-ISCR-Hearing-Decisions/FileId/184507/",
-      "score": 0.9247,
-      "outcome": "DENIED",
-      "guidelines": [
-        "F"
-      ],
-      "label_source": "formal_ruling",
-      "start": 1980,
-      "end": 4103,
-      "note": "Both applicants are adults with an infant child and have delinquent consumer debts, including credit card accounts, that the precedent describes as unpaid since 2016 and the case under review describes as largely arising from a period of unemployment. Both paragraphs also describe the applicant's current employment with a defense contractor and the applicant's finances having improved since the debts became delinquent."
+      "note": "Both applicants are 33-year-old men who work for defense contractors, and both have delinquent debts that followed periods of unemployment. Each also has a child and a fiancée or significant other."
     },
     {
       "id": "p5",
-      "case_number": "07-06498",
-      "source_url": "https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-2/FileId/128719/",
-      "score": 0.9246,
-      "outcome": "DENIED",
+      "case_number": "14-00357",
+      "source_url": "https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-11/FileId/138192/",
+      "score": 0.016,
+      "outcome": "GRANTED",
       "guidelines": [
         "F"
       ],
       "label_source": "formal_ruling",
-      "start": 1535,
-      "end": 3405,
-      "note": "Both applicants are men with bachelor of science degrees who have delinquent debts, including student loans, and who have made arrangements to repay some of them. Both precedent and case under review also involve an applicant who is working in a steady job, though the specific jobs differ."
+      "start": 2549,
+      "end": 4245,
+      "note": "Both applicants carry substantial delinquent debt that arose after a period of financial strain, including delinquent credit cards and consumer obligations with repayment arrangements under way, and both are working professionals in the security or information technology field. The precedent involves a divorce and mortgage delinquency, whereas the case under review centers on unemployment and student loans."
     }
   ],
   "rationale": {
-    "text": "The tool predicts FOR on both Guideline E, Personal Conduct, and Guideline F, Financial Considerations, which yields a predicted recommendation of GRANTED with no guidelines predicted AGAINST. The decision's own discussion points the same way: the judge found the applicant's debts became delinquent during a six-month unemployment period and that he has since satisfied them or set up payment plans. The judge wrote, \"Given Applicant's ample discretionary income and his adherence to the payment plans, thus far, I am confident that his financial problems will not recur.\" The judge also concluded that all of the mitigating conditions apply, so the decision agrees with the prediction.",
+    "text": "The tool predicts FOR on Guideline F, and the composed recommendation is GRANTED. The judge finds that Applicant's delinquencies trigger disqualifying conditions for inability to satisfy debts and a history of not meeting financial obligations. The judge also states that \"Nearly all of Applicant’s debts became delinquent during a six-month unemployment period in 2011\" and that \"he has either satisfied his debts in their entirety, or developed payment plans to satisfy them.\" The judge concludes that \"I conclude that all of the mitigating conditions apply,\" so the discussion points the same way as the favorable prediction.",
     "condition_ids": [
+      "c1",
       "c7",
       "c8",
       "c9"
     ],
     "guideline_codes": [
-      "E",
       "F"
     ]
   },
   "provenance": {
     "schema_version": "1.0",
     "heads_model": "modernbert-4096",
-    "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6",
+    "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9",
     "extractor": "src.conditions.extract_case",
     "llm_model": "claude-haiku-5-5",
     "prompt_hashes": {
       "extract": "sha256:36a767286780",
-      "rationale": "sha256:8ec9fa67760d",
+      "rationale": "sha256:c6b9e736bc0f",
       "note": "sha256:7fdad65a3b1c"
     },
     "run_dates": {
       "extract": "2026-11-17",
-      "notes": "2026-11-18"
+      "notes": "2026-11-29"
     },
     "verify_counts": {
       "kept": 4

@@ -111,6 +111,9 @@
     "Guideline": {
       "type": "object",
       "properties": {
+        "against_cutoff": {
+          "type": "number"
+        },
         "code": {
           "type": "string"
         },

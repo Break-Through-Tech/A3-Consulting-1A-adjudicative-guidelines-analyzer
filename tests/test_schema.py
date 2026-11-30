@@ -416,5 +416,128 @@ def test_committed_example_rebuilds_and_validates():
     assert {"FOR", "AGAINST"} <= statuses
 
 
+# --- direction cutoffs ----------------------------------------------------------------
+
+
+def _old_rule(p_for: float, p_against: float, threshold: float) -> str:
+    """decode_status before the cutoffs, written out."""
+    if p_for + p_against < threshold:
+        return "NOT_AT_ISSUE"
+    return "FOR" if p_for >= p_against else "AGAINST"
+
+
+def test_a_cutoff_of_half_gives_the_old_statuses_over_a_grid():
+    values = [i / 20 for i in range(21)] + [0.1, 0.2, 0.3, 1e-9, 0.1 + 0.2, 0.7000000000000001, 0.7]
+    count = 0
+    for p_for in values:
+        for p_against in values:
+            for threshold in (0.0, 0.3, 0.5, 1.0):
+                old = _old_rule(p_for, p_against, threshold)
+                assert S.decode_status(p_for, p_against, threshold, 0.5) == old, (p_for, p_against, threshold)
+                assert S.decode_status(p_for, p_against, threshold) == old
+                count += 1
+    assert count > 1000
+    assert S.decode_status(0.3, 0.3, 0.5) == "FOR"        # a tie is FOR
+    assert S.decode_status(0.0, 0.0, 0.0) == "FOR"        # both zero: no division by zero
+    assert S.decode_status(0.0, 0.0, 0.0, 0.7) == "FOR"
+    assert S.decode_status(0.0, 0.0, 0.1, 0.7) == "NOT_AT_ISSUE"
+
+
+def test_guideline_d_cutoff_turns_a_share_of_point_six_into_for():
+    cutoffs, _ = S.read_against_cutoffs(S.HEADS_DIR)
+    assert cutoffs["D"] == 0.70
+    assert S.decode_status(0.4, 0.6, 0.5, 0.5) == "AGAINST"
+    assert S.decode_status(0.4, 0.6, 0.5, cutoffs["D"]) == "FOR"
+    assert S.decode_status(0.25, 0.75, 0.5, cutoffs["D"]) == "AGAINST"
+    assert S.decode_status(0.3, 0.7, 0.5, cutoffs["D"]) == "FOR"        # the cutoff itself is not above it
+    assert S.decode_status(0.01, 0.01, 0.5, cutoffs["D"]) == "NOT_AT_ISSUE"
+
+
+def _first_test_url() -> str:
+    import pandas as pd
+
+    return pd.read_parquet(S.HEADS_DIR / "test_probabilities.parquet")["source_url"].iloc[0]
+
+
+def test_load_head_outputs_returns_the_cutoffs_from_the_file():
+    table = json.loads((S.HEADS_DIR / "direction_thresholds.json").read_text(encoding="utf-8"))
+    heads = S.load_head_outputs(_first_test_url(), "test")
+    for code in S.GUIDELINE_CODES:
+        assert heads["guidelines"][code]["against_cutoff"] == table[code]["against_cutoff"], code
+    assert heads["guidelines"]["D"]["against_cutoff"] == 0.70
+    assert "direction_thresholds.json sha256:" in heads["calibration"] and "calibration.json sha256:" in heads["calibration"]
+    doc = S.build_document(_row(), heads, [], [])
+    assert {g["code"]: g["against_cutoff"] for g in doc["guidelines"]} == {
+        c: table[c]["against_cutoff"] for c in S.GUIDELINE_CODES}
+
+
+def test_a_thresholds_file_missing_a_guideline_raises():
+    import shutil
+    import tempfile
+
+    url = _first_test_url()
+    with tempfile.TemporaryDirectory() as tmp:
+        heads_dir = Path(tmp) / "modernbert-4096"
+        heads_dir.mkdir()
+        for name in ("calibration.json", "test_probabilities.parquet"):
+            shutil.copy(S.HEADS_DIR / name, heads_dir / name)
+        table = json.loads((S.HEADS_DIR / "direction_thresholds.json").read_text(encoding="utf-8"))
+        del table["M"]
+        (heads_dir / "direction_thresholds.json").write_text(json.dumps(table), encoding="utf-8")
+        try:
+            S.load_head_outputs(url, "test", heads_dir)
+        except KeyError as error:
+            assert "'M'" in str(error) and "against_cutoff" in str(error)
+        else:
+            raise AssertionError("a thresholds file without guideline M was accepted")
+        table["M"] = {"val_for": 0}
+        (heads_dir / "direction_thresholds.json").write_text(json.dumps(table), encoding="utf-8")
+        try:
+            S.load_head_outputs(url, "test", heads_dir)
+        except KeyError as error:
+            assert "'M'" in str(error)
+        else:
+            raise AssertionError("an entry without against_cutoff was accepted")
+
+
+def test_build_document_decodes_with_each_cutoff_and_writes_it():
+    heads = _heads(f=(0.1, 0.2, 0.7))
+    heads["guidelines"]["F"]["against_cutoff"] = 0.9      # share 0.78 does not exceed 0.9
+    doc = S.build_document(_row(), heads, _rule_hits(), _llm_hits())
+    by_code = {g["code"]: g for g in doc["guidelines"]}
+    assert by_code["F"]["status"] == "FOR" and by_code["F"]["against_cutoff"] == 0.9
+    assert by_code["B"]["against_cutoff"] == 0.5
+    assert doc["recommendation"]["composed"] == "GRANTED"
+    S.validate(doc, FULL_TEXT)
+
+
+def test_a_status_that_disagrees_with_its_cutoff_fails():
+    doc = _doc()
+    entry = next(g for g in doc["guidelines"] if g["code"] == "F")
+    assert entry["status"] == "AGAINST"
+    entry["against_cutoff"] = 0.9
+    _fails(doc, "give FOR at against_cutoff 0.9")
+    doc = _doc()
+    next(g for g in doc["guidelines"] if g["code"] == "F")["against_cutoff"] = 1.5
+    _fails(doc, "against_cutoff must lie in [0, 1]")
+    doc = _doc()
+    next(g for g in doc["guidelines"] if g["code"] == "F")["against_cutoff"] = "high"
+    assert S.problems(doc, FULL_TEXT)
+
+
+def test_a_stored_document_without_against_cutoff_still_validates():
+    doc = _doc()
+    for entry in doc["guidelines"]:
+        del entry["against_cutoff"]
+    S.validate(doc, FULL_TEXT)
+    assert doc["schema_version"] == S.SCHEMA_VERSION == "1.0"
+    entry = next(g for g in doc["guidelines"] if g["code"] == "F")
+    entry["status"] = "FOR"                                # read as 0.5, so this is wrong
+    _fails(doc, "give AGAINST")
+    guideline = S.json_schema()["$defs"]["Guideline"]
+    assert "against_cutoff" in guideline["properties"]
+    assert "against_cutoff" not in guideline.get("required", [])
+
+
 if __name__ == "__main__":
     raise SystemExit(run_module(globals(), "schema tests"))

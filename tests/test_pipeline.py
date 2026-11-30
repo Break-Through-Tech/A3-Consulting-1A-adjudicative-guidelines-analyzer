@@ -134,6 +134,45 @@ def test_precedent_offsets_quote_each_precedents_own_text():
     assert urls
 
 
+def test_the_tfidf_heads_use_a_cutoff_of_half_and_modernbert_uses_the_tuned_ones():
+    if not pipeline.FALLBACK_PATH.exists():
+        raise AssertionError("run `python -m src.pipeline --fit-fallback` first")
+    out = pipeline.tfidf_heads(_case()["text_features"])
+    assert {g["against_cutoff"] for g in out["guidelines"].values()} == {0.5}
+    table = json.loads((schema.HEADS_DIR / "direction_thresholds.json").read_text(encoding="utf-8"))
+    published = schema.load_head_outputs(_case()["source_url"], "test")
+    assert {c: g["against_cutoff"] for c, g in published["guidelines"].items()} == {
+        c: table[c]["against_cutoff"] for c in config.GUIDELINE_CODES}
+    assert any(g["against_cutoff"] != 0.5 for g in published["guidelines"].values())
+
+
+class _FakeRetriever:
+    def __init__(self, urls):
+        self.urls, self.calls = urls, []
+
+    def search(self, query, top_k=5, mode="hybrid", split=None, **kwargs):
+        self.calls.append({"query": query, "top_k": top_k, "mode": mode, "split": split})
+        return [{"case_number": f"c{i}", "source_url": url, "score": 0.5 - i / 100, "outcome": "DENIED",
+                 "guidelines": ["F"], "label_source": "formal_ruling", "best_paragraph_start": 1,
+                 "best_paragraph_end": 9} for i, url in enumerate(self.urls)]
+
+
+def test_precedents_search_in_hybrid_mode_and_drop_the_query_case():
+    row = _case()
+    fake = _FakeRetriever(["https://x.test/1", row["source_url"], "https://x.test/2"])
+    original = pipeline._retriever
+    pipeline._retriever = lambda: fake
+    try:
+        got = pipeline.precedents(row, top_k=2)
+    finally:
+        pipeline._retriever = original
+    assert len(fake.calls) == 1 and fake.calls[0]["mode"] == "hybrid" and fake.calls[0]["split"] == "train"
+    assert [p["source_url"] for p in got] == ["https://x.test/1", "https://x.test/2"]
+    assert row["source_url"] not in {p["source_url"] for p in got}
+    assert set(got[0]) == {"case_number", "source_url", "score", "outcome", "guidelines", "label_source",
+                           "start", "end", "note"}
+
+
 def test_new_text_falls_back_to_the_tfidf_heads():
     if not pipeline.FALLBACK_PATH.exists():
         raise AssertionError("run `python -m src.pipeline --fit-fallback` first")
@@ -166,7 +205,7 @@ def test_demo_documents_carry_the_task_6_notes_and_rationales():
         doc = json.loads((pipeline.DEMO_DIR / name).read_text(encoding="utf-8"))
         rationales += doc["rationale"] is not None
         notes_kept += sum(p["note"] is not None for p in doc["precedents"])
-    assert rationales == 9 and notes_kept == 49, (rationales, notes_kept)
+    assert rationales == 8 and notes_kept == 49, (rationales, notes_kept)
 
 
 def test_reading_text_returns_it_and_bad_input_is_refused():
