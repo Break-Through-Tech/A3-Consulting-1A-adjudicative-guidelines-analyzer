@@ -32,10 +32,12 @@ The heads are scored on the 3,137 test cases of the frozen split in
 
 ## Metrics by regime
 
-The label check accuracy goes here. `TODO(S4.1) label check accuracy and 95% interval from R2.1`
+Stored-label accuracy in the manual check was 96.2% (76/79; 95% Wilson interval 89.4% to 98.7%).
+See [label_check.md](results/label_check.md).
 
-The metrics use the judge-ruled labels, which code reads from the formal findings. No person has finished a
-check of them. A pair is one case and one guideline. These tables predict the likelier direction. They come
+The metrics use the judge-ruled labels, which code reads from the formal findings. The pooled manual
+check is not a per-guideline accuracy estimate. A pair is one case and one guideline. These tables predict
+the likelier direction. They come
 from [modernbert-4096_summary.csv](results/heads/modernbert-4096_summary.csv), which counts distinct case
 numbers under test cases.
 
