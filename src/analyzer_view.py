@@ -66,6 +66,16 @@ def confidence(guideline: dict) -> float | None:
     return None
 
 
+def precedent_label(rank: int, score: float) -> str:
+    """Rank and reciprocal-rank-fusion score.
+
+    Hybrid retrieval returns a small rank-fusion score, such as 0.033. It is
+    not a similarity and it is not a probability, so it is never shown as a
+    percentage.
+    """
+    return f"Rank {rank}. Rank-fusion score {score:.3f}."
+
+
 def highlight(full_text: str, start: int, end: int, window: int = CONTEXT) -> str:
     """About `window` characters on each side of the quote, with the quote marked.
 
