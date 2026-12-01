@@ -558,11 +558,11 @@ explanation. I make the following findings of fact. Applicant is 52 years old an
 
 | Rank | Case Number | Guidelines | Outcome | Score (RRF) | Human Label [0/1] | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | [03-25228](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-15/FileId/148898/) | E,J | DENIED | 0.0248 | 0 | |
-| 2 | [09-02668](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-5/FileId/132193/) | J | GRANTED | 0.0233 | 1 | |
-| 3 | [12-04434](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-10/FileId/136906/) | E | DENIED | 0.0220 | 0 | |
-| 4 | [07-05593](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-2/FileId/128640/) | A,D,E,J | GRANTED | 0.0186 | 0 | |
-| 5 | [10-07504](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-7/FileId/134381/) | F | DENIED | 0.0161 | 0 | |
+| 1 | [03-25228](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-15/FileId/148898/) | E,J | DENIED | 0.0248 | [ ] | |
+| 2 | [09-02668](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-5/FileId/132193/) | J | GRANTED | 0.0233 | [ ] | |
+| 3 | [12-04434](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-10/FileId/136906/) | E | DENIED | 0.0220 | [ ] | |
+| 4 | [07-05593](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-2/FileId/128640/) | A,D,E,J | GRANTED | 0.0186 | [ ] | |
+| 5 | [10-07504](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-7/FileId/134381/) | F | DENIED | 0.0161 | [ ] | |
 
 ### Query `Q39` (Case 16-03238)
 - **Primary Guideline:** `C` | **Direction:** `AGAINST` | **Regime:** `sead4`
@@ -571,11 +571,11 @@ B that Applicant's mother (SOR ¶ 1.a), father (SOR ¶ 1.b), sister (SOR ¶ 1.c)
 
 | Rank | Case Number | Guidelines | Outcome | Score (RRF) | Human Label [0/1] | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | [20-03445](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2022-ISCR-Hearing-Decisions/FileId/182363/) | B,C | DENIED | 0.0320 | 1 | |
-| 2 | [17-00219](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2018-ISCR-Hearing-Decisions/FileId/114087/) | B,C | GRANTED | 0.0305 | 0 | |
-| 3 | [02-01827](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-13/FileId/147211/) | B,C | GRANTED | 0.0290 | 0 | |
-| 4 | [02-03126](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-13/FileId/147248/) | A,B,C | DENIED | 0.0287 | 0 | |
-| 5 | [02-09915](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-13/FileId/146283/) | B,C | GRANTED | 0.0280 | 0 | |
+| 1 | [20-03445](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2022-ISCR-Hearing-Decisions/FileId/182363/) | B,C | DENIED | 0.0320 | [ ] | |
+| 2 | [17-00219](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2018-ISCR-Hearing-Decisions/FileId/114087/) | B,C | GRANTED | 0.0305 | [ ] | |
+| 3 | [02-01827](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-13/FileId/147211/) | B,C | GRANTED | 0.0290 | [ ] | |
+| 4 | [02-03126](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-13/FileId/147248/) | A,B,C | DENIED | 0.0287 | [ ] | |
+| 5 | [02-09915](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-13/FileId/146283/) | B,C | GRANTED | 0.0280 | [ ] | |
 
 ### Query `Q40` (Case 03-12035)
 - **Primary Guideline:** `C` | **Direction:** `AGAINST` | **Regime:** `directive`
@@ -585,11 +585,11 @@ Applicant is a 34-year-old married man, who has one daughter, age three. Applica
 
 | Rank | Case Number | Guidelines | Outcome | Score (RRF) | Human Label [0/1] | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | [03-14354](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-15/FileId/149564/) | B,E | DENIED | 0.0272 | 0 | |
-| 2 | [03-26535](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-16/FileId/149920/) | B | GRANTED | 0.0270 | 0 | |
-| 3 | [18-02285](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2019-ISCR-Hearing-Decisions/FileId/112845/) | B | GRANTED | 0.0263 | 0 | |
-| 4 | [03-17658](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-15/FileId/149719/) | B,C | GRANTED | 0.0257 | 1 | |
-| 5 | [02-27129](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-14/FileId/147538/) | B,C | GRANTED | 0.0256 | 0 | |
+| 1 | [03-14354](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-15/FileId/149564/) | B,E | DENIED | 0.0272 | [ ] | |
+| 2 | [03-26535](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-16/FileId/149920/) | B | GRANTED | 0.0270 | [ ] | |
+| 3 | [18-02285](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2019-ISCR-Hearing-Decisions/FileId/112845/) | B | GRANTED | 0.0263 | [ ] | |
+| 4 | [03-17658](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-15/FileId/149719/) | B,C | GRANTED | 0.0257 | [ ] | |
+| 5 | [02-27129](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-14/FileId/147538/) | B,C | GRANTED | 0.0256 | [ ] | |
 
 ### Query `Q41` (Case 14-06760)
 - **Primary Guideline:** `C` | **Direction:** `FOR` | **Regime:** `sead4`
@@ -599,11 +599,11 @@ is applying for a security clearance for the first time. She has been with her e
 
 | Rank | Case Number | Guidelines | Outcome | Score (RRF) | Human Label [0/1] | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | [02-29636](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-14/FileId/147699/) | F | DENIED | 0.0164 | 0 | |
-| 2 | [05-05907](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-16/FileId/149816/) | F | DENIED | 0.0161 | 0 | |
-| 3 | [14-02545](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2017-ISCR-Hearing-Decisions/FileId/91973/) | B | GRANTED | 0.0161 | 1 | |
-| 4 | [15-06593](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2017-ISCR-Hearing-Decisions/FileId/93582/) | B | GRANTED | 0.0159 | 1 | |
-| 5 | [05-05441](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-16/FileId/149807/) | F | DENIED | 0.0159 | 0 | |
+| 1 | [02-29636](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-14/FileId/147699/) | F | DENIED | 0.0164 | [ ] | |
+| 2 | [05-05907](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-16/FileId/149816/) | F | DENIED | 0.0161 | [ ] | |
+| 3 | [14-02545](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2017-ISCR-Hearing-Decisions/FileId/91973/) | B | GRANTED | 0.0161 | [ ] | |
+| 4 | [15-06593](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2017-ISCR-Hearing-Decisions/FileId/93582/) | B | GRANTED | 0.0159 | [ ] | |
+| 5 | [05-05441](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-16/FileId/149807/) | F | DENIED | 0.0159 | [ ] | |
 
 ### Query `Q42` (Case 15-05232)
 - **Primary Guideline:** `D` | **Direction:** `AGAINST` | **Regime:** `sead4`
@@ -613,11 +613,11 @@ He previously worked for a defense contractor from June 2013 until he was termi.
 
 | Rank | Case Number | Guidelines | Outcome | Score (RRF) | Human Label [0/1] | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | [07-15344](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-3/FileId/129479/) | E | DENIED | 0.0211 | 1 | |
-| 2 | [02-04533](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-13/FileId/147305/) | B | GRANTED | 0.0164 | 0 | |
-| 3 | [19-03304](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2021-ISCR-Hearing-Decisions/FileId/164404/) | B,E | GRANTED | 0.0161 | 0 | |
-| 4 | [05-01708](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-16/FileId/150809/) | B | GRANTED | 0.0161 | 0 | |
-| 5 | [02-28036](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-14/FileId/147590/) | B | DENIED | 0.0159 | 0 | |
+| 1 | [07-15344](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-3/FileId/129479/) | E | DENIED | 0.0211 | [ ] | |
+| 2 | [02-04533](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-13/FileId/147305/) | B | GRANTED | 0.0164 | [ ] | |
+| 3 | [19-03304](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2021-ISCR-Hearing-Decisions/FileId/164404/) | B,E | GRANTED | 0.0161 | [ ] | |
+| 4 | [05-01708](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-16/FileId/150809/) | B | GRANTED | 0.0161 | [ ] | |
+| 5 | [02-28036](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-14/FileId/147590/) | B | DENIED | 0.0159 | [ ] | |
 
 ### Query `Q43` (Case 14-00391)
 - **Primary Guideline:** `D` | **Direction:** `FOR` | **Regime:** `unknown`
@@ -628,11 +628,11 @@ Guideline J - Criminal Conduct & Guideline D - Sexual Behavior
 
 | Rank | Case Number | Guidelines | Outcome | Score (RRF) | Human Label [0/1] | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | [21-02551](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2023-ISCR-Hearing-Decisions/FileId/222594/) | D,J | DENIED | 0.0310 | 0 | |
-| 2 | [19-02977](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2020-ISCR-Hearing-Decisions/FileId/111974/) | D,J | DENIED | 0.0288 | 0 | |
-| 3 | [19-02464](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2021-ISCR-Hearing-Decisions/FileId/156019/) | D,J | DENIED | 0.0276 | 0 | |
-| 4 | [19-00408](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2019-ISCR-Hearing-Decisions/FileId/113055/) | D,E,J | DENIED | 0.0238 | 0 | |
-| 5 | [19-03523](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2022-ISCR-Hearing-Decisions/FileId/222487/) | D,E,J | GRANTED | 0.0223 | 1 | |
+| 1 | [21-02551](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2023-ISCR-Hearing-Decisions/FileId/222594/) | D,J | DENIED | 0.0310 | [ ] | |
+| 2 | [19-02977](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2020-ISCR-Hearing-Decisions/FileId/111974/) | D,J | DENIED | 0.0288 | [ ] | |
+| 3 | [19-02464](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2021-ISCR-Hearing-Decisions/FileId/156019/) | D,J | DENIED | 0.0276 | [ ] | |
+| 4 | [19-00408](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2019-ISCR-Hearing-Decisions/FileId/113055/) | D,E,J | DENIED | 0.0238 | [ ] | |
+| 5 | [19-03523](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2022-ISCR-Hearing-Decisions/FileId/222487/) | D,E,J | GRANTED | 0.0223 | [ ] | |
 
 ### Query `Q44` (Case 10-02219)
 - **Primary Guideline:** `I` | **Direction:** `AGAINST` | **Regime:** `sead4`
@@ -643,11 +643,11 @@ t..."
 
 | Rank | Case Number | Guidelines | Outcome | Score (RRF) | Human Label [0/1] | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | [11-14520](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-9/FileId/136329/) | F | DENIED | 0.0308 | 0 | |
-| 2 | [11-10786](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-9/FileId/135960/) | H | GRANTED | 0.0264 | 0 | |
-| 3 | [10-09346](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-7/FileId/134577/) | E | DENIED | 0.0245 | 0 | |
-| 4 | [06-26386](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-2/FileId/128108/) | E,J | DENIED | 0.0240 | 0 | |
-| 5 | [09-01543](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-5/FileId/131992/) | E,H,J | GRANTED | 0.0231 | 0 | |
+| 1 | [11-14520](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-9/FileId/136329/) | F | DENIED | 0.0308 | [ ] | |
+| 2 | [11-10786](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-9/FileId/135960/) | H | GRANTED | 0.0264 | [ ] | |
+| 3 | [10-09346](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-7/FileId/134577/) | E | DENIED | 0.0245 | [ ] | |
+| 4 | [06-26386](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-2/FileId/128108/) | E,J | DENIED | 0.0240 | [ ] | |
+| 5 | [09-01543](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-5/FileId/131992/) | E,H,J | GRANTED | 0.0231 | [ ] | |
 
 ### Query `Q45` (Case 23-00706)
 - **Primary Guideline:** `I` | **Direction:** `FOR` | **Regime:** `sead4`
@@ -657,11 +657,11 @@ of 2021, they started an internship in November 2019 with a government contract.
 
 | Rank | Case Number | Guidelines | Outcome | Score (RRF) | Human Label [0/1] | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | [06-26386](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-2/FileId/128108/) | E,J | DENIED | 0.0290 | 0 | |
-| 2 | [19-03523](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2022-ISCR-Hearing-Decisions/FileId/222487/) | D,E,J | GRANTED | 0.0249 | 0 | |
-| 3 | [10-02980](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-7/FileId/133807/) | J | GRANTED | 0.0246 | 0 | |
-| 4 | [19-03523](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2024-ISCR-Hearing/FileId/222278/) | D,E,J | GRANTED | 0.0231 | 0 | |
-| 5 | [20-00556](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2021-ISCR-Hearing-Decisions/FileId/163007/) | D,E | GRANTED | 0.0195 | 0 | |
+| 1 | [06-26386](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-2/FileId/128108/) | E,J | DENIED | 0.0290 | [ ] | |
+| 2 | [19-03523](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2022-ISCR-Hearing-Decisions/FileId/222487/) | D,E,J | GRANTED | 0.0249 | [ ] | |
+| 3 | [10-02980](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-7/FileId/133807/) | J | GRANTED | 0.0246 | [ ] | |
+| 4 | [19-03523](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2024-ISCR-Hearing/FileId/222278/) | D,E,J | GRANTED | 0.0231 | [ ] | |
+| 5 | [20-00556](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2021-ISCR-Hearing-Decisions/FileId/163007/) | D,E | GRANTED | 0.0195 | [ ] | |
 
 ### Query `Q46` (Case 20-00306)
 - **Primary Guideline:** `K` | **Direction:** `AGAINST` | **Regime:** `sead4`
@@ -671,11 +671,11 @@ accounts; that she was suspended during her employer's investigation of her cond
 
 | Rank | Case Number | Guidelines | Outcome | Score (RRF) | Human Label [0/1] | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | [18-02339](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2020-ISCR-Hearing-Decisions/FileId/226796/) | E | GRANTED | 0.0271 | 0 | |
-| 2 | [17-01329](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2019-ISCR-Hearing-Decisions/FileId/112085/) | E,F,J | DENIED | 0.0270 | 1 | |
-| 3 | [12-02745](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-9/FileId/136677/) | E | DENIED | 0.0231 | 1 | |
-| 4 | [14-06315](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-12/FileId/140175/) | E,J | GRANTED | 0.0197 | 0 | |
-| 5 | [21-00896](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2022-ISCR-Hearing-Decisions/FileId/184531/) | B,E,K,M | DENIED | 0.0174 | 1 | |
+| 1 | [18-02339](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2020-ISCR-Hearing-Decisions/FileId/226796/) | E | GRANTED | 0.0271 | [ ] | |
+| 2 | [17-01329](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2019-ISCR-Hearing-Decisions/FileId/112085/) | E,F,J | DENIED | 0.0270 | [ ] | |
+| 3 | [12-02745](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-9/FileId/136677/) | E | DENIED | 0.0231 | [ ] | |
+| 4 | [14-06315](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-12/FileId/140175/) | E,J | GRANTED | 0.0197 | [ ] | |
+| 5 | [21-00896](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2022-ISCR-Hearing-Decisions/FileId/184531/) | B,E,K,M | DENIED | 0.0174 | [ ] | |
 
 ### Query `Q47` (Case 04-01642)
 - **Primary Guideline:** `K` | **Direction:** `FOR` | **Regime:** `directive`
@@ -686,11 +686,11 @@ honorably discharged..."
 
 | Rank | Case Number | Guidelines | Outcome | Score (RRF) | Human Label [0/1] | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | [04-00352](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-1/FileId/126867/) | K | GRANTED | 0.0234 | 1 | |
-| 2 | [17-00796](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2018-ISCR-Hearing-Decisions/FileId/114231/) | K | DENIED | 0.0214 | 0 | |
-| 3 | [06-04450](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-1/FileId/127169/) | E,J | GRANTED | 0.0208 | 0 | |
-| 4 | [03-00112](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-15/FileId/148974/) | J | DENIED | 0.0161 | 0 | |
-| 5 | [09-00906](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-5/FileId/131878/) | E,K,M | DENIED | 0.0161 | 0 | |
+| 1 | [04-00352](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-1/FileId/126867/) | K | GRANTED | 0.0234 | [ ] | |
+| 2 | [17-00796](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2018-ISCR-Hearing-Decisions/FileId/114231/) | K | DENIED | 0.0214 | [ ] | |
+| 3 | [06-04450](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-1/FileId/127169/) | E,J | GRANTED | 0.0208 | [ ] | |
+| 4 | [03-00112](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-15/FileId/148974/) | J | DENIED | 0.0161 | [ ] | |
+| 5 | [09-00906](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-5/FileId/131878/) | E,K,M | DENIED | 0.0161 | [ ] | |
 
 ### Query `Q48` (Case 08-11762)
 - **Primary Guideline:** `M` | **Direction:** `AGAINST` | **Regime:** `sead4`
@@ -701,11 +701,11 @@ an SOR ..."
 
 | Rank | Case Number | Guidelines | Outcome | Score (RRF) | Human Label [0/1] | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | [09-04338](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-6/FileId/132500/) | A,H,J | DENIED | 0.0289 | 0 | |
-| 2 | [08-03988](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-4/FileId/130295/) | F | DENIED | 0.0203 | 0 | |
-| 3 | [08-00015](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-3/FileId/129793/) | F | DENIED | 0.0177 | 0 | |
-| 4 | [14-04866](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-12/FileId/139771/) | H | GRANTED | 0.0164 | 0 | |
-| 5 | [04-09251](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-16/FileId/150493/) | B,E,M | DENIED | 0.0161 | 0 | |
+| 1 | [09-04338](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-6/FileId/132500/) | A,H,J | DENIED | 0.0289 | [ ] | |
+| 2 | [08-03988](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-4/FileId/130295/) | F | DENIED | 0.0203 | [ ] | |
+| 3 | [08-00015](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-3/FileId/129793/) | F | DENIED | 0.0177 | [ ] | |
+| 4 | [14-04866](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-12/FileId/139771/) | H | GRANTED | 0.0164 | [ ] | |
+| 5 | [04-09251](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-16/FileId/150493/) | B,E,M | DENIED | 0.0161 | [ ] | |
 
 ### Query `Q49` (Case 19-03928)
 - **Primary Guideline:** `M` | **Direction:** `FOR` | **Regime:** `sead4`
@@ -716,11 +716,11 @@ years" after he began his employment. Although he does not require ..."
 
 | Rank | Case Number | Guidelines | Outcome | Score (RRF) | Human Label [0/1] | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | [11-05700](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-8/FileId/135423/) | K | GRANTED | 0.0296 | 1 | |
-| 2 | [23-01001](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2025-ISCR-Hearing-Decisions/FileId/233776/) | E,K,M | DENIED | 0.0259 | 0 | |
-| 3 | [17-00796](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2018-ISCR-Hearing-Decisions/FileId/114231/) | K | DENIED | 0.0252 | 0 | |
-| 4 | [11-07728](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-8/FileId/135648/) | E,K | GRANTED | 0.0250 | 1 | |
-| 5 | [17-03588](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2019-ISCR-Hearing-Decisions/FileId/112203/) | K | DENIED | 0.0236 | 0 | |
+| 1 | [11-05700](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-8/FileId/135423/) | K | GRANTED | 0.0296 | [ ] | |
+| 2 | [23-01001](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2025-ISCR-Hearing-Decisions/FileId/233776/) | E,K,M | DENIED | 0.0259 | [ ] | |
+| 3 | [17-00796](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2018-ISCR-Hearing-Decisions/FileId/114231/) | K | DENIED | 0.0252 | [ ] | |
+| 4 | [11-07728](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-8/FileId/135648/) | E,K | GRANTED | 0.0250 | [ ] | |
+| 5 | [17-03588](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2019-ISCR-Hearing-Decisions/FileId/112203/) | K | DENIED | 0.0236 | [ ] | |
 
 ### Query `Q50` (Case 08-05047)
 - **Primary Guideline:** `L` | **Direction:** `AGAINST` | **Regime:** `sead4`
@@ -731,8 +731,8 @@ Backgro..."
 
 | Rank | Case Number | Guidelines | Outcome | Score (RRF) | Human Label [0/1] | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | [07-18245](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-3/FileId/129743/) | F | DENIED | 0.0244 | 0 | |
-| 2 | [20-03020](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2022-ISCR-Hearing-Decisions/FileId/184513/) | F | GRANTED | 0.0223 | 0 | |
-| 3 | [12-06780](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-10/FileId/137099/) | F | DENIED | 0.0212 | 0 | |
-| 4 | [12-11803](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-10/FileId/137570/) | F | GRANTED | 0.0177 | 0 | |
-| 5 | [18-02322](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2019-ISCR-Hearing-Decisions/FileId/112856/) | G,J | GRANTED | 0.0164 | 0 | |
+| 1 | [07-18245](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-3/FileId/129743/) | F | DENIED | 0.0244 | [ ] | |
+| 2 | [20-03020](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2022-ISCR-Hearing-Decisions/FileId/184513/) | F | GRANTED | 0.0223 | [ ] | |
+| 3 | [12-06780](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-10/FileId/137099/) | F | DENIED | 0.0212 | [ ] | |
+| 4 | [12-11803](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/Archived-ISCR-Hearing-Decisions/2016-and-Prior-ISCR-Hearing-Decisions-10/FileId/137570/) | F | GRANTED | 0.0177 | [ ] | |
+| 5 | [18-02322](https://doha.ogc.osd.mil/Industrial-Security-Program/Industrial-Security-Clearance-Decisions/ISCR-Hearing-Decisions/2019-ISCR-Hearing-Decisions/FileId/112856/) | G,J | GRANTED | 0.0164 | [ ] | |
