@@ -1,32 +1,27 @@
 {
   "AG ¶ 20(a)": {
-    "C": 0.1,
-    "cutoff": 0.26,
-    "val_average_precision": 0.9411525816595698,
-    "val_f1": 0.8996563573883162
+    "cutoff": 0.63,
+    "val_average_precision": 0.978433081480935,
+    "val_f1": 0.942756183745583
   },
   "AG ¶ 20(b)": {
-    "C": 0.1,
-    "cutoff": 0.05,
-    "val_average_precision": 0.9648764803040372,
-    "val_f1": 0.945008965929468
+    "cutoff": 0.34,
+    "val_average_precision": 0.9784682183656594,
+    "val_f1": 0.9524962178517398
   },
   "AG ¶ 20(c)": {
-    "C": 0.1,
-    "cutoff": 0.27,
-    "val_average_precision": 0.8740630241413743,
-    "val_f1": 0.8548158640226629
+    "cutoff": 0.34,
+    "val_average_precision": 0.9445388876603185,
+    "val_f1": 0.8966763005780347
   },
   "AG ¶ 20(d)": {
-    "C": 0.01,
-    "cutoff": 0.15,
-    "val_average_precision": 0.9488128107774996,
-    "val_f1": 0.9298352654057352
+    "cutoff": 0.43,
+    "val_average_precision": 0.9749060446267668,
+    "val_f1": 0.9398119122257054
   },
   "AG ¶ 20(e)": {
-    "C": 0.1,
-    "cutoff": 0.36,
-    "val_average_precision": 0.6451242019003004,
-    "val_f1": 0.6505263157894737
+    "cutoff": 0.38,
+    "val_average_precision": 0.8318423252369576,
+    "val_f1": 0.7372013651877133
   }
 }

@@ -1,4 +1,7 @@
-"""The mitigator head: which of AG ¶ 20(a) to 20(e) the judge cited.
+"""The mitigator labels, and a baseline head on frozen embeddings.
+
+The head the project reports is src.mitigator_finetune. This one writes to
+results/mitigator/frozen/.
 
     python -m src.mitigator --embeddings results/heads/modernbert-4096/mitigator_embeddings.npz
 
@@ -26,7 +29,7 @@ CLASSES = tuple(f"AG ¶ 20({letter})" for letter in "abcde")
 REPORTED_ONLY = ("AG ¶ 20(f)", "AG ¶ 20(g)")
 C_VALUES = (0.01, 0.1, 1, 10)
 SCORES = ("precision", "recall", "f1", "average_precision", "auc")
-OUT_DIR = config.REPO_ROOT / "results" / "mitigator"
+OUT_DIR = config.REPO_ROOT / "results" / "mitigator" / "frozen"
 
 
 def case_codes(hits: list[dict]) -> set[str]:
