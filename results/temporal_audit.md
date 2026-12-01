@@ -9,7 +9,7 @@ across decision years? The vectors are the retrieval index's, one per decision, 
 - The 2006 move to the Adjudicative Guidelines and the 2017 move to SEAD-4 changed the legal standard. So the
   decisions are split into four strata first, and clustered inside each one. No cluster crosses a boundary.
   SEAD-4 took effect on 8 June 2017.
-- Spherical k-means with faiss, one cluster per about 250 decisions, from 6 to 60 per stratum, seed 42.
+- K-means on the unit vectors, one cluster per about 250 decisions, from 6 to 60 per stratum, seed 42.
   A cluster with fewer than 100 decisions is dropped.
 - DENIED rate uses decisions with a DENIED or GRANTED outcome. AGAINST rate uses decisions with a judge-ruled label
   and a FOR or AGAINST ruling on the guideline, and needs at least 80 of them in the cluster.
@@ -22,12 +22,12 @@ across decision years? The vectors are the retrieval index's, one per decision, 
 
 | Stratum | Years | Decisions | Clusters | Tests | Tests with q below 0.05 | Largest slope of any test (pp per year) |
 |---|---|---|---|---|---|---|
-| unknown | 1996 to 2023 | 3,339 | 12 | 16 | 1 | +2.38 |
-| directive | 1999 to 2007 | 3,564 | 14 | 28 | 0 | -7.99 |
-| sead4 early | 2002 to 2017 | 11,219 | 44 | 103 | 7 | +3.87 |
-| sead4 late | 2017 to 2025 | 6,112 | 23 | 52 | 5 | +6.75 |
+| unknown | 1996 to 2023 | 3,339 | 13 | 17 | 1 | -2.74 |
+| directive | 1999 to 2007 | 3,564 | 13 | 29 | 0 | -8.58 |
+| sead4 early | 2002 to 2017 | 11,219 | 42 | 101 | 8 | -3.92 |
+| sead4 late | 2017 to 2025 | 6,112 | 22 | 51 | 7 | +6.29 |
 
-Clusters dropped for having fewer than 100 decisions: unknown 1, directive 0, sead4 early 1, sead4 late 1.
+Clusters dropped for having fewer than 100 decisions: unknown 0, directive 1, sead4 early 3, sead4 late 2.
 
 ## Unknown regime
 
@@ -35,11 +35,11 @@ The clusters that drift most, ranked by the size of the slope among the tests wi
 
 | Cluster | Decisions | Guidelines | Nearest cases | Measure | Tested decisions | Years | Slope (pp per year) | Early | Late | q |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 10 | 222 | B 99%, C 27%, A 9% | 03-22855, 15-03815, 00-0758 | DENIED rate | 222 | 19 | +2.38 | 0.20 | 0.47 | 0.027 |
+| 2 | 174 | B 98%, C 28%, A 11% | 15-03815, 06-23898, 03-12087 | DENIED rate | 174 | 19 | +2.61 | 0.12 | 0.52 | 0.030 |
 
 Decisions by year in the top three, as year, count and rate:
 
-- Cluster 10, DENIED rate: 2001: 2 at 1.00; 2002: 5 at 0.00; 2003: 40 at 0.07; 2004: 34 at 0.35; 2005: 37 at 0.11; 2006: 12 at 0.17; 2007: 43 at 0.37; 2008: 12 at 0.67; 2009: 8 at 0.50; 2010: 3 at 1.00; 2011: 3 at 0.33; 2012: 4 at 0.25; 2013: 4 at 0.50; 2015: 1 at 0.00; 2016: 2 at 0.50; 2017: 3 at 0.67; 2018: 5 at 0.20; 2019: 3 at 0.33; 2021: 1 at 1.00
+- Cluster 2, DENIED rate: 2001: 1 at 1.00; 2002: 3 at 0.00; 2003: 23 at 0.04; 2004: 18 at 0.28; 2005: 26 at 0.12; 2006: 8 at 0.25; 2007: 43 at 0.35; 2008: 14 at 0.71; 2009: 8 at 0.50; 2010: 3 at 1.00; 2011: 3 at 0.33; 2012: 4 at 0.25; 2013: 5 at 0.60; 2015: 1 at 0.00; 2016: 2 at 0.50; 2017: 3 at 0.67; 2018: 5 at 0.20; 2019: 3 at 0.33; 2021: 1 at 1.00
 
 ## Directive regime
 
@@ -47,17 +47,17 @@ The clusters that drift most, ranked by the size of the slope among the tests wi
 
 | Cluster | Decisions | Guidelines | Nearest cases | Measure | Tested decisions | Years | Slope (pp per year) | Early | Late | q |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 8 | 462 | E 70%, J 63%, F 14% | 03-14782, 03-19701, 05-02581 | AGAINST rate, Guideline E | 161 | 6 | -7.99 | 0.81 | 0.66 | 0.067 |
-| 10 | 153 | B 82%, C 65%, E 13% | 05-01707, 02-09944, 01-10189 | DENIED rate | 153 | 8 | +6.35 | 0.29 | 0.57 | 0.084 |
-| 13 | 183 | B 96%, C 24%, E 14% | 04-02257, 05-01583, 05-01141 | AGAINST rate, Guideline B | 113 | 6 | +5.97 | 0.38 | 0.54 | 0.219 |
-| 6 | 119 | B 91%, C 77%, E 18% | 01-02452, 02-28320, 03-18806 | DENIED rate | 119 | 7 | -7.18 | 0.59 | 0.49 | 0.221 |
-| 4 | 298 | F 95%, E 51%, J 19% | 03-17774, 04-05085, 04-06360 | AGAINST rate, Guideline F | 143 | 6 | -6.20 | 0.72 | 0.64 | 0.255 |
+| 3 | 475 | E 72%, J 67%, F 13% | 03-14782, 03-19701, 05-02581 | AGAINST rate, Guideline E | 164 | 6 | -8.58 | 0.78 | 0.63 | 0.062 |
+| 1 | 379 | G 86%, J 50%, E 49% | 04-03795, 04-00411, 03-25852 | AGAINST rate, Guideline G | 169 | 6 | +3.24 | 0.61 | 0.75 | 0.357 |
+| 4 | 279 | F 95%, E 45%, J 15% | 05-04867, 03-04970, 03-02410 | DENIED rate | 279 | 7 | -3.08 | 0.80 | 0.71 | 0.446 |
+| 1 | 379 | G 86%, J 50%, E 49% | 04-03795, 04-00411, 03-25852 | DENIED rate | 379 | 7 | +3.42 | 0.63 | 0.75 | 0.446 |
+| 10 | 451 | F 98%, E 55%, J 21% | 03-16772, 03-20638, 02-28116 | DENIED rate | 451 | 7 | +3.84 | 0.64 | 0.75 | 0.446 |
 
 Decisions by year in the top three, as year, count and rate:
 
-- Cluster 8, AGAINST rate, Guideline E: 2002: 1 at 1.00; 2003: 5 at 0.80; 2004: 33 at 0.85; 2005: 42 at 0.79; 2006: 61 at 0.72; 2007: 19 at 0.53
-- Cluster 10, DENIED rate: 2000: 1 at 0.00; 2001: 9 at 0.22; 2002: 32 at 0.28; 2003: 30 at 0.47; 2004: 17 at 0.53; 2005: 23 at 0.48; 2006: 37 at 0.62; 2007: 4 at 0.25
-- Cluster 13, AGAINST rate, Guideline B: 2002: 1 at 1.00; 2003: 22 at 0.32; 2004: 32 at 0.31; 2005: 26 at 0.35; 2006: 23 at 0.70; 2007: 9 at 0.33
+- Cluster 3, AGAINST rate, Guideline E: 2002: 1 at 1.00; 2003: 3 at 0.67; 2004: 30 at 0.83; 2005: 42 at 0.81; 2006: 66 at 0.71; 2007: 22 at 0.50
+- Cluster 1, AGAINST rate, Guideline G: 2002: 1 at 1.00; 2003: 11 at 0.73; 2004: 44 at 0.57; 2005: 50 at 0.58; 2006: 54 at 0.74; 2007: 9 at 0.67
+- Cluster 4, DENIED rate: 2001: 3 at 0.67; 2002: 18 at 0.83; 2003: 45 at 0.76; 2004: 52 at 0.85; 2005: 68 at 0.63; 2006: 75 at 0.73; 2007: 18 at 0.61
 
 ## SEAD-4 regime, before 8 June 2017
 
@@ -65,17 +65,17 @@ The clusters that drift most, ranked by the size of the slope among the tests wi
 
 | Cluster | Decisions | Guidelines | Nearest cases | Measure | Tested decisions | Years | Slope (pp per year) | Early | Late | q |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 5 | 347 | B 72%, C 69%, E 13% | 10-00660, 11-14339, 11-10187 | AGAINST rate, Guideline C | 212 | 13 | -3.09 | 0.43 | 0.26 | 0.006 |
-| 2 | 289 | H 91%, E 56%, J 15% | 08-07711, 09-04989, 14-04740 | DENIED rate | 289 | 13 | -2.83 | 0.74 | 0.56 | 0.033 |
-| 26 | 349 | F 100%, E 16%, A 4% | 11-09502, 09-08350, 11-08739 | DENIED rate | 348 | 13 | -2.77 | 0.68 | 0.51 | 0.021 |
-| 5 | 347 | B 72%, C 69%, E 13% | 10-00660, 11-14339, 11-10187 | DENIED rate | 347 | 13 | -2.61 | 0.46 | 0.30 | 0.021 |
-| 39 | 397 | H 96%, E 51%, J 13% | 12-12003, 11-00566, 12-05912 | AGAINST rate, Guideline H | 355 | 12 | -2.56 | 0.72 | 0.55 | 0.011 |
+| 42 | 146 | C 97%, B 44%, E 8% | 14-00900, 08-05378, 08-07214 | AGAINST rate, Guideline C | 132 | 13 | -3.92 | 0.50 | 0.30 | 0.008 |
+| 25 | 237 | J 62%, E 62%, G 55% | 08-09965, 06-13929, 12-04838 | AGAINST rate, Guideline G | 114 | 12 | +3.90 | 0.45 | 0.71 | 0.031 |
+| 42 | 146 | C 97%, B 44%, E 8% | 14-00900, 08-05378, 08-07214 | DENIED rate | 146 | 13 | -3.68 | 0.52 | 0.31 | 0.038 |
+| 2 | 270 | H 91%, E 56%, J 14% | 09-04989, 08-07711, 09-01224 | DENIED rate | 270 | 13 | -3.22 | 0.74 | 0.54 | 0.034 |
+| 36 | 375 | H 95%, E 52%, J 13% | 12-12003, 11-00566, 12-05912 | AGAINST rate, Guideline H | 334 | 12 | -2.93 | 0.74 | 0.54 | 0.004 |
 
 Decisions by year in the top three, as year, count and rate:
 
-- Cluster 5, AGAINST rate, Guideline C: 2005: 1 at 1.00; 2006: 6 at 0.50; 2007: 29 at 0.34; 2008: 31 at 0.45; 2009: 23 at 0.52; 2010: 22 at 0.68; 2011: 9 at 0.44; 2012: 11 at 0.27; 2013: 7 at 0.29; 2014: 24 at 0.54; 2015: 23 at 0.13; 2016: 20 at 0.15; 2017: 6 at 0.00
-- Cluster 2, DENIED rate: 2005: 2 at 1.00; 2006: 15 at 0.73; 2007: 38 at 0.82; 2008: 24 at 0.67; 2009: 37 at 0.68; 2010: 36 at 0.81; 2011: 33 at 0.64; 2012: 22 at 0.68; 2013: 21 at 0.43; 2014: 21 at 0.62; 2015: 25 at 0.56; 2016: 9 at 0.67; 2017: 6 at 0.33
-- Cluster 26, DENIED rate: 2005: 2 at 0.50; 2006: 13 at 0.92; 2007: 46 at 0.67; 2008: 37 at 0.65; 2009: 33 at 0.67; 2010: 20 at 0.65; 2011: 19 at 0.63; 2012: 21 at 0.43; 2013: 40 at 0.45; 2014: 45 at 0.47; 2015: 54 at 0.54; 2016: 13 at 0.46; 2017: 5 at 0.60
+- Cluster 42, AGAINST rate, Guideline C: 2005: 1 at 1.00; 2006: 6 at 0.50; 2007: 19 at 0.47; 2008: 21 at 0.57; 2009: 13 at 0.62; 2010: 14 at 0.79; 2011: 6 at 0.33; 2012: 4 at 0.25; 2013: 4 at 0.25; 2014: 15 at 0.53; 2015: 14 at 0.21; 2016: 12 at 0.17; 2017: 3 at 0.00
+- Cluster 25, AGAINST rate, Guideline G: 2005: 3 at 0.67; 2006: 7 at 0.29; 2007: 23 at 0.52; 2008: 19 at 0.47; 2009: 10 at 0.60; 2010: 10 at 0.60; 2011: 9 at 0.67; 2012: 12 at 0.50; 2013: 6 at 0.83; 2014: 7 at 0.57; 2015: 5 at 1.00; 2016: 3 at 1.00
+- Cluster 42, DENIED rate: 2005: 1 at 1.00; 2006: 7 at 0.43; 2007: 21 at 0.52; 2008: 21 at 0.57; 2009: 14 at 0.57; 2010: 15 at 0.73; 2011: 7 at 0.43; 2012: 4 at 0.25; 2013: 4 at 0.25; 2014: 18 at 0.50; 2015: 15 at 0.27; 2016: 14 at 0.21; 2017: 5 at 0.00
 
 ## SEAD-4 regime, from 8 June 2017
 
@@ -83,17 +83,17 @@ The clusters that drift most, ranked by the size of the slope among the tests wi
 
 | Cluster | Decisions | Guidelines | Nearest cases | Measure | Tested decisions | Years | Slope (pp per year) | Early | Late | q |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0 | 169 | E 82%, J 71%, F 31% | 19-01632, 22-00010, 19-02677 | AGAINST rate, Guideline J | 116 | 9 | +6.75 | 0.42 | 0.74 | 0.004 |
-| 0 | 169 | E 82%, J 71%, F 31% | 19-01632, 22-00010, 19-02677 | AGAINST rate, Guideline E | 132 | 9 | +4.76 | 0.52 | 0.77 | 0.050 |
-| 7 | 423 | H 94%, E 51%, J 17% | 19-00821, 19-02277, 19-01749 | AGAINST rate, Guideline E | 201 | 9 | -3.67 | 0.81 | 0.63 | 0.050 |
-| 7 | 423 | H 94%, E 51%, J 17% | 19-00821, 19-02277, 19-01749 | AGAINST rate, Guideline H | 377 | 9 | -3.50 | 0.77 | 0.59 | 0.003 |
-| 8 | 471 | B 97%, E 14%, F 11% | 18-02021, 17-02376, 17-04065 | AGAINST rate, Guideline B | 442 | 9 | +2.18 | 0.33 | 0.50 | 0.046 |
+| 0 | 111 | F 77%, E 24%, H 11% | 23-00634, 20-02190, 24-00659 | DENIED rate | 111 | 9 | +6.29 | 0.57 | 0.78 | 0.033 |
+| 20 | 126 | F 100%, E 7%, A 2% | 19-02033, 18-00632, 17-04400 | DENIED rate | 125 | 9 | -4.78 | 0.88 | 0.66 | 0.033 |
+| 5 | 297 | B 98%, E 13%, F 12% | 18-02021, 17-04065, 17-02376 | DENIED rate | 297 | 9 | +4.01 | 0.37 | 0.61 | 0.031 |
+| 23 | 423 | H 94%, E 53%, J 17% | 19-00821, 19-02277, 19-01749 | AGAINST rate, Guideline H | 377 | 9 | -3.86 | 0.78 | 0.58 | 0.001 |
+| 4 | 377 | F 99%, E 11%, J 3% | 20-01880, 20-00824, 24-00001 | DENIED rate | 377 | 9 | +3.86 | 0.69 | 0.83 | 0.031 |
 
 Decisions by year in the top three, as year, count and rate:
 
-- Cluster 0, AGAINST rate, Guideline J: 2017: 5 at 0.60; 2018: 12 at 0.25; 2019: 12 at 0.33; 2020: 10 at 0.70; 2021: 15 at 0.73; 2022: 33 at 0.70; 2023: 16 at 0.75; 2024: 10 at 0.80; 2025: 3 at 0.67
-- Cluster 0, AGAINST rate, Guideline E: 2017: 8 at 0.62; 2018: 13 at 0.31; 2019: 16 at 0.56; 2020: 13 at 0.69; 2021: 17 at 0.59; 2022: 33 at 0.76; 2023: 18 at 0.78; 2024: 11 at 0.73; 2025: 3 at 0.67
-- Cluster 7, AGAINST rate, Guideline E: 2017: 18 at 0.72; 2018: 31 at 0.84; 2019: 26 at 0.85; 2020: 11 at 0.82; 2021: 20 at 0.70; 2022: 35 at 0.63; 2023: 42 at 0.57; 2024: 14 at 0.71; 2025: 4 at 0.50
+- Cluster 0, DENIED rate: 2017: 3 at 0.67; 2018: 7 at 0.14; 2019: 2 at 1.00; 2020: 20 at 0.65; 2021: 20 at 0.70; 2022: 21 at 0.81; 2023: 24 at 0.75; 2024: 12 at 0.83; 2025: 2 at 1.00
+- Cluster 20, DENIED rate: 2017: 11 at 1.00; 2018: 19 at 0.84; 2019: 23 at 0.83; 2020: 22 at 0.77; 2021: 11 at 0.45; 2022: 14 at 0.79; 2023: 16 at 0.69; 2024: 6 at 0.67; 2025: 3 at 0.33
+- Cluster 5, DENIED rate: 2017: 52 at 0.46; 2018: 71 at 0.32; 2019: 63 at 0.35; 2020: 27 at 0.52; 2021: 25 at 0.60; 2022: 19 at 0.58; 2023: 31 at 0.61; 2024: 8 at 0.50; 2025: 1 at 1.00
 
 ## Reading
 

@@ -4,7 +4,7 @@
 
 Do similar fact patterns get the same outcome and the same direction across years?
 The retrieval index holds one vector per decision, built from its findings of fact.
-This script clusters those vectors, then asks of each cluster whether the DENIED
+This script clusters those vectors with k-means, then asks of each cluster whether the DENIED
 rate and the AGAINST rate per guideline move with the decision year.
 
 The 2006 move from Directive 5220.6 to the Adjudicative Guidelines and the 2017 move
@@ -113,14 +113,18 @@ def early_late(years: np.ndarray, y: np.ndarray) -> tuple[float, float]:
 
 
 def cluster_vectors(vectors: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
-    """Spherical k-means with faiss. Returns the cluster of each vector and the centroids."""
-    import faiss
+    """K-means on unit vectors, which is close to spherical k-means. Returns each vector's cluster and the unit centroids.
 
-    vectors = np.ascontiguousarray(vectors, dtype=np.float32)
-    km = faiss.Kmeans(vectors.shape[1], k, niter=25, nredo=1, seed=SEED, spherical=True, verbose=False)
-    km.train(vectors)
-    _, labels = km.index.search(vectors, 1)
-    return labels[:, 0], km.centroids
+    faiss.Kmeans.train fails on the Linux build of faiss-cpu 1.15.1 under Python 3.14 that CI uses,
+    so scikit-learn does the clustering. faiss still supplies the vectors.
+    """
+    from sklearn.cluster import KMeans
+
+    vectors = np.asarray(vectors, dtype=np.float32)
+    unit = vectors / np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-12)
+    km = KMeans(n_clusters=k, n_init=1, max_iter=50, random_state=SEED).fit(unit)
+    centroids = km.cluster_centers_ / np.maximum(np.linalg.norm(km.cluster_centers_, axis=1, keepdims=True), 1e-12)
+    return km.labels_.astype(int), centroids.astype(np.float32)
 
 
 def cluster_count(n: int) -> int:
@@ -219,7 +223,7 @@ def render(result: pd.DataFrame, dropped: dict, frame: pd.DataFrame) -> str:
         "- The 2006 move to the Adjudicative Guidelines and the 2017 move to SEAD-4 changed the legal standard. So the",
         "  decisions are split into four strata first, and clustered inside each one. No cluster crosses a boundary.",
         "  SEAD-4 took effect on 8 June 2017.",
-        f"- Spherical k-means with faiss, one cluster per about {CASES_PER_CLUSTER} decisions, from {MIN_CLUSTERS} to {MAX_CLUSTERS} per stratum, seed {SEED}.",
+        f"- K-means on the unit vectors, one cluster per about {CASES_PER_CLUSTER} decisions, from {MIN_CLUSTERS} to {MAX_CLUSTERS} per stratum, seed {SEED}.",
         f"  A cluster with fewer than {MIN_CLUSTER_CASES} decisions is dropped.",
         "- DENIED rate uses decisions with a DENIED or GRANTED outcome. AGAINST rate uses decisions with a judge-ruled label",
         f"  and a FOR or AGAINST ruling on the guideline, and needs at least {MIN_DIRECTION_CASES} of them in the cluster.",
