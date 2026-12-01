@@ -1,0 +1,66 @@
+{
+  "labels_file": "Challenge_Data/retrieval_relevance_labels.csv",
+  "relevance_definition": "A candidate precedent is relevant only when it is not the query case itself, shares at least one guideline with the query, and has the same FOR or AGAINST ruling as the query on at least one shared guideline. A candidate with no ruling on any shared guideline is not relevant.",
+  "metric_definition": "P@5 is the relevant hits in a query's top 5 divided by 5. MRR is 1 over the rank of the query's first relevant hit, or 0 when none is relevant. Each is averaged over queries.",
+  "hits": 250,
+  "queries": 50,
+  "rows": [
+    {
+      "regime": "all",
+      "queries": 50,
+      "human_p5": 0.448,
+      "human_mrr": 0.5623,
+      "rule_p5": 0.356,
+      "rule_mrr": 0.4573
+    },
+    {
+      "regime": "sead4",
+      "queries": 39,
+      "human_p5": 0.4513,
+      "human_mrr": 0.5491,
+      "rule_p5": 0.3538,
+      "rule_mrr": 0.4466
+    },
+    {
+      "regime": "directive",
+      "queries": 5,
+      "human_p5": 0.28,
+      "human_mrr": 0.5,
+      "rule_p5": 0.2,
+      "rule_mrr": 0.35
+    },
+    {
+      "regime": "unknown",
+      "queries": 6,
+      "human_p5": 0.5667,
+      "human_mrr": 0.7,
+      "rule_p5": 0.5,
+      "rule_mrr": 0.6167
+    }
+  ],
+  "agreement": {
+    "agree": 223,
+    "hits": 250,
+    "share": 0.892
+  },
+  "no_ruling_queries": [
+    "Q07",
+    "Q20",
+    "Q27",
+    "Q30"
+  ],
+  "rule_only": [
+    {
+      "mode": "dense",
+      "queries": 50,
+      "rule_p5": 0.316,
+      "rule_mrr": 0.394
+    },
+    {
+      "mode": "bm25",
+      "queries": 50,
+      "rule_p5": 0.376,
+      "rule_mrr": 0.5257
+    }
+  ]
+}
