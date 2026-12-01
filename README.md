@@ -2,18 +2,13 @@
 
 ## What this is
 
-<!-- Sam writes this section. -->
-
 This project reads DOHA security clearance decisions and estimates which SEAD-4 guidelines are at issue and
 which way each goes. It is a Break Through Tech AI Studio project for A3 Consulting, and it doesn't decide a
 clearance.
 
 ## Quickstart
 
-<!-- Sam writes this section. -->
-
-Use Python 3.14 and run these from the repo root. The last command needs the analyzer app, which is not
-merged yet.
+Use Python 3.14 and run these from the repo root. The last command starts the analyzer app.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -23,45 +18,26 @@ streamlit run app/analyzer.py
 
 ## Data
 
-<!-- Aryan writes this section in A4.1. -->
+The cleaned dataset contains **30,517** deduplicated DOHA security clearance decisions (1996–2026) across 66
+columns in `Challenge_Data/cases_clean_*.parquet`; see [Challenge_Data/DATA_CARD.md](Challenge_Data/DATA_CARD.md)
+and [Challenge_Data/README.md](Challenge_Data/README.md) for the full schema, cleaning repairs, and label-quality
+tiers (`label_source`: `formal_ruling`, `inherited_from_hearing`, `regex_fallback`, `none`).
 
-The data is public Defense Office of Hearings and Appeals decisions. Teneika Askew's
-[doha](https://github.com/TeneikaAskew/doha) project collected them and extracted the PDF text. Our cleaned
-copy is in `Challenge_Data/`, and the [data card](Challenge_Data/DATA_CARD.md) describes every column.
+- **Trainable pool (`21,959` rows):** Decisions with `use_for_training=True`, `label_source="formal_ruling"`,
+  and non-empty leak-free `text_features` (pre-verdict sections only).
+- **Frozen split (`Challenge_Data/splits.parquet`):** Stratified 71.4% / 14.3% / 14.3% partition —
+  **`train` (`15,685`)**, **`val` (`3,137`)**, **`test` (`3,137`)** — grouped by `split_group` (`case_number`)
+  with zero case overlap across splits.
+- **Loading data:** Always load through [src/dataset.py](src/dataset.py):
 
-| Set | Decisions |
-|---|---|
-| All cleaned decisions | 30,517 |
-| Trainable pool | 21,959 |
-| Train | 15,685 |
-| Validation | 3,137 |
-| Test | 3,137 |
+  ```python
+  from src.dataset import load_cases
 
-The trainable pool keeps decisions marked for training that have labels from a formal ruling and non-empty
-`text_features`. The split is frozen in [splits.parquet](Challenge_Data/splits.parquet). Decisions that share a
-case number stay on the same side of it. [src/build_splits.py](src/build_splits.py) shows how it was made.
-
-`text_features` is the only model input. It holds the text before the judge's analysis, such as the findings of
-fact. `full_text` states the verdict, so a model that reads it scores high for the wrong reason.
-
-Load the data through [src/dataset.py](src/dataset.py), not from the parquet files.
-
-```python
-from src.dataset import load_cases
-
-pool = load_cases()                                      # the trainable pool, with its split
-corpus = load_cases(pool=False, columns=["outcome"])     # every decision
-```
-
-`load_cases` leaves out `full_text` unless you ask for it. Missing text is an empty string, not null. For
-anything about time, use `date`. `case_year` comes from the docket number and is not the decision year.
-
-A hand check of 79 stored guideline labels on 50 cases found 76 correct, or 96.2%, with a 95% interval of
-89.4% to 98.7%. See [label_check.md](results/label_check.md).
+  pool = load_cases()                 # 21,959-row trainable pool with `split` attached (omits heavy `full_text`)
+  all_rows = load_cases(pool=False)   # all 30,517 cleaned rows for EDA / corpus tasks
+  ```
 
 ## Pipeline
-
-<!-- Rashed writes this section in R4.2. -->
 
 [src/pipeline.py](src/pipeline.py) turns one decision into one SEAD-4 JSON document, in the format
 [src/schema.py](src/schema.py) defines. It takes a PDF or the decision's text.
@@ -106,8 +82,6 @@ a decision with headings but no statement of the case or findings of fact, raise
 
 ## Heads
 
-<!-- Rashed writes this section in R4.2. -->
-
 One ModernBERT-base encoder reads up to 4,096 tokens of `text_features`. It feeds 13 heads, one per guideline
 A to M. Each head gives a probability for not at issue, FOR and AGAINST.
 
@@ -142,8 +116,6 @@ A separate [mitigator head](results/mitigator/README.md) predicts which of the G
 AG ¶ 20(a) to 20(e) a decision names. The pipeline and the app do not use it.
 
 ## LLM layer
-
-<!-- Rashed writes this section in R4.2. -->
 
 Claude Haiku 5.5 does three jobs through [src/llm/](src/llm/), all on the Message Batches API. It gives no
 prediction and no confidence. Every probability comes from the heads.
@@ -180,64 +152,87 @@ The code stops at a $1.00 spending cap. The project has spent $0.21, as recorded
 
 ## Models
 
-<!-- Sam writes this section in S5.1. -->
+The guideline heads use the same frozen test split and labels. Macro F1 gives equal weight to the not-at-issue,
+FOR and AGAINST classes:
 
-The project compares a TF-IDF baseline, Legal-BERT and ModernBERT guideline heads. See the
-[model card](MODEL_CARD.md).
+| Guideline model | SEAD-4 macro F1 | Directive macro F1 | Unknown macro F1 |
+|---|---:|---:|---:|
+| TF-IDF baseline | 0.814 | 0.752 | 0.786 |
+| Legal-BERT 512 | 0.726 | 0.727 | 0.722 |
+| ModernBERT 2,048 | 0.828 | 0.790 | 0.824 |
+| ModernBERT 4,096 | 0.839 | 0.801 | 0.848 |
+
+ModernBERT 4,096 has the highest macro F1 of these four models in each regime. Its full class-level metrics,
+calibration and caveats are in [EVALUATION.md](EVALUATION.md) and the [model card](MODEL_CARD.md).
+
+The outcome comparison composes guideline predictions into an outcome (DENIED if any guideline is AGAINST)
+and compares that with a separately trained direct TF-IDF outcome model:
+
+| Overall test outcome model | Accuracy | Macro F1 |
+|---|---:|---:|
+| TF-IDF composed | 0.821 | 0.811 |
+| ModernBERT 4,096 composed, default cutoffs | 0.835 | 0.824 |
+| ModernBERT 4,096 composed, tuned cutoffs | 0.831 | 0.820 |
+| TF-IDF direct | 0.824 | 0.817 |
+
+The separate fine-tuned ModernBERT-4,096 mitigator head predicts cited Guideline F conditions; it is not used
+by the pipeline. Its test macro average precision, AUC and F1 are 0.936, 0.872 and 0.890. The word-count
+baseline is slightly higher on test average precision (0.943) and F1 (0.891). These scores measure agreement
+with parser-extracted condition citations, not whether a condition mitigated a concern. See
+[results/mitigator/README.md](results/mitigator/README.md).
 
 ## Evaluation
 
-<!-- Sam writes this section in S5.1. -->
+The manual label check found 76 of 79 stored labels correct: **96.2% accuracy**, with a 95% Wilson interval
+of 89.4% to 98.7%. This is a pooled audit, not a per-guideline accuracy estimate. Read the complete
+[evaluation](EVALUATION.md) and [model card](MODEL_CARD.md) for metrics, methods and limitations.
 
-See [EVALUATION.md](EVALUATION.md). The label check has not finished, so the accuracy of the labels is not
-measured yet.
+Headline results:
+
+| Measure | Result |
+|---|---|
+| ModernBERT 4,096 guideline accuracy / macro F1, SEAD-4 | 0.970 / 0.839 |
+| ModernBERT 4,096 guideline accuracy / macro F1, Directive | 0.967 / 0.801 |
+| ModernBERT 4,096 guideline accuracy / macro F1, unknown | 0.978 / 0.848 |
+| Composed ModernBERT 4,096 outcome accuracy / macro F1, default | 0.835 / 0.824 |
+| Fine-tuned mitigator macro AP / AUC / F1 | 0.936 / 0.872 / 0.890 |
+| Human-labelled retrieval P@5 / MRR | 0.480 / 0.601 |
+| Extractor hand-check precision / recall | 1.000 / 0.925 |
+| Traceability supported findings | 78 / 100 (78.0%) |
+| Final span resolution | 1,339 / 1,339 (100%) |
+| Frozen-split leakage baseline accuracy | 0.824 |
+
+The retrieval rule baseline scored P@5 0.356 and MRR 0.457. The mitigator word-count baseline scored macro
+average precision 0.943 and F1 0.891. The label-check accuracy above applies to the stored labels overall;
+it is not a correction factor for any model score.
 
 ## Retrieval
 
-<!-- Aryan writes this section in A4.1. -->
+Precedent search ([src/retrieval.py](src/retrieval.py) and [src/bm25.py](src/bm25.py)) indexes **24,238**
+qualified cases (`Challenge_Data/precedents_metadata.parquet`) and fuses two signals with **Reciprocal Rank
+Fusion** (`RRF`, `k=60`):
 
-Precedent search combines two searches over 24,238 decisions:
+- **Dense search (`Challenge_Data/precedents.faiss`):** L2-normalized mean of `BAAI/bge-small-en-v1.5`
+  (`384`-d) paragraph embeddings over Findings of Fact (`IndexFlatIP`).
+- **BM25 (`Challenge_Data/precedents_bm25.pkl.gz`):** Okapi BM25 inverted index preserving docket numbers and
+  `AG ¶` citations.
 
-- Dense search embeds each findings of fact paragraph with `BAAI/bge-small-en-v1.5`, averages them per case,
-  and searches with FAISS. See [src/retrieval.py](src/retrieval.py).
-- BM25 keyword search matches words, citations and case numbers. See [src/bm25.py](src/bm25.py).
+**Relevance rule & benchmark:** Fixed before labelling, a candidate precedent is relevant only when it is not
+the query case itself, shares at least one guideline with the query, and matches the query's `FOR` or `AGAINST`
+ruling on at least one shared guideline. On the 50-query stratified test set
+(`Challenge_Data/retrieval_queries_50.json`: 12 guidelines B–M, `26` AGAINST / `24` FOR; `39` `sead4`,
+`5` `directive`, `6` `unknown`), hybrid search achieves **Human P@5 = `0.480`** and
+**Human MRR = `0.601`** across 250 hand-labelled hits (`86.0%` agreement with the automatic rule; rule-only
+hybrid `0.356` / `0.457`, BM25 `0.376` / `0.526`, dense `0.316` / `0.394`). See
+[results/retrieval_eval.md](results/retrieval_eval.md).
 
-Reciprocal rank fusion joins the two rankings with `k = 60`. The result is a rank-fusion score, not a measure of
-similarity. The pipeline searches train cases only.
-
-```bash
-python -m src.retrieval --query "unpaid debts" --top-k 5
-```
-
-Add `--mode dense` or `--mode bm25` to run one search alone.
-
-We fixed the relevance rule before labelling. A precedent is relevant when it is not the query case, shares at
-least one guideline with the query, and has the same FOR or AGAINST ruling on a shared guideline.
-
-The [50 queries](Challenge_Data/retrieval_queries_50.json) are test cases covering guidelines B to M, with 26
-AGAINST and 24 FOR. By regime they are 39 SEAD-4, 5 Directive and 6 unknown. The team labelled the top 5 hybrid
-hits of every query by hand.
-
-| Mode | Scored by | P@5 | MRR |
-|---|---|---|---|
-| hybrid | hand labels | 0.480 | 0.601 |
-| hybrid | automatic rule | 0.356 | 0.457 |
-| dense | automatic rule | 0.316 | 0.394 |
-| BM25 | automatic rule | 0.376 | 0.526 |
-
-Under the automatic rule, BM25 alone scores higher than hybrid. Dense and BM25 hits were not labelled by hand.
-The rule and the hand labels agree on 215 of 250 hits. The dataset has no ruling for 4 query cases, so the rule
-scores all their hits as irrelevant. See [retrieval_eval.md](results/retrieval_eval.md).
+**Rebuilding & re-scoring:**
 
 ```bash
+python -m src.retrieval --build      # rebuilds precedents.faiss and precedents_metadata.parquet
+python -c "from src.bm25 import BM25_INDEX_PATH, get_bm25_index; BM25_INDEX_PATH.unlink(missing_ok=True); get_bm25_index()"
+python -m src.query_set --eval       # benchmark dense, bm25, hybrid under the rule
 python -m src.query_set --score-labels Challenge_Data/retrieval_relevance_labels.csv
-```
-
-To rebuild the dense index, run the command below. A GPU makes it much faster. To rebuild the keyword index,
-delete `Challenge_Data/precedents_bm25.pkl.gz`, and the next search builds it again.
-
-```bash
-python -m src.retrieval --build
 ```
 
 ## App and dashboard
@@ -298,49 +293,30 @@ The numbered-form claim holds. The cases file does not show that every unknown-r
 
 ## CI and tests
 
-<!-- Aryan writes this section in A4.1. -->
-
 [![CI](https://github.com/Break-Through-Tech/A3-Consulting-1A-adjudicative-guidelines-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/Break-Through-Tech/A3-Consulting-1A-adjudicative-guidelines-analyzer/actions/workflows/ci.yml)
 
-The [CI workflow](.github/workflows/ci.yml) runs on every pull request to `main` and every push to it. It uses
-Python 3.14 on CPU and runs these steps:
+[GitHub Actions CI](.github/workflows/ci.yml) runs on Python `3.14` for every push and PR to `main`:
+1. `pre-commit run --all-files --show-diff-on-failure` (trailing whitespace, EOF newlines, YAML syntax,
+   large-file guard; `Challenge_Data/` and `results/` excluded)
+2. `python -m src.validate` (dataset schema, frozen-split balance, index checks, and condition/LLM-quote span
+   assertions)
+3. `python -m src.pipeline --fit-fallback` (trains the TF-IDF fallback heads into `runs/pipeline/`)
+4. `pytest` (runs the full test suite via [pytest.ini](pytest.ini) and [tests/_harness.py](tests/_harness.py))
 
-1. Pre-commit checks for trailing whitespace, file endings, YAML syntax and files over 50 MB.
-2. `src.validate`, which checks the cleaned data, the splits and the extracted conditions.
-3. Training the TF-IDF fallback heads, which the pipeline tests need.
-4. The tests in `tests/`, with `pytest`.
-
-The pre-commit checks skip `Challenge_Data/` and `results/`, so committed data stays byte for byte the same.
-
-Run the tests locally with these commands.
+Run locally from the repo root:
 
 ```bash
 python -m src.pipeline --fit-fallback
 pytest
+# or run a single suite directly:
+python tests/test_retrieval.py
 ```
-
-Each test file also runs alone, such as `python tests/test_schema.py`. The pipeline tests read the embedding
-model from the local cache. On a new machine, run one search first to download it. Tests of live ModernBERT are
-skipped without the checkpoint.
-
-Run the pre-commit checks with this command.
-
-```bash
-pre-commit run --all-files
-```
-
-`python -m src.validate` rewrites `Challenge_Data/README.md` and `Challenge_Data/validation.json`. Don't commit
-those changes unless the data changed.
 
 ## Repository layout
-
-<!-- Sam writes this section. -->
 
 `src/` holds the library code, `app/` the Streamlit pages, `notebooks/` the numbered scripts and `tests/` the
 tests. `Challenge_Data/` holds the dataset and `results/` the committed outputs.
 
 ## Team
-
-<!-- Sam writes this section. -->
 
 Rashed Alsaidi, Aryan Sigdel, Brian Martinez Flores and Samriddhi Srivastava.
