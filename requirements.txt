@@ -4,6 +4,7 @@
 altair==6.3.0
 anthropic==2.7.0
 faiss-cpu==1.15.1
+cleanlab==2.9.0
 matplotlib==3.11.2
 numpy==2.5.3
 pandas==3.0.5
