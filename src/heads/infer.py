@@ -11,7 +11,8 @@ read from the Hugging Face cache. The model runs on the GPU when there is one,
 under fp16 autocast as in training, and on the CPU otherwise. It is loaded once.
 
 Probabilities are softmax(logits / T) per head, with the temperature and the
-at-issue threshold from results/heads/modernbert-4096/calibration.json.
+at-issue threshold from results/heads/modernbert-4096/calibration.json. The per-guideline
+direction cutoff comes from direction_thresholds.json beside it.
 """
 from __future__ import annotations
 
@@ -102,7 +103,10 @@ def predict(text_features: str) -> dict:
 
     from src.heads import data
 
+    from src.schema import read_against_cutoffs
+
     calibration, digest = _calibration()
+    cutoffs, cutoff_digest = read_against_cutoffs(CALIBRATION.parent)
     raw = logits([text_features])[0]                       # (13, 3)
     guidelines = {}
     for i, code in enumerate(data.GUIDELINES):
@@ -110,8 +114,10 @@ def predict(text_features: str) -> dict:
         p = np.exp(z - z.max())
         p /= p.sum()
         guidelines[code] = {"p_not_at_issue": float(p[0]), "p_for": float(p[1]), "p_against": float(p[2]),
-                            "at_issue_threshold": float(calibration[code]["at_issue_threshold"])}
+                            "at_issue_threshold": float(calibration[code]["at_issue_threshold"]),
+                            "against_cutoff": cutoffs[code]}
     return {"model": LIVE_MODEL,
-            "calibration": f"results/heads/modernbert-4096/calibration.json sha256:{digest}, live checkpoint "
-                           f"{checkpoint_path().name}",
+            "calibration": f"results/heads/modernbert-4096/calibration.json sha256:{digest}, "
+                           f"results/heads/modernbert-4096/direction_thresholds.json sha256:{cutoff_digest}, "
+                           f"live checkpoint {checkpoint_path().name}",
             "guidelines": guidelines}

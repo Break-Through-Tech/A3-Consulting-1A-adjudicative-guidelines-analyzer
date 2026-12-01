@@ -1,0 +1,374 @@
+{
+  "definition": "pass rate = yes / (yes + no); unsure and blank rows count in neither; 95% Wilson interval; source all means rule and llm together, regime all means every regime",
+  "overall": {
+    "source": "all",
+    "regime": "all",
+    "findings": 100,
+    "yes": 78,
+    "no": 22,
+    "unsure": 0,
+    "blank": 0,
+    "answered": 100,
+    "pass_rate": 0.78,
+    "low": 0.6892946528499969,
+    "high": 0.849988254963442
+  },
+  "rows": [
+    {
+      "source": "all",
+      "regime": "all",
+      "findings": 100,
+      "yes": 78,
+      "no": 22,
+      "unsure": 0,
+      "blank": 0,
+      "answered": 100,
+      "pass_rate": 0.78,
+      "low": 0.6892946528499969,
+      "high": 0.849988254963442
+    },
+    {
+      "source": "all",
+      "regime": "directive",
+      "findings": 10,
+      "yes": 8,
+      "no": 2,
+      "unsure": 0,
+      "blank": 0,
+      "answered": 10,
+      "pass_rate": 0.8,
+      "low": 0.49015684672072335,
+      "high": 0.9433190520193067
+    },
+    {
+      "source": "all",
+      "regime": "sead4",
+      "findings": 74,
+      "yes": 54,
+      "no": 20,
+      "unsure": 0,
+      "blank": 0,
+      "answered": 74,
+      "pass_rate": 0.7297297297297297,
+      "low": 0.6190853622781575,
+      "high": 0.8176990820292566
+    },
+    {
+      "source": "all",
+      "regime": "unknown",
+      "findings": 16,
+      "yes": 16,
+      "no": 0,
+      "unsure": 0,
+      "blank": 0,
+      "answered": 16,
+      "pass_rate": 1.0,
+      "low": 0.8063865817272802,
+      "high": 1.0
+    },
+    {
+      "source": "rule",
+      "regime": "all",
+      "findings": 50,
+      "yes": 34,
+      "no": 16,
+      "unsure": 0,
+      "blank": 0,
+      "answered": 50,
+      "pass_rate": 0.68,
+      "low": 0.5418944286372394,
+      "high": 0.792419559060006
+    },
+    {
+      "source": "llm",
+      "regime": "all",
+      "findings": 50,
+      "yes": 44,
+      "no": 6,
+      "unsure": 0,
+      "blank": 0,
+      "answered": 50,
+      "pass_rate": 0.88,
+      "low": 0.7619492111337642,
+      "high": 0.9438247628937535
+    },
+    {
+      "source": "rule",
+      "regime": "directive",
+      "findings": 5,
+      "yes": 4,
+      "no": 1,
+      "unsure": 0,
+      "blank": 0,
+      "answered": 5,
+      "pass_rate": 0.8,
+      "low": 0.3755282641185388,
+      "high": 0.9637768390302125
+    },
+    {
+      "source": "rule",
+      "regime": "sead4",
+      "findings": 40,
+      "yes": 25,
+      "no": 15,
+      "unsure": 0,
+      "blank": 0,
+      "answered": 40,
+      "pass_rate": 0.625,
+      "low": 0.47032160054531913,
+      "high": 0.7577722646420829
+    },
+    {
+      "source": "rule",
+      "regime": "unknown",
+      "findings": 5,
+      "yes": 5,
+      "no": 0,
+      "unsure": 0,
+      "blank": 0,
+      "answered": 5,
+      "pass_rate": 1.0,
+      "low": 0.5655085052479191,
+      "high": 1.0000000000000002
+    },
+    {
+      "source": "llm",
+      "regime": "directive",
+      "findings": 5,
+      "yes": 4,
+      "no": 1,
+      "unsure": 0,
+      "blank": 0,
+      "answered": 5,
+      "pass_rate": 0.8,
+      "low": 0.3755282641185388,
+      "high": 0.9637768390302125
+    },
+    {
+      "source": "llm",
+      "regime": "sead4",
+      "findings": 34,
+      "yes": 29,
+      "no": 5,
+      "unsure": 0,
+      "blank": 0,
+      "answered": 34,
+      "pass_rate": 0.8529411764705882,
+      "low": 0.6987161182594804,
+      "high": 0.9355065361737359
+    },
+    {
+      "source": "llm",
+      "regime": "unknown",
+      "findings": 11,
+      "yes": 11,
+      "no": 0,
+      "unsure": 0,
+      "blank": 0,
+      "answered": 11,
+      "pass_rate": 1.0,
+      "low": 0.7411599827511859,
+      "high": 1.0
+    }
+  ],
+  "no_or_unsure": [
+    {
+      "finding": 2,
+      "case_number": "01-22402",
+      "code": "AG ¶ 19(f)",
+      "channel": "llm",
+      "regime": "directive",
+      "answer": "no",
+      "notes": "about seizure of tax refunds for child support arrearage, not failure to file or pay income taxes"
+    },
+    {
+      "finding": 6,
+      "case_number": "17-01528",
+      "code": "AG ¶ 19(e)",
+      "channel": "rule",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "only recites the guideline rules without applying them to the applicant"
+    },
+    {
+      "finding": 8,
+      "case_number": "11-00257",
+      "code": "AG ¶ 20(e)",
+      "channel": "rule",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "only recites all six mitigating conditions under AG ¶ 20 without applying (e) to the applicant"
+    },
+    {
+      "finding": 14,
+      "case_number": "09-04092",
+      "code": "AG ¶ 20(f)",
+      "channel": "rule",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "only recites the six mitigating conditions in the guideline without applying them to the applicant"
+    },
+    {
+      "finding": 15,
+      "case_number": "14-06921",
+      "code": "AG ¶ 19(h)",
+      "channel": "rule",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "quote is about unexplained affluence (old AG ¶ 19(h)), not gambling"
+    },
+    {
+      "finding": 16,
+      "case_number": "14-02925",
+      "code": "AG ¶ 19(g)",
+      "channel": "rule",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "points to a different condition: old AG ¶ 19(g) (failure to file income tax returns), not unexplained affluence"
+    },
+    {
+      "finding": 19,
+      "case_number": "17-01177",
+      "code": "AG ¶ 19(e)",
+      "channel": "rule",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "only recites the guideline rules without applying them to the applicant"
+    },
+    {
+      "finding": 28,
+      "case_number": "16-01892",
+      "code": "AG ¶ 19(i)",
+      "channel": "rule",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "judge only applied (a), (c), and (f); (i) is only recited in the full guideline list and never applied"
+    },
+    {
+      "finding": 30,
+      "case_number": "16-00727",
+      "code": "AG ¶ 20(f)",
+      "channel": "rule",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "only recites all seven mitigating conditions in AG ¶ 20 without applying (f) to the applicant"
+    },
+    {
+      "finding": 32,
+      "case_number": "15-03687",
+      "code": "AG ¶ 19(g)",
+      "channel": "rule",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "points to a different condition: old AG ¶ 19(g) (failure to file income tax returns), not unexplained affluence"
+    },
+    {
+      "finding": 37,
+      "case_number": "11-11578",
+      "code": "AG ¶ 19(d)",
+      "channel": "llm",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "about applicant's second wife forging checks as a circumstance beyond his control under AG ¶ 20(b), not deceptive/illegal financial practices by the applicant under AG ¶ 19(d)"
+    },
+    {
+      "finding": 44,
+      "case_number": "15-06461",
+      "code": "AG ¶ 20(b)",
+      "channel": "rule",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "only recites the text of AG ¶ 20(b) as an example of a mitigating condition without applying it to the applicant in this passage"
+    },
+    {
+      "finding": 47,
+      "case_number": "03-04970",
+      "code": "AG ¶ 19(d)",
+      "channel": "rule",
+      "regime": "directive",
+      "answer": "no",
+      "notes": "judge mistyped E2.A6.1.2.2 for history of not meeting financial obligations (AG ¶ 19(c)), not deceptive or illegal financial practices"
+    },
+    {
+      "finding": 49,
+      "case_number": "16-02939",
+      "code": "AG ¶ 19(i)",
+      "channel": "rule",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "judge only applied (a) and (c); (i) is only recited in the full guideline list and never applied"
+    },
+    {
+      "finding": 51,
+      "case_number": "16-01892",
+      "code": "AG ¶ 19(h)",
+      "channel": "rule",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "judge only applied (a), (c), and (f); (h) is only recited in the full guideline list and never applied"
+    },
+    {
+      "finding": 52,
+      "case_number": "15-07140",
+      "code": "AG ¶ 20(f)",
+      "channel": "rule",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "only recites all seven mitigating conditions in AG ¶ 20 without applying (f) to the applicant"
+    },
+    {
+      "finding": 55,
+      "case_number": "18-00685",
+      "code": "AG ¶ 19(g)",
+      "channel": "rule",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "points to a different condition: old AG ¶ 19(g) (failure to file income tax returns), not unexplained affluence"
+    },
+    {
+      "finding": 67,
+      "case_number": "17-02017",
+      "code": "AG ¶ 19(e)",
+      "channel": "llm",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "about ignoring past-due debts caused by unemployment/underemployment, not spending beyond means or frivolous/irresponsible spending"
+    },
+    {
+      "finding": 72,
+      "case_number": "11-03217",
+      "code": "AG ¶ 19(g)",
+      "channel": "llm",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "about not spending extravagantly / motivation for debt, not unexplained affluence inconsistent with known legal sources of income"
+    },
+    {
+      "finding": 74,
+      "case_number": "15-01908",
+      "code": "AG ¶ 20(d)",
+      "channel": "llm",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "points to a different condition: judge uses this for responsible conduct under AG ¶ 20(b), not AG ¶ 20(d)"
+    },
+    {
+      "finding": 77,
+      "case_number": "17-01528",
+      "code": "AG ¶ 19(i)",
+      "channel": "rule",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "only recites the full AG ¶ 19 list without applying (i) to the applicant; judge only applied (a) and (c)"
+    },
+    {
+      "finding": 93,
+      "case_number": "09-03521",
+      "code": "AG ¶ 19(f)",
+      "channel": "llm",
+      "regime": "sead4",
+      "answer": "no",
+      "notes": "about failing to pay county property taxes, not Federal, state, or local income taxes"
+    }
+  ]
+}

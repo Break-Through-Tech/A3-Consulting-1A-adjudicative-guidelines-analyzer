@@ -16,3 +16,7 @@
 {"event": "actual", "stage": "notes-full", "batch_id": "msgbatch_01NZJxTF35QDAFDfqwUxWMxk", "tier": "batch", "cost": 0.0131572, "input_tokens": 172159, "output_tokens": 18197}
 {"event": "submit", "stage": "notes-rationales", "batch_id": "msgbatch_0132U6JGk7J66G5PndiBg8Kg", "tier": "batch", "ceiling": 0.01175155}
 {"event": "actual", "stage": "notes-rationales", "batch_id": "msgbatch_0132U6JGk7J66G5PndiBg8Kg", "tier": "batch", "cost": 0.0034103000000000002, "input_tokens": 35031, "output_tokens": 6635}
+{"event": "submit", "stage": "notes-test", "batch_id": "msgbatch_01Sdf1sTTLoD9HAXHa13nKNP", "tier": "batch", "ceiling": 0.0069603500000000006}
+{"event": "actual", "stage": "notes-test", "batch_id": "msgbatch_01Sdf1sTTLoD9HAXHa13nKNP", "tier": "batch", "cost": 0.00149985, "input_tokens": 19207, "output_tokens": 2158}
+{"event": "submit", "stage": "notes-full", "batch_id": "msgbatch_01DPwUxrX9EboajSgSyGP9xp", "tier": "batch", "ceiling": 0.062483449999999996}
+{"event": "actual", "stage": "notes-full", "batch_id": "msgbatch_01DPwUxrX9EboajSgSyGP9xp", "tier": "batch", "cost": 0.01339895, "input_tokens": 169669, "output_tokens": 19662}

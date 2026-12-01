@@ -7,7 +7,9 @@ same-seed check reuses the loaded pool.
 """
 from __future__ import annotations
 
+import json
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -200,6 +202,66 @@ def test_scoring_rejects_other_answers():
     except ValueError:
         return
     raise AssertionError("an answer other than yes, no or unsure was accepted")
+
+COUNTS = ["findings", "yes", "no", "unsure", "blank", "answered"]
+
+
+def test_overall_rows_add_up_to_the_channels_and_the_regimes():
+    filled, key = _synthetic()
+    t = B.score_sheet(filled, key).set_index(["source", "regime"])
+    for col in COUNTS:
+        assert t.loc[("all", "all")][col] == t.loc[("rule", "all")][col] + t.loc[("llm", "all")][col], col
+        by_regime = sum(r[col] for (s, g), r in t.iterrows() if s == "all" and g != "all")
+        assert by_regime == t.loc[("all", "all")][col], col
+    assert t.loc[("all", "all")]["findings"] == 8
+    assert (t.loc[("all", "all")]["yes"], t.loc[("all", "all")]["no"]) == (4, 1)
+    assert t.loc[("all", "sead4")]["answered"] == 4 and t.loc[("all", "directive")]["yes"] == 1
+
+
+def test_scoring_raises_for_a_finding_missing_from_the_key():
+    filled, key = _synthetic()
+    try:
+        B.score_sheet(filled, key[key["finding"] != 3])
+    except ValueError:
+        return
+    raise AssertionError("a finding missing from the key was scored")
+
+
+def _committed():
+    filled = pd.read_csv(B.config.OUT_DIR / "traceability_filled.csv", keep_default_na=False, encoding="utf-8-sig")
+    key = pd.read_csv(B.KEY_PATH, keep_default_na=False)
+    return filled, key
+
+
+def test_committed_filled_sheet_scores_to_the_committed_json():
+    filled, key = _committed()
+    table = B.score_sheet(filled, key)
+    saved = json.loads(B.REPORT_JSON.read_text(encoding="utf-8"))
+    assert len(saved["rows"]) == len(table)
+    for row, saved_row in zip(table.to_dict("records"), saved["rows"]):
+        for k, v in row.items():
+            assert saved_row[k] == B._json_value(v) or abs(saved_row[k] - v) < 1e-9, (row["source"], row["regime"], k)
+    overall = table[(table["source"] == "all") & (table["regime"] == "all")].iloc[0]
+    assert saved["overall"]["yes"] == overall["yes"] and saved["overall"]["no"] == overall["no"]
+    assert abs(saved["overall"]["pass_rate"] - overall["pass_rate"]) < 1e-9
+    assert len(saved["no_or_unsure"]) == overall["no"] + overall["unsure"]
+
+
+def test_write_results_makes_both_files_with_the_overall_rate():
+    filled, key = _committed()
+    table = B.score_sheet(filled, key)
+    with tempfile.TemporaryDirectory() as d:
+        md, js = Path(d) / "out" / "t.md", Path(d) / "out" / "t.json"
+        B.write_results(table, B.misses(filled, key), md, js)
+        text = md.read_text(encoding="utf-8")
+        data = json.loads(js.read_text(encoding="utf-8"))
+    overall = table[(table["source"] == "all") & (table["regime"] == "all")].iloc[0]
+    assert f"{overall['pass_rate']:.1%}" in text
+    assert "| all | all | 100 |" in text
+    assert abs(data["overall"]["pass_rate"] - overall["pass_rate"]) < 1e-9
+    for r in B.misses(filled, key).to_dict("records"):
+        assert r["code"] in text and r["notes"] in text
+    assert "—" not in text
 
 
 if __name__ == "__main__":

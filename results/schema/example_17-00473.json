@@ -17,9 +17,10 @@
       "p_for": 1.0869674922332184e-08,
       "p_against": 3.344396400765757e-10,
       "at_issue_threshold": 1.01,
+      "against_cutoff": 0.5,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "B",
@@ -29,9 +30,10 @@
       "p_for": 0.9349686178309549,
       "p_against": 0.05798879338389101,
       "at_issue_threshold": 0.2708350157832362,
+      "against_cutoff": 0.42,
       "status": "FOR",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "C",
@@ -41,9 +43,10 @@
       "p_for": 0.029552784533486944,
       "p_against": 0.008795171578657592,
       "at_issue_threshold": 0.4344678951148843,
+      "against_cutoff": 0.47,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "D",
@@ -53,9 +56,10 @@
       "p_for": 0.0011148767743301275,
       "p_against": 0.003449935604170034,
       "at_issue_threshold": 0.2243578427714344,
+      "against_cutoff": 0.7,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "E",
@@ -65,9 +69,10 @@
       "p_for": 0.008887899006480062,
       "p_against": 0.009426867364265979,
       "at_issue_threshold": 0.38284409814864107,
+      "against_cutoff": 0.55,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "F",
@@ -77,9 +82,10 @@
       "p_for": 0.10994093396844304,
       "p_against": 0.8026756573947097,
       "at_issue_threshold": 0.39001645419889885,
+      "against_cutoff": 0.56,
       "status": "AGAINST",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "G",
@@ -89,9 +95,10 @@
       "p_for": 0.002887485410613828,
       "p_against": 0.0023050263829567227,
       "at_issue_threshold": 0.08784649685824163,
+      "against_cutoff": 0.67,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "H",
@@ -101,9 +108,10 @@
       "p_for": 0.0023442659032657906,
       "p_against": 0.003753315420465269,
       "at_issue_threshold": 0.3212893676387018,
+      "against_cutoff": 0.5,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "I",
@@ -113,9 +121,10 @@
       "p_for": 0.0001059438591983117,
       "p_against": 0.00020170426428841906,
       "at_issue_threshold": 0.1817011706800583,
+      "against_cutoff": 0.73,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "J",
@@ -125,9 +134,10 @@
       "p_for": 0.003536449970608982,
       "p_against": 0.0041712386897791495,
       "at_issue_threshold": 0.335743971105018,
+      "against_cutoff": 0.58,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "K",
@@ -137,9 +147,10 @@
       "p_for": 0.0007372798573447111,
       "p_against": 0.0013824035434731603,
       "at_issue_threshold": 0.4703825191272647,
+      "against_cutoff": 0.35,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "L",
@@ -149,9 +160,10 @@
       "p_for": 0.004137356896904928,
       "p_against": 0.002213768271305756,
       "at_issue_threshold": 0.011664012290079098,
+      "against_cutoff": 0.18,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     },
     {
       "code": "M",
@@ -161,9 +173,10 @@
       "p_for": 0.0005776575299126823,
       "p_against": 0.00045022537876180773,
       "at_issue_threshold": 0.1595426970557416,
+      "against_cutoff": 0.51,
       "status": "NOT_AT_ISSUE",
       "model": "modernbert-4096",
-      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6"
+      "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9"
     }
   ],
   "recommendation": {
@@ -434,7 +447,7 @@
   "provenance": {
     "schema_version": "1.0",
     "heads_model": "modernbert-4096",
-    "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6",
+    "calibration": "results/heads/modernbert-4096/calibration.json sha256:356e14b05ba6, results/heads/modernbert-4096/direction_thresholds.json sha256:7c6486b9ede9",
     "extractor": "src.conditions.extract_case",
     "llm_model": null,
     "prompt_hashes": {},
