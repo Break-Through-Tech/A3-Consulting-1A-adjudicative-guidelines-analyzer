@@ -18,39 +18,24 @@ streamlit run app/analyzer.py
 
 ## Data
 
-The data is public Defense Office of Hearings and Appeals decisions. Teneika Askew's
-[doha](https://github.com/TeneikaAskew/doha) project collected them and extracted the PDF text. Our cleaned
-copy is in `Challenge_Data/`, and the [data card](Challenge_Data/DATA_CARD.md) describes every column.
+The cleaned dataset contains **30,517** deduplicated DOHA security clearance decisions (1996–2026) across 66
+columns in `Challenge_Data/cases_clean_*.parquet`; see [Challenge_Data/DATA_CARD.md](Challenge_Data/DATA_CARD.md)
+and [Challenge_Data/README.md](Challenge_Data/README.md) for the full schema, cleaning repairs, and label-quality
+tiers (`label_source`: `formal_ruling`, `inherited_from_hearing`, `regex_fallback`, `none`).
 
-| Set | Decisions |
-|---|---|
-| All cleaned decisions | 30,517 |
-| Trainable pool | 21,959 |
-| Train | 15,685 |
-| Validation | 3,137 |
-| Test | 3,137 |
+- **Trainable pool (`21,959` rows):** Decisions with `use_for_training=True`, `label_source="formal_ruling"`,
+  and non-empty leak-free `text_features` (pre-verdict sections only).
+- **Frozen split (`Challenge_Data/splits.parquet`):** Stratified 71.4% / 14.3% / 14.3% partition —
+  **`train` (`15,685`)**, **`val` (`3,137`)**, **`test` (`3,137`)** — grouped by `split_group` (`case_number`)
+  with zero case overlap across splits.
+- **Loading data:** Always load through [src/dataset.py](src/dataset.py):
 
-The trainable pool keeps decisions marked for training that have labels from a formal ruling and non-empty
-`text_features`. The split is frozen in [splits.parquet](Challenge_Data/splits.parquet). Decisions that share a
-case number stay on the same side of it. [src/build_splits.py](src/build_splits.py) shows how it was made.
+  ```python
+  from src.dataset import load_cases
 
-`text_features` is the only model input. It holds the text before the judge's analysis, such as the findings of
-fact. `full_text` states the verdict, so a model that reads it scores high for the wrong reason.
-
-Load the data through [src/dataset.py](src/dataset.py), not from the parquet files.
-
-```python
-from src.dataset import load_cases
-
-pool = load_cases()                                      # the trainable pool, with its split
-corpus = load_cases(pool=False, columns=["outcome"])     # every decision
-```
-
-`load_cases` leaves out `full_text` unless you ask for it. Missing text is an empty string, not null. For
-anything about time, use `date`. `case_year` comes from the docket number and is not the decision year.
-
-A hand check of 79 stored guideline labels on 50 cases found 76 correct, or 96.2%, with a 95% interval of
-89.4% to 98.7%. See [label_check.md](results/label_check.md).
+  pool = load_cases()                 # 21,959-row trainable pool with `split` attached (omits heavy `full_text`)
+  all_rows = load_cases(pool=False)   # all 30,517 cleaned rows for EDA / corpus tasks
+  ```
 
 ## Pipeline
 
@@ -223,48 +208,31 @@ it is not a correction factor for any model score.
 
 ## Retrieval
 
-Precedent search combines two searches over 24,238 decisions:
+Precedent search ([src/retrieval.py](src/retrieval.py) and [src/bm25.py](src/bm25.py)) indexes **24,238**
+qualified cases (`Challenge_Data/precedents_metadata.parquet`) and fuses two signals with **Reciprocal Rank
+Fusion** (`RRF`, `k=60`):
 
-- Dense search embeds each findings of fact paragraph with `BAAI/bge-small-en-v1.5`, averages them per case,
-  and searches with FAISS. See [src/retrieval.py](src/retrieval.py).
-- BM25 keyword search matches words, citations and case numbers. See [src/bm25.py](src/bm25.py).
+- **Dense search (`Challenge_Data/precedents.faiss`):** L2-normalized mean of `BAAI/bge-small-en-v1.5`
+  (`384`-d) paragraph embeddings over Findings of Fact (`IndexFlatIP`).
+- **BM25 (`Challenge_Data/precedents_bm25.pkl.gz`):** Okapi BM25 inverted index preserving docket numbers and
+  `AG ¶` citations.
 
-Reciprocal rank fusion joins the two rankings with `k = 60`. The result is a rank-fusion score, not a measure of
-similarity. The pipeline searches train cases only.
+**Relevance rule & benchmark:** Fixed before labelling, a candidate precedent is relevant only when it is not
+the query case itself, shares at least one guideline with the query, and matches the query's `FOR` or `AGAINST`
+ruling on at least one shared guideline. On the 50-query stratified test set
+(`Challenge_Data/retrieval_queries_50.json`: 12 guidelines B–M, `26` AGAINST / `24` FOR; `39` `sead4`,
+`5` `directive`, `6` `unknown`), hybrid search achieves **Human P@5 = `0.480`** and
+**Human MRR = `0.601`** across 250 hand-labelled hits (`86.0%` agreement with the automatic rule; rule-only
+hybrid `0.356` / `0.457`, BM25 `0.376` / `0.526`, dense `0.316` / `0.394`). See
+[results/retrieval_eval.md](results/retrieval_eval.md).
 
-```bash
-python -m src.retrieval --query "unpaid debts" --top-k 5
-```
-
-Add `--mode dense` or `--mode bm25` to run one search alone.
-
-We fixed the relevance rule before labelling. A precedent is relevant when it is not the query case, shares at
-least one guideline with the query, and has the same FOR or AGAINST ruling on a shared guideline.
-
-The [50 queries](Challenge_Data/retrieval_queries_50.json) are test cases covering guidelines B to M, with 26
-AGAINST and 24 FOR. By regime they are 39 SEAD-4, 5 Directive and 6 unknown. The team labelled the top 5 hybrid
-hits of every query by hand.
-
-| Mode | Scored by | P@5 | MRR |
-|---|---|---|---|
-| hybrid | hand labels | 0.480 | 0.601 |
-| hybrid | automatic rule | 0.356 | 0.457 |
-| dense | automatic rule | 0.316 | 0.394 |
-| BM25 | automatic rule | 0.376 | 0.526 |
-
-Under the automatic rule, BM25 alone scores higher than hybrid. Dense and BM25 hits were not labelled by hand.
-The rule and the hand labels agree on 215 of 250 hits. The dataset has no ruling for 4 query cases, so the rule
-scores all their hits as irrelevant. See [retrieval_eval.md](results/retrieval_eval.md).
+**Rebuilding & re-scoring:**
 
 ```bash
+python -m src.retrieval --build      # rebuilds precedents.faiss and precedents_metadata.parquet
+python -c "from src.bm25 import BM25_INDEX_PATH, get_bm25_index; BM25_INDEX_PATH.unlink(missing_ok=True); get_bm25_index()"
+python -m src.query_set --eval       # benchmark dense, bm25, hybrid under the rule
 python -m src.query_set --score-labels Challenge_Data/retrieval_relevance_labels.csv
-```
-
-To rebuild the dense index, run the command below. A GPU makes it much faster. To rebuild the keyword index,
-delete `Challenge_Data/precedents_bm25.pkl.gz`, and the next search builds it again.
-
-```bash
-python -m src.retrieval --build
 ```
 
 ## App and dashboard
@@ -327,35 +295,22 @@ The numbered-form claim holds. The cases file does not show that every unknown-r
 
 [![CI](https://github.com/Break-Through-Tech/A3-Consulting-1A-adjudicative-guidelines-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/Break-Through-Tech/A3-Consulting-1A-adjudicative-guidelines-analyzer/actions/workflows/ci.yml)
 
-The [CI workflow](.github/workflows/ci.yml) runs on every pull request to `main` and every push to it. It uses
-Python 3.14 on CPU and runs these steps:
+[GitHub Actions CI](.github/workflows/ci.yml) runs on Python `3.14` for every push and PR to `main`:
+1. `pre-commit run --all-files --show-diff-on-failure` (trailing whitespace, EOF newlines, YAML syntax,
+   large-file guard; `Challenge_Data/` and `results/` excluded)
+2. `python -m src.validate` (dataset schema, frozen-split balance, index checks, and condition/LLM-quote span
+   assertions)
+3. `python -m src.pipeline --fit-fallback` (trains the TF-IDF fallback heads into `runs/pipeline/`)
+4. `pytest` (runs the full test suite via [pytest.ini](pytest.ini) and [tests/_harness.py](tests/_harness.py))
 
-1. Pre-commit checks for trailing whitespace, file endings, YAML syntax and files over 50 MB.
-2. `src.validate`, which checks the cleaned data, the splits and the extracted conditions.
-3. Training the TF-IDF fallback heads, which the pipeline tests need.
-4. The tests in `tests/`, with `pytest`.
-
-The pre-commit checks skip `Challenge_Data/` and `results/`, so committed data stays byte for byte the same.
-
-Run the tests locally with these commands.
+Run locally from the repo root:
 
 ```bash
 python -m src.pipeline --fit-fallback
 pytest
+# or run a single suite directly:
+python tests/test_retrieval.py
 ```
-
-Each test file also runs alone, such as `python tests/test_schema.py`. The pipeline tests read the embedding
-model from the local cache. On a new machine, run one search first to download it. Tests of live ModernBERT are
-skipped without the checkpoint.
-
-Run the pre-commit checks with this command.
-
-```bash
-pre-commit run --all-files
-```
-
-`python -m src.validate` rewrites `Challenge_Data/README.md` and `Challenge_Data/validation.json`. Don't commit
-those changes unless the data changed.
 
 ## Repository layout
 
