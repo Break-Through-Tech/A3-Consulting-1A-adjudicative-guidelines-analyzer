@@ -16,7 +16,7 @@ from _harness import run_module
 
 from src import schema
 from src import pipeline
-from src.analyzer_view import case_texts, highlight, load_documents
+from src.analyzer_view import case_texts, highlight, load_documents, precedent_label
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -55,6 +55,13 @@ def test_shifting_a_condition_start_fails_validation():
     found = schema.problems(doc, full_text)
     assert found
     assert any("not the quote" in problem or "offsets" in problem for problem in found)
+
+
+def test_a_hybrid_score_is_a_rank_fusion_score_not_a_percentage():
+    shown = precedent_label(1, 0.0326)
+    assert shown == "Rank 1. Rank-fusion score 0.033."
+    assert "%" not in shown
+    assert "similarity" not in shown.lower()
 
 
 def test_a_script_tag_in_the_source_is_escaped():

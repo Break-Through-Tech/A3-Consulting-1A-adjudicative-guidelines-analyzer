@@ -27,7 +27,9 @@ from src.analyzer_view import (
     guidelines_to_show,
     highlight,
     load_documents,
+    precedent_label,
 )
+from src.authorities import authorities_for
 
 BROKEN_PDF = "This file could not be read as a PDF."
 LOCKED_PDF = "This PDF is password protected, so its text can't be read."
@@ -161,13 +163,25 @@ def main() -> None:
         st.subheader(f"{item['code']} · {item['kind']} · {item['source']}")
         st.markdown(highlight(full_text, item["start"], item["end"]), unsafe_allow_html=True)
 
+    authorities = authorities_for(document, full_text)
+    if authorities:
+        st.subheader("Authorities")
+        for item in authorities:
+            sections = "; ".join(
+                f"{section['citation']} ({section['topic']})" for section in item["sections"]
+            )
+            st.write(f"{item['name']}, {item['citation']}. {sections}.")
+
     st.header("Precedents")
     if not document["precedents"]:
         st.info("No precedent was retrieved.")
-    for item in document["precedents"]:
+    for rank, item in enumerate(document["precedents"], start=1):
         guidelines = ", ".join(item["guidelines"]) or "none"
         st.markdown(f"[{item['case_number']}]({item['source_url']})")
-        st.write(f"Score {item['score']:.3f} · {item['outcome']} · guidelines {guidelines}")
+        st.write(
+            f"{precedent_label(rank, item['score'])} "
+            f"{item['outcome']} · guidelines {guidelines}"
+        )
         if item["note"]:
             st.write(item["note"])
 
