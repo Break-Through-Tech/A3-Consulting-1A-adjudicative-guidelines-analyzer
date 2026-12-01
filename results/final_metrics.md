@@ -2,9 +2,9 @@
 
 Label-check accuracy: 96.2% (76 of 79); 95% interval 89.4% to 98.7%. Source: [label_check.md](label_check.md).
 
-Every classifier, routing, and mitigator number below is measured against judge-ruled labels; composed-outcome metrics are measured against the final judge rulings. The label check estimates stored guideline-label accuracy; it is not a confidence interval for each model metric.
+Classifier and routing metrics are measured against judge-ruled labels; composed-outcome metrics against final rulings; mitigator metrics against parser-extracted citations in judicial analysis/conclusions, not hand-checked labels. The label check estimates stored guideline-label accuracy; it is not a confidence interval for each model metric.
 
-All model metrics below use the frozen test split. Direction and mitigator cutoffs were selected on validation, not test. Blank/undefined metrics are shown as `n/a`.
+Test metrics use the frozen test split. Validation AP and cutoffs are identified as validation values and were selected without using test results. Blank/undefined metrics are shown as `n/a`.
 
 ## Classifier per guideline
 
@@ -210,34 +210,45 @@ Metrics from [composed_vs_direct_outcome_by_regime.csv](../composed_vs_direct_ou
 
 ## Mitigator head
 
-Test metrics from [mitigator/metrics.csv](mitigator/metrics.csv). Labels are condition citations extracted from the judges' analysis/conclusions; features are ModernBERT embeddings of `text_features`. The macro row averages classes with a defined metric.
+The fine-tuned ModernBERT-4096 head is compared with the frozen-embedding and word-count baselines in [mitigator/README.md](mitigator/README.md). Metrics measure agreement with parser-extracted condition citations from analysis/conclusions, not whether the judge applied the condition or whether it mitigated the concern. The model input is `text_features`; the macro row averages classes with a defined metric.
+
+| Model | Validation AP | Test AP | Test AUC | Test F1 |
+|---|---:|---:|---:|---:|
+| Fine-tuned ModernBERT | 0.942 | 0.936 | 0.872 | 0.890 |
+| Frozen ModernBERT | 0.875 | 0.880 | 0.780 | 0.852 |
+| Word counts | 0.948 | 0.943 | 0.890 | 0.891 |
+| Always yes | 0.737 | 0.734 | 0.500 | 0.833 |
+
+This is one run with one seed. The fine-tuned head is selected to reuse the guideline classifier; word counts scored higher on validation AP.
+
+Test metrics by regime from [mitigator/metrics.csv](mitigator/metrics.csv):
 
 | Regime | Class | Cases | Positives | Precision | Recall | F1 | AP | AUC |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| overall | AG ¶ 20(a) | 1,774 | 1,392 | 0.868 | 0.908 | 0.888 | 0.941 | 0.832 |
-| overall | AG ¶ 20(b) | 1,774 | 1,595 | 0.906 | 0.991 | 0.946 | 0.957 | 0.754 |
-| overall | AG ¶ 20(c) | 1,774 | 1,278 | 0.764 | 0.952 | 0.848 | 0.879 | 0.758 |
-| overall | AG ¶ 20(d) | 1,774 | 1,525 | 0.871 | 0.982 | 0.924 | 0.958 | 0.795 |
-| overall | AG ¶ 20(e) | 1,774 | 718 | 0.540 | 0.829 | 0.654 | 0.664 | 0.760 |
-| overall | macro | 1,774 | n/a | 0.790 | 0.932 | 0.852 | 0.880 | 0.780 |
-| sead4 | AG ¶ 20(a) | 1,572 | 1,327 | 0.885 | 0.925 | 0.904 | 0.948 | 0.792 |
-| sead4 | AG ¶ 20(b) | 1,572 | 1,447 | 0.924 | 0.995 | 0.958 | 0.960 | 0.720 |
-| sead4 | AG ¶ 20(c) | 1,572 | 1,200 | 0.790 | 0.960 | 0.866 | 0.891 | 0.735 |
-| sead4 | AG ¶ 20(d) | 1,572 | 1,387 | 0.891 | 0.987 | 0.937 | 0.965 | 0.798 |
-| sead4 | AG ¶ 20(e) | 1,572 | 708 | 0.553 | 0.832 | 0.664 | 0.671 | 0.727 |
-| sead4 | macro | 1,572 | n/a | 0.808 | 0.940 | 0.866 | 0.887 | 0.754 |
-| directive | AG ¶ 20(a) | 109 | 38 | 0.488 | 0.553 | 0.519 | 0.611 | 0.691 |
-| directive | AG ¶ 20(b) | 109 | 80 | 0.750 | 0.938 | 0.833 | 0.873 | 0.708 |
-| directive | AG ¶ 20(c) | 109 | 36 | 0.397 | 0.806 | 0.532 | 0.485 | 0.669 |
-| directive | AG ¶ 20(d) | 109 | 76 | 0.720 | 0.947 | 0.818 | 0.827 | 0.650 |
+| overall | AG ¶ 20(a) | 1,774 | 1,392 | 0.930 | 0.935 | 0.933 | 0.971 | 0.919 |
+| overall | AG ¶ 20(b) | 1,774 | 1,595 | 0.915 | 0.987 | 0.950 | 0.976 | 0.836 |
+| overall | AG ¶ 20(c) | 1,774 | 1,278 | 0.830 | 0.950 | 0.886 | 0.944 | 0.873 |
+| overall | AG ¶ 20(d) | 1,774 | 1,525 | 0.906 | 0.971 | 0.937 | 0.972 | 0.866 |
+| overall | AG ¶ 20(e) | 1,774 | 718 | 0.728 | 0.766 | 0.746 | 0.819 | 0.868 |
+| overall | macro | 1,774 | n/a | 0.862 | 0.922 | 0.890 | 0.936 | 0.872 |
+| sead4 | AG ¶ 20(a) | 1,572 | 1,327 | 0.932 | 0.949 | 0.940 | 0.974 | 0.894 |
+| sead4 | AG ¶ 20(b) | 1,572 | 1,447 | 0.931 | 0.992 | 0.961 | 0.979 | 0.824 |
+| sead4 | AG ¶ 20(c) | 1,572 | 1,200 | 0.840 | 0.956 | 0.894 | 0.951 | 0.862 |
+| sead4 | AG ¶ 20(d) | 1,572 | 1,387 | 0.919 | 0.976 | 0.947 | 0.977 | 0.865 |
+| sead4 | AG ¶ 20(e) | 1,572 | 708 | 0.728 | 0.768 | 0.748 | 0.820 | 0.843 |
+| sead4 | macro | 1,572 | n/a | 0.870 | 0.928 | 0.898 | 0.940 | 0.858 |
+| directive | AG ¶ 20(a) | 109 | 38 | 0.828 | 0.632 | 0.716 | 0.812 | 0.818 |
+| directive | AG ¶ 20(b) | 109 | 80 | 0.774 | 0.900 | 0.832 | 0.861 | 0.680 |
+| directive | AG ¶ 20(c) | 109 | 36 | 0.623 | 0.917 | 0.742 | 0.720 | 0.867 |
+| directive | AG ¶ 20(d) | 109 | 76 | 0.770 | 0.882 | 0.822 | 0.868 | 0.770 |
 | directive | AG ¶ 20(e) | 109 | 0 | n/a | n/a | n/a | n/a | n/a |
-| directive | macro | 109 | n/a | 0.589 | 0.811 | 0.676 | 0.699 | 0.679 |
-| unknown | AG ¶ 20(a) | 93 | 27 | 0.615 | 0.593 | 0.604 | 0.608 | 0.731 |
-| unknown | AG ¶ 20(b) | 93 | 68 | 0.756 | 0.956 | 0.844 | 0.867 | 0.722 |
-| unknown | AG ¶ 20(c) | 93 | 42 | 0.590 | 0.857 | 0.699 | 0.725 | 0.765 |
-| unknown | AG ¶ 20(d) | 93 | 62 | 0.687 | 0.919 | 0.786 | 0.810 | 0.684 |
-| unknown | AG ¶ 20(e) | 93 | 10 | 0.333 | 0.600 | 0.429 | 0.475 | 0.813 |
-| unknown | macro | 93 | n/a | 0.596 | 0.785 | 0.672 | 0.697 | 0.743 |
+| directive | macro | 109 | n/a | 0.749 | 0.832 | 0.778 | 0.815 | 0.784 |
+| unknown | AG ¶ 20(a) | 93 | 27 | 0.950 | 0.704 | 0.809 | 0.902 | 0.956 |
+| unknown | AG ¶ 20(b) | 93 | 68 | 0.788 | 0.985 | 0.876 | 0.919 | 0.811 |
+| unknown | AG ¶ 20(c) | 93 | 42 | 0.773 | 0.810 | 0.791 | 0.816 | 0.864 |
+| unknown | AG ¶ 20(d) | 93 | 62 | 0.800 | 0.968 | 0.876 | 0.884 | 0.839 |
+| unknown | AG ¶ 20(e) | 93 | 10 | 0.750 | 0.600 | 0.667 | 0.777 | 0.971 |
+| unknown | macro | 93 | n/a | 0.812 | 0.813 | 0.804 | 0.860 | 0.888 |
 
 ## Mitigator label-count note
 
