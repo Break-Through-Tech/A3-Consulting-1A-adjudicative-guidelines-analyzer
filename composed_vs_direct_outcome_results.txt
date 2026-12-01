@@ -5,29 +5,34 @@ Frozen test split
 -----------------
 Cases: 3,133
 
-The primary composed prediction uses the calibrated ModernBERT-4096 guideline
-heads. The TF-IDF composed prediction is included for comparison. The direct
-prediction is a separately trained TF-IDF outcome head.
+The ModernBERT-4096 composed predictions use the calibrated guideline heads.
+The default row uses a 0.5 direction cutoff; the tuned row uses the
+per-guideline direction cutoffs selected on validation. The TF-IDF composed
+prediction and separately trained direct TF-IDF outcome head are included for
+comparison.
 
-Overall accuracy and macro F1
------------------------------
-                         ModernBERT-4096    TF-IDF composed    TF-IDF direct
-Accuracy                 0.835              0.821              0.824
-Macro F1                 0.824              0.811              0.817
+Accuracy and macro F1 by citation regime
+----------------------------------------
+                         Overall         SEAD-4          Directive       Unknown
+ModernBERT-4096, 0.5     0.835 / 0.824  0.845 / 0.834  0.772 / 0.744  0.833 / 0.831
+ModernBERT-4096, tuned   0.831 / 0.820  0.840 / 0.829  0.788 / 0.765  0.814 / 0.812
+TF-IDF composed          0.821 / 0.811  0.833 / 0.824  0.772 / 0.746  0.773 / 0.770
+TF-IDF direct            0.824 / 0.817  0.837 / 0.830  0.775 / 0.765  0.773 / 0.772
 
-Accuracy by citation regime
----------------------------
-                         ModernBERT-4096    TF-IDF composed    TF-IDF direct
-SEAD-4 (2,496 cases)     0.845              0.833              0.837
-Directive (373 cases)    0.772              0.772              0.775
-Unknown (264 cases)      0.833              0.773              0.773
+Each cell is accuracy / macro F1. Regime case counts: overall 3,133;
+SEAD-4 2,496; Directive 373; unknown 264.
 
 Confusion matrices (rows=true, columns=predicted)
 -------------------------------------------------
-ModernBERT-4096
+ModernBERT-4096, 0.5
               DENIED  GRANTED
 DENIED          1709      235
 GRANTED          281      908
+
+ModernBERT-4096, tuned
+              DENIED  GRANTED
+DENIED          1693      251
+GRANTED          277      912
 
 TF-IDF composed
               DENIED  GRANTED
@@ -41,12 +46,12 @@ GRANTED          193      996
 
 Conclusion
 ----------
-The ModernBERT-4096 composed prediction performs best overall (0.835 accuracy
-versus 0.824 for direct and 0.821 for TF-IDF composed). Direct beats TF-IDF
-composed in SEAD-4 (0.837 vs 0.833) and directive (0.775 vs 0.772), and ties
-in unknown (0.773 each). Against ModernBERT composed, direct leads only in the
-directive regime, by 0.003 (0.775 vs 0.772); ModernBERT leads in SEAD-4 and
-unknown. Thus direct does not outperform ModernBERT composed in every regime.
+The default 0.5 ModernBERT composition has the best overall accuracy (0.835)
+and macro F1 (0.824). The tuned direction cutoffs improve the Directive
+results versus the default cutoff (0.788 vs 0.772 accuracy; 0.765 vs 0.744
+macro F1), but reduce overall accuracy and macro F1. Direct TF-IDF leads
+accuracy in Directive (0.775); its SEAD-4 accuracy (0.837) is below both
+ModernBERT variants. In unknown, it ties TF-IDF composed accuracy.
 
 Reproduction
 ------------

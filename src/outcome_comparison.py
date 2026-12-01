@@ -39,6 +39,7 @@ def compose_published_heads(
     test_urls: pd.Series,
     probabilities: pd.DataFrame,
     thresholds: Mapping[str, float],
+    against_cutoffs: Mapping[str, float] | None = None,
 ) -> dict[str, np.ndarray]:
     """Decode published test probabilities, matched to cases by source_url."""
     required = {
@@ -60,6 +61,10 @@ def compose_published_heads(
     missing_thresholds = set(GUIDELINE_CODES) - set(thresholds)
     if missing_thresholds:
         raise ValueError(f"Missing at-issue thresholds for guidelines: {sorted(missing_thresholds)}")
+    if against_cutoffs is not None:
+        missing_cutoffs = set(GUIDELINE_CODES) - set(against_cutoffs)
+        if missing_cutoffs:
+            raise ValueError(f"Missing against cutoffs for guidelines: {sorted(missing_cutoffs)}")
 
     joined = pd.DataFrame({"source_url": test_urls.to_numpy()}).merge(
         probabilities,
@@ -79,9 +84,10 @@ def compose_published_heads(
         if not np.isfinite(p_for).all() or not np.isfinite(p_against).all():
             raise ValueError(f"Published head probabilities for Guideline {code} must be finite")
         threshold = float(thresholds[code])
+        against_cutoff = 0.5 if against_cutoffs is None else float(against_cutoffs[code])
         predictions[code] = np.asarray(
             [
-                decode_status(float(for_prob), float(against_prob), threshold)
+                decode_status(float(for_prob), float(against_prob), threshold, against_cutoff)
                 for for_prob, against_prob in zip(p_for, p_against)
             ],
             dtype=object,
