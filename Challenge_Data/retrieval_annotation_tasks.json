@@ -3281,7 +3281,7 @@
           "dense_score": 0.9188,
           "bm25_score": 73.2429,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 2,
@@ -3295,7 +3295,7 @@
           "dense_score": 0.8955,
           "bm25_score": 86.6728,
           "rule_relevant": 1,
-          "human_label": null
+          "human_label": 1
         },
         {
           "rank": 3,
@@ -3309,7 +3309,7 @@
           "dense_score": 0.895,
           "bm25_score": 82.4739,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 4,
@@ -3326,7 +3326,7 @@
           "dense_score": 0.8926,
           "bm25_score": 80.5543,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 5,
@@ -3340,7 +3340,7 @@
           "dense_score": 0.9171,
           "bm25_score": 0.0,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         }
       ]
     },
@@ -3369,7 +3369,7 @@
           "dense_score": 0.8835,
           "bm25_score": 143.5861,
           "rule_relevant": 1,
-          "human_label": null
+          "human_label": 1
         },
         {
           "rank": 2,
@@ -3384,7 +3384,7 @@
           "dense_score": 0.868,
           "bm25_score": 134.2616,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 3,
@@ -3399,7 +3399,7 @@
           "dense_score": 0.8663,
           "bm25_score": 127.4507,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 4,
@@ -3415,7 +3415,7 @@
           "dense_score": 0.8744,
           "bm25_score": 123.3846,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 5,
@@ -3430,7 +3430,7 @@
           "dense_score": 0.8604,
           "bm25_score": 126.3493,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         }
       ]
     },
@@ -3459,7 +3459,7 @@
           "dense_score": 0.9132,
           "bm25_score": 321.1137,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 2,
@@ -3473,7 +3473,7 @@
           "dense_score": 0.9171,
           "bm25_score": 314.2647,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 3,
@@ -3487,7 +3487,7 @@
           "dense_score": 0.8965,
           "bm25_score": 325.8164,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 4,
@@ -3502,7 +3502,7 @@
           "dense_score": 0.9157,
           "bm25_score": 303.0672,
           "rule_relevant": 1,
-          "human_label": null
+          "human_label": 1
         },
         {
           "rank": 5,
@@ -3517,7 +3517,7 @@
           "dense_score": 0.8938,
           "bm25_score": 328.548,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         }
       ]
     },
@@ -3545,7 +3545,7 @@
           "dense_score": 0.9342,
           "bm25_score": 0.0,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 2,
@@ -3559,7 +3559,7 @@
           "dense_score": 0.9299,
           "bm25_score": 0.0,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 3,
@@ -3573,7 +3573,7 @@
           "dense_score": 0.0,
           "bm25_score": 83.0004,
           "rule_relevant": 1,
-          "human_label": null
+          "human_label": 1
         },
         {
           "rank": 4,
@@ -3587,7 +3587,7 @@
           "dense_score": 0.0,
           "bm25_score": 77.1286,
           "rule_relevant": 1,
-          "human_label": null
+          "human_label": 1
         },
         {
           "rank": 5,
@@ -3601,7 +3601,7 @@
           "dense_score": 0.9261,
           "bm25_score": 0.0,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         }
       ]
     },
@@ -3630,7 +3630,7 @@
           "dense_score": 0.8644,
           "bm25_score": 52.5558,
           "rule_relevant": 1,
-          "human_label": null
+          "human_label": 1
         },
         {
           "rank": 2,
@@ -3644,7 +3644,7 @@
           "dense_score": 0.8964,
           "bm25_score": 0.0,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 3,
@@ -3659,7 +3659,7 @@
           "dense_score": 0.0,
           "bm25_score": 54.9644,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 4,
@@ -3673,7 +3673,7 @@
           "dense_score": 0.8907,
           "bm25_score": 0.0,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 5,
@@ -3687,7 +3687,7 @@
           "dense_score": 0.8906,
           "bm25_score": 0.0,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         }
       ]
     },
@@ -3716,7 +3716,7 @@
           "dense_score": 0.9186,
           "bm25_score": 166.2297,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 2,
@@ -3731,7 +3731,7 @@
           "dense_score": 0.9308,
           "bm25_score": 150.254,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 3,
@@ -3746,7 +3746,7 @@
           "dense_score": 0.918,
           "bm25_score": 148.4076,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 4,
@@ -3762,7 +3762,7 @@
           "dense_score": 0.9096,
           "bm25_score": 145.5604,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 5,
@@ -3778,7 +3778,7 @@
           "dense_score": 0.9118,
           "bm25_score": 139.3425,
           "rule_relevant": 1,
-          "human_label": null
+          "human_label": 1
         }
       ]
     },
@@ -3805,7 +3805,7 @@
           "dense_score": 0.8608,
           "bm25_score": 58.7454,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 2,
@@ -3819,7 +3819,7 @@
           "dense_score": 0.8536,
           "bm25_score": 52.3507,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 3,
@@ -3833,7 +3833,7 @@
           "dense_score": 0.8544,
           "bm25_score": 49.0248,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 4,
@@ -3848,7 +3848,7 @@
           "dense_score": 0.8723,
           "bm25_score": 44.9425,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 5,
@@ -3864,7 +3864,7 @@
           "dense_score": 0.8506,
           "bm25_score": 49.8211,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         }
       ]
     },
@@ -3892,7 +3892,7 @@
           "dense_score": 0.8428,
           "bm25_score": 110.0846,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 2,
@@ -3908,7 +3908,7 @@
           "dense_score": 0.8527,
           "bm25_score": 92.1137,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 3,
@@ -3922,7 +3922,7 @@
           "dense_score": 0.8319,
           "bm25_score": 106.9546,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 4,
@@ -3938,7 +3938,7 @@
           "dense_score": 0.8458,
           "bm25_score": 90.1214,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 5,
@@ -3953,7 +3953,7 @@
           "dense_score": 0.8382,
           "bm25_score": 88.0081,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         }
       ]
     },
@@ -3981,7 +3981,7 @@
           "dense_score": 0.8917,
           "bm25_score": 134.8698,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 2,
@@ -3997,7 +3997,7 @@
           "dense_score": 0.8918,
           "bm25_score": 133.0443,
           "rule_relevant": 1,
-          "human_label": null
+          "human_label": 1
         },
         {
           "rank": 3,
@@ -4011,7 +4011,7 @@
           "dense_score": 0.8979,
           "bm25_score": 121.6361,
           "rule_relevant": 1,
-          "human_label": null
+          "human_label": 1
         },
         {
           "rank": 4,
@@ -4026,7 +4026,7 @@
           "dense_score": 0.8802,
           "bm25_score": 126.544,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 5,
@@ -4043,7 +4043,7 @@
           "dense_score": 0.8776,
           "bm25_score": 125.6017,
           "rule_relevant": 1,
-          "human_label": null
+          "human_label": 1
         }
       ]
     },
@@ -4071,7 +4071,7 @@
           "dense_score": 0.8955,
           "bm25_score": 132.419,
           "rule_relevant": 1,
-          "human_label": null
+          "human_label": 1
         },
         {
           "rank": 2,
@@ -4085,7 +4085,7 @@
           "dense_score": 0.8794,
           "bm25_score": 149.1646,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 3,
@@ -4100,7 +4100,7 @@
           "dense_score": 0.8791,
           "bm25_score": 148.1232,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 4,
@@ -4114,7 +4114,7 @@
           "dense_score": 0.9001,
           "bm25_score": 0.0,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 5,
@@ -4130,7 +4130,7 @@
           "dense_score": 0.0,
           "bm25_score": 174.4652,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         }
       ]
     },
@@ -4159,7 +4159,7 @@
           "dense_score": 0.8545,
           "bm25_score": 51.0725,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 2,
@@ -4173,7 +4173,7 @@
           "dense_score": 0.8232,
           "bm25_score": 52.9973,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 3,
@@ -4187,7 +4187,7 @@
           "dense_score": 0.8305,
           "bm25_score": 48.4274,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 4,
@@ -4201,7 +4201,7 @@
           "dense_score": 0.0,
           "bm25_score": 54.5376,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 5,
@@ -4217,7 +4217,7 @@
           "dense_score": 0.8508,
           "bm25_score": 0.0,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         }
       ]
     },
@@ -4245,7 +4245,7 @@
           "dense_score": 0.8965,
           "bm25_score": 216.0316,
           "rule_relevant": 1,
-          "human_label": null
+          "human_label": 1
         },
         {
           "rank": 2,
@@ -4261,7 +4261,7 @@
           "dense_score": 0.8925,
           "bm25_score": 170.1361,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 3,
@@ -4275,7 +4275,7 @@
           "dense_score": 0.89,
           "bm25_score": 170.1858,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 4,
@@ -4290,7 +4290,7 @@
           "dense_score": 0.8867,
           "bm25_score": 192.7183,
           "rule_relevant": 1,
-          "human_label": null
+          "human_label": 1
         },
         {
           "rank": 5,
@@ -4304,7 +4304,7 @@
           "dense_score": 0.8831,
           "bm25_score": 263.5596,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         }
       ]
     },
@@ -4333,7 +4333,7 @@
           "dense_score": 0.8855,
           "bm25_score": 200.725,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 2,
@@ -4347,7 +4347,7 @@
           "dense_score": 0.9122,
           "bm25_score": 163.4687,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 3,
@@ -4361,7 +4361,7 @@
           "dense_score": 0.8802,
           "bm25_score": 197.1181,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 4,
@@ -4375,7 +4375,7 @@
           "dense_score": 0.8924,
           "bm25_score": 158.2737,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         },
         {
           "rank": 5,
@@ -4390,7 +4390,7 @@
           "dense_score": 0.9123,
           "bm25_score": 0.0,
           "rule_relevant": 0,
-          "human_label": null
+          "human_label": 0
         }
       ]
     }
