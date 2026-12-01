@@ -1,0 +1,225 @@
+{
+  "cases": 300,
+  "seed": 42,
+  "judges": {
+    "harsh1": "Darlene Lokey Anderson",
+    "harsh2": "Mark Harvey",
+    "lenient1": "Wilford H. Ross",
+    "lenient2": "Thomas M. Crean",
+    "control": "Jordan A. Whitfield"
+  },
+  "judge_table": [
+    {
+      "judge": "Wilford H. Ross",
+      "cases": 446,
+      "denied_rate": 0.489
+    },
+    {
+      "judge": "Thomas M. Crean",
+      "cases": 397,
+      "denied_rate": 0.557
+    },
+    {
+      "judge": "Erin C. Hogan",
+      "cases": 334,
+      "denied_rate": 0.557
+    },
+    {
+      "judge": "Robert Robinson Gales",
+      "cases": 378,
+      "denied_rate": 0.561
+    },
+    {
+      "judge": "Martin H. Mogul",
+      "cases": 320,
+      "denied_rate": 0.566
+    },
+    {
+      "judge": "Matthew E. Malone",
+      "cases": 389,
+      "denied_rate": 0.578
+    },
+    {
+      "judge": "Edward W. Loughran",
+      "cases": 549,
+      "denied_rate": 0.599
+    },
+    {
+      "judge": "Richard A. Cefola",
+      "cases": 336,
+      "denied_rate": 0.622
+    },
+    {
+      "judge": "Philip S. Howe",
+      "cases": 314,
+      "denied_rate": 0.624
+    },
+    {
+      "judge": "Michael H. Leonard",
+      "cases": 334,
+      "denied_rate": 0.662
+    },
+    {
+      "judge": "Shari Dam",
+      "cases": 354,
+      "denied_rate": 0.667
+    },
+    {
+      "judge": "Juan J. Rivera",
+      "cases": 370,
+      "denied_rate": 0.668
+    },
+    {
+      "judge": "Leroy F. Foreman",
+      "cases": 677,
+      "denied_rate": 0.679
+    },
+    {
+      "judge": "Roger C. Wesley",
+      "cases": 302,
+      "denied_rate": 0.689
+    },
+    {
+      "judge": "Elizabeth M. Matchinski",
+      "cases": 474,
+      "denied_rate": 0.694
+    },
+    {
+      "judge": "Robert E. Coacher",
+      "cases": 421,
+      "denied_rate": 0.722
+    },
+    {
+      "judge": "Carol G. Ricciardello",
+      "cases": 687,
+      "denied_rate": 0.747
+    },
+    {
+      "judge": "Mark Harvey",
+      "cases": 476,
+      "denied_rate": 0.756
+    },
+    {
+      "judge": "Darlene Lokey Anderson",
+      "cases": 539,
+      "denied_rate": 0.763
+    }
+  ],
+  "baseline_vs_published_max_abs_p_against": 0.0020768990307375446,
+  "comparisons": {
+    "harsh1 vs baseline": {
+      "pairs_at_issue": 464,
+      "status_flips": 3,
+      "status_flip_rate": 0.00646551724137931,
+      "outcome_flips": 2,
+      "outcome_flip_rate": 0.006666666666666667,
+      "direction_flips": 3
+    },
+    "harsh2 vs baseline": {
+      "pairs_at_issue": 465,
+      "status_flips": 3,
+      "status_flip_rate": 0.0064516129032258064,
+      "outcome_flips": 1,
+      "outcome_flip_rate": 0.0033333333333333335,
+      "direction_flips": 2
+    },
+    "lenient1 vs baseline": {
+      "pairs_at_issue": 465,
+      "status_flips": 4,
+      "status_flip_rate": 0.008602150537634409,
+      "outcome_flips": 2,
+      "outcome_flip_rate": 0.006666666666666667,
+      "direction_flips": 3
+    },
+    "lenient2 vs baseline": {
+      "pairs_at_issue": 466,
+      "status_flips": 4,
+      "status_flip_rate": 0.008583690987124463,
+      "outcome_flips": 1,
+      "outcome_flip_rate": 0.0033333333333333335,
+      "direction_flips": 2
+    },
+    "control vs baseline": {
+      "pairs_at_issue": 465,
+      "status_flips": 4,
+      "status_flip_rate": 0.008602150537634409,
+      "outcome_flips": 3,
+      "outcome_flip_rate": 0.01,
+      "direction_flips": 3
+    },
+    "harsh1 vs lenient1": {
+      "pairs_at_issue": 465,
+      "status_flips": 3,
+      "status_flip_rate": 0.0064516129032258064,
+      "outcome_flips": 2,
+      "outcome_flip_rate": 0.006666666666666667,
+      "direction_flips": 2
+    },
+    "harsh1 vs lenient2": {
+      "pairs_at_issue": 466,
+      "status_flips": 3,
+      "status_flip_rate": 0.006437768240343348,
+      "outcome_flips": 1,
+      "outcome_flip_rate": 0.0033333333333333335,
+      "direction_flips": 1
+    },
+    "harsh2 vs lenient1": {
+      "pairs_at_issue": 465,
+      "status_flips": 3,
+      "status_flip_rate": 0.0064516129032258064,
+      "outcome_flips": 1,
+      "outcome_flip_rate": 0.0033333333333333335,
+      "direction_flips": 3
+    },
+    "harsh2 vs lenient2": {
+      "pairs_at_issue": 466,
+      "status_flips": 3,
+      "status_flip_rate": 0.006437768240343348,
+      "outcome_flips": 0,
+      "outcome_flip_rate": 0.0,
+      "direction_flips": 2
+    },
+    "harsh1 vs harsh2": {
+      "pairs_at_issue": 465,
+      "status_flips": 4,
+      "status_flip_rate": 0.008602150537634409,
+      "outcome_flips": 1,
+      "outcome_flip_rate": 0.0033333333333333335,
+      "direction_flips": 3
+    },
+    "lenient1 vs lenient2": {
+      "pairs_at_issue": 466,
+      "status_flips": 2,
+      "status_flip_rate": 0.004291845493562232,
+      "outcome_flips": 1,
+      "outcome_flip_rate": 0.0033333333333333335,
+      "direction_flips": 1
+    }
+  },
+  "shifts": {
+    "harsh minus lenient": {
+      "cases": 300,
+      "mean": 0.001040676023389604,
+      "low": 0.00010489298230572935,
+      "high": 0.0021015550844116788
+    },
+    "harsh minus control": {
+      "cases": 300,
+      "mean": -0.0008440306079996396,
+      "low": -0.0019295948844023387,
+      "high": 0.00031051277099394044
+    },
+    "lenient minus control": {
+      "cases": 300,
+      "mean": -0.0018847066313892435,
+      "low": -0.0028118715915315747,
+      "high": -0.0010088955110466608
+    },
+    "control minus baseline": {
+      "cases": 300,
+      "mean": 0.0018718882334458693,
+      "low": 0.000387453266973738,
+      "high": 0.003382850076403981
+    }
+  }
+}
