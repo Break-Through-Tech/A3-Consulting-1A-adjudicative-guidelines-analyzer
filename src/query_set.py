@@ -432,6 +432,233 @@ def export_team_annotation_tasks(
     return team_export
 
 
+# Scoring the hand labels (Task 10, A3.1)
+
+LABELS_PATH = config.OUT_DIR / "retrieval_relevance_labels.csv"
+TASKS_PATH = config.OUT_DIR / "retrieval_annotation_tasks.json"
+BENCHMARK_PATH = config.OUT_DIR / "retrieval_benchmark_results.json"
+EVAL_MD = config.REPO_ROOT / "results" / "retrieval_eval.md"
+EVAL_JSON = config.REPO_ROOT / "results" / "retrieval_eval.json"
+EVAL_REGIMES = ("sead4", "directive", "unknown")
+EVAL_TOP_K = 5
+METRIC_DEFINITION = (
+    "P@5 is the relevant hits in a query's top 5 divided by 5. MRR is 1 over the rank of the "
+    "query's first relevant hit, or 0 when none is relevant. Each is averaged over queries."
+)
+
+
+def precision_and_rr(flags: list[int]) -> tuple[float, float]:
+    """P@5 and reciprocal rank for one query, from its relevance flags in rank order."""
+    top = flags[:EVAL_TOP_K]
+    p5 = sum(top) / EVAL_TOP_K
+    rr = next((1.0 / rank for rank, flag in enumerate(top, 1) if flag), 0.0)
+    return p5, rr
+
+
+def load_relevance_labels(path: Path = LABELS_PATH) -> pd.DataFrame:
+    """Read the filled labels tab and check it.
+
+    Every hit must have 1 or 0 in relevant, every query must have ranks 1 to 5 once each,
+    and every query must have one regime out of sead4, directive and unknown.
+    """
+    df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    missing = {"query_id", "query_guidelines", "regime", "rank", "relevant", "query_url",
+               "precedent_url"} - set(df.columns)
+    if missing:
+        raise ValueError(f"{path} lacks the columns {sorted(missing)}")
+    df["relevant"] = df["relevant"].str.strip()
+    blank = df[df["relevant"] == ""]
+    if len(blank):
+        where = ", ".join(f"{q} rank {r}" for q, r in zip(blank["query_id"], blank["rank"]))
+        raise ValueError(f"{len(blank)} blank relevant labels: {where}")
+    bad = df[~df["relevant"].isin(["0", "1"])]
+    if len(bad):
+        where = ", ".join(f"{q} rank {r} ({v!r})" for q, r, v in zip(bad["query_id"], bad["rank"], bad["relevant"]))
+        raise ValueError(f"relevant must be 1 or 0: {where}")
+    df["rank"] = df["rank"].astype(int)
+    df["relevant"] = df["relevant"].astype(int)
+    for qid, g in df.groupby("query_id"):
+        if sorted(g["rank"]) != list(range(1, EVAL_TOP_K + 1)):
+            raise ValueError(f"{qid} needs ranks 1 to {EVAL_TOP_K} once each, got {sorted(g['rank'])}")
+        regimes = sorted(g["regime"].unique())
+        if len(regimes) != 1 or regimes[0] not in EVAL_REGIMES:
+            raise ValueError(f"{qid} has the regimes {regimes}")
+    return df
+
+
+def attach_rule_labels(labels: pd.DataFrame, tasks: dict[str, list[dict[str, Any]]]) -> pd.DataFrame:
+    """Add rule_relevant from the annotation tasks, matched on query, rank and precedent link."""
+    rule: dict[tuple[str, int], tuple[str, int]] = {}
+    for member_queries in tasks.values():
+        for q in member_queries:
+            for c in q["candidates"]:
+                rule[(q["query_id"], int(c["rank"]))] = (c["source_url"], int(c["rule_relevant"]))
+    values = []
+    for qid, rank, url in zip(labels["query_id"], labels["rank"], labels["precedent_url"]):
+        key = (qid, int(rank))
+        if key not in rule:
+            raise ValueError(f"{qid} rank {rank} is not in the annotation tasks")
+        if rule[key][0] != url:
+            raise ValueError(f"{qid} rank {rank} links a different precedent than the annotation tasks")
+        values.append(rule[key][1])
+    seen = set(zip(labels["query_id"], labels["rank"].astype(int)))
+    absent = sorted(k for k in rule if k not in seen)
+    if absent:
+        raise ValueError(f"{len(absent)} annotated hits have no label, starting with {absent[0][0]} rank {absent[0][1]}")
+    out = labels.copy()
+    out["rule_relevant"] = values
+    return out
+
+
+def score_relevance_labels(labels: pd.DataFrame) -> dict[str, Any]:
+    """P@5 and MRR from the hand labels and from rule_relevant, overall and by regime.
+
+    Also counts the hits where the hand label and the rule agree.
+    """
+    per_query = []
+    for qid, g in labels.sort_values(["query_id", "rank"]).groupby("query_id"):
+        human_p5, human_rr = precision_and_rr(g["relevant"].tolist())
+        rule_p5, rule_rr = precision_and_rr(g["rule_relevant"].tolist())
+        per_query.append({"query_id": qid, "regime": g["regime"].iloc[0],
+                          "human_p5": human_p5, "human_mrr": human_rr,
+                          "rule_p5": rule_p5, "rule_mrr": rule_rr})
+    pq = pd.DataFrame(per_query)
+    rows = []
+    for regime in ("all",) + EVAL_REGIMES:
+        sub = pq if regime == "all" else pq[pq["regime"] == regime]
+        row: dict[str, Any] = {"regime": regime, "queries": int(len(sub))}
+        for k in ("human_p5", "human_mrr", "rule_p5", "rule_mrr"):
+            row[k] = round(float(sub[k].mean()), 4) if len(sub) else None
+        rows.append(row)
+    agree = int((labels["relevant"] == labels["rule_relevant"]).sum())
+    return {
+        "hits": int(len(labels)),
+        "queries": int(len(pq)),
+        "rows": rows,
+        "agreement": {"agree": agree, "hits": int(len(labels)), "share": round(agree / len(labels), 4)},
+    }
+
+
+def missing_dataset_rulings(labels: pd.DataFrame, findings_by_url: dict[str, dict[str, str]]) -> dict[str, Any]:
+    """Queries whose case has no FOR or AGAINST ruling in the dataset on any of its guidelines.
+
+    The rule needs that ruling, so it scores every hit for these queries 0. The reviewers
+    read the rulings from the decisions, so their labels can still count a hit.
+    """
+    queries = []
+    for qid, g in labels.groupby("query_id"):
+        found = findings_by_url.get(g["query_url"].iloc[0], {})
+        guidelines = [x.strip() for x in g["query_guidelines"].iloc[0].split(",") if x.strip()]
+        if not any(found.get(x) in ("FOR", "AGAINST") for x in guidelines):
+            queries.append(qid)
+    sub = labels[labels["query_id"].isin(queries)]
+    return {"queries": sorted(queries), "hits": int(len(sub)),
+            "human_relevant": int(sub["relevant"].sum()), "rule_relevant": int(sub["rule_relevant"].sum())}
+
+
+def rule_only_modes(benchmark: dict[str, dict[str, float]]) -> list[dict[str, Any]]:
+    """Dense and BM25 P@5 and MRR under the rule, from the benchmark run."""
+    return [{"mode": m, "queries": int(benchmark[m]["queries"]),
+             "rule_p5": benchmark[m]["precision@5"], "rule_mrr": benchmark[m]["mrr"]}
+            for m in ("dense", "bm25")]
+
+
+def _join_names(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def render_retrieval_eval(res: dict[str, Any], rule_only: list[dict[str, Any]]) -> str:
+    """results/retrieval_eval.md."""
+    def num(v: float | None) -> str:
+        return "n/a" if v is None else f"{v:.3f}"
+
+    agreement = res["agreement"]
+    lines = [
+        "# Retrieval precision@5 and MRR",
+        "",
+        "The hand labels are `Challenge_Data/retrieval_relevance_labels.csv`, the `labels` tab of the "
+        f"Retrieval relevance labels sheet. They cover {res['hits']} hybrid-search hits, the top "
+        f"{EVAL_TOP_K} for each of the {res['queries']} queries in `Challenge_Data/retrieval_queries_50.json`.",
+        "",
+        f"The relevance rule was fixed before labelling. {RELEVANCE_DEFINITION}",
+        "",
+        f"{METRIC_DEFINITION} The rule columns score the same hits with `rule_relevant` from "
+        "`Challenge_Data/retrieval_annotation_tasks.json`.",
+        "",
+        "| Regime | Queries | Human P@5 | Human MRR | Rule P@5 | Rule MRR |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in res["rows"]:
+        name = "overall" if r["regime"] == "all" else r["regime"]
+        lines.append(f"| {name} | {r['queries']} | {num(r['human_p5'])} | {num(r['human_mrr'])} | "
+                     f"{num(r['rule_p5'])} | {num(r['rule_mrr'])} |")
+    lines += ["", f"The hand label and the rule agree on {agreement['agree']} of {agreement['hits']} "
+                  f"hits, {100 * agreement['share']:.1f}%."]
+    gap = res.get("dataset_missing_ruling") or {}
+    if gap.get("queries"):
+        names = _join_names(gap["queries"])
+        lines += ["", f"The dataset has no FOR or AGAINST ruling for the query case of {names}, although "
+                      "each decision states its rulings. The reviewers read the rulings from the decisions and "
+                      f"marked {gap['human_relevant']} of these {gap['hits']} hits relevant. The rule needs the "
+                      f"dataset's ruling, so it scores all {gap['hits']} as 0."]
+    lines += [
+        "",
+        "## Dense and BM25, rule only",
+        "",
+        "Only the hybrid hits were labelled by hand, so dense and BM25 are scored with the rule alone, "
+        "from `Challenge_Data/retrieval_benchmark_results.json`.",
+        "",
+        "| Mode | Queries | Rule P@5 | Rule MRR |",
+        "|---|---|---|---|",
+    ]
+    for m in rule_only:
+        lines.append(f"| {m['mode']} | {m['queries']} | {num(m['rule_p5'])} | {num(m['rule_mrr'])} |")
+    return "\n".join(lines) + "\n"
+
+
+def run_score_labels(
+    path: Path = LABELS_PATH,
+    tasks_path: Path = TASKS_PATH,
+    benchmark_path: Path = BENCHMARK_PATH,
+    md_path: Path = EVAL_MD,
+    json_path: Path = EVAL_JSON,
+    findings_by_url: dict[str, dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    """Score a filled labels file and write results/retrieval_eval.md and .json."""
+    path = Path(path)
+    labels = load_relevance_labels(path)
+    with open(tasks_path, encoding="utf-8") as f:
+        labels = attach_rule_labels(labels, json.load(f))
+    res = score_relevance_labels(labels)
+    if findings_by_url is None:
+        findings_by_url = _load_findings_by_url()
+    res["dataset_missing_ruling"] = missing_dataset_rulings(labels, findings_by_url)
+    with open(benchmark_path, encoding="utf-8") as f:
+        rule_only = rule_only_modes(json.load(f))
+    try:
+        labels_file = path.resolve().relative_to(config.REPO_ROOT).as_posix()
+    except ValueError:
+        labels_file = path.as_posix()
+    payload = {
+        "labels_file": labels_file,
+        "relevance_definition": RELEVANCE_DEFINITION,
+        "metric_definition": METRIC_DEFINITION,
+        **res,
+        "rule_only": rule_only,
+    }
+    md_path, json_path = Path(md_path), Path(json_path)
+    md_path.parent.mkdir(parents=True, exist_ok=True)
+    json_path.parent.mkdir(parents=True, exist_ok=True)
+    md_path.write_text(render_retrieval_eval(res, rule_only), encoding="utf-8", newline="\n")
+    json_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
+    overall = res["rows"][0]
+    print(f"Human P@5 {overall['human_p5']:.3f}, MRR {overall['human_mrr']:.3f}; "
+          f"rule P@5 {overall['rule_p5']:.3f}, MRR {overall['rule_mrr']:.3f}; "
+          f"agreement {res['agreement']['agree']} of {res['agreement']['hits']}")
+    print(f"Wrote {md_path} and {json_path}")
+    return payload
+
+
 def main():
     import argparse
     from src.retrieval import PrecedentRetriever
@@ -440,10 +667,16 @@ def main():
     parser.add_argument("--build", action="store_true", help="Build or rebuild the 50-query test set")
     parser.add_argument("--eval", action="store_true", help="Run retrieval evaluation across dense, bm25, and hybrid")
     parser.add_argument("--export-annotations", action="store_true", help="Export labeling batches for the 4 team members")
+    parser.add_argument("--score-labels", type=Path, metavar="PATH",
+                        help="Score a filled relevance labels CSV and write results/retrieval_eval.md and .json")
     args = parser.parse_args()
 
     if args.build:
         build_50_query_test_set()
+        return
+
+    if args.score_labels:
+        run_score_labels(args.score_labels)
         return
 
     retriever = PrecedentRetriever()
