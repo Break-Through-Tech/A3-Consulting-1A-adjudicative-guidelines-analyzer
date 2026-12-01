@@ -17,6 +17,7 @@ if str(ROOT) not in sys.path:
 
 import streamlit as st
 
+from src import pipeline
 from src.analyzer_view import (
     case_texts,
     confidence,
@@ -62,9 +63,29 @@ def main() -> None:
         options=list(labels),
         format_func=lambda number: f"{number} · {labels[number]['case']['date'] or 'no date'}",
     )
+
+    st.sidebar.header("Analyze a decision")
+    uploaded = st.sidebar.file_uploader("Decision PDF", type=["pdf"])
+    pasted = st.sidebar.text_area("Pasted decision text", height=180)
+    analyze_clicked = st.sidebar.button("Analyze", type="primary")
+
     document = labels[choice]
+    live_full_text = None
+    if analyze_clicked:
+        source = uploaded.getvalue() if uploaded is not None else pasted
+        try:
+            with st.spinner("Analyzing the decision. Live ModernBERT on a CPU can take a while…"):
+                document, live_full_text = pipeline.analyze_with_text(
+                    source,
+                    retrieve=True,
+                    use_cache=True,
+                )
+        except pipeline.NoFeaturesError as exc:
+            st.error(str(exc))
+            return
+
     case = document["case"]
-    full_text = texts[case["source_url"]]
+    full_text = live_full_text if live_full_text is not None else texts[case["source_url"]]
 
     st.title(case["case_number"])
     st.write(
@@ -73,6 +94,9 @@ def main() -> None:
         "The language model writes the notes and the rationale. It does not make "
         "the prediction or the confidence. Those come from the heads."
     )
+    heads_model = document["provenance"].get("heads_model")
+    if heads_model:
+        st.caption(f"Heads model: {heads_model}")
 
     st.header("Case")
     date = case["date"] or "no date"

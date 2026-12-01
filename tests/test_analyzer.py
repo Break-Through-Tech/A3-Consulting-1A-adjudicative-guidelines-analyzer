@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _harness import run_module
 
 from src import schema
+from src import pipeline
 from src.analyzer_view import case_texts, highlight, load_documents
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,6 +70,47 @@ def test_the_app_does_not_call_the_language_model():
     page = (ROOT / "app" / "analyzer.py").read_text(encoding="utf-8")
     assert "src.llm.client" not in view
     assert "src.llm.client" not in page
+
+
+def test_a_pdf_runs_through_the_pipeline_and_validates():
+    import fitz
+
+    created = fitz.open()
+    created.new_page().insert_text(
+        (72, 72),
+        "FINDINGS OF FACT\nThe applicant owes delinquent debts.\n"
+        "CONCLUSIONS OF LAW\nAG 19(a) disqualifying conditions apply.\n",
+    )
+    pdf = created.tobytes()
+    created.close()
+
+    doc, full_text = pipeline.analyze_with_text(
+        pdf,
+        retrieve=False,
+        use_cache=False,
+        heads_backend="tfidf",
+    )
+    schema.validate(doc, full_text)
+    assert "FINDINGS OF FACT" in full_text
+
+
+def test_empty_text_returns_the_no_features_message():
+    try:
+        pipeline.analyze_with_text("", retrieve=False, use_cache=False)
+    except pipeline.NoFeaturesError as exc:
+        assert "nothing for the heads to read" in str(exc)
+    else:
+        raise AssertionError("empty text produced a recommendation")
+
+
+def test_text_with_headings_but_no_facts_returns_the_no_features_message():
+    text = "DISCUSSION\nThe applicant mitigated the concern.\n\nDECISION\nClearance is granted."
+    try:
+        pipeline.analyze_with_text(text, retrieve=False, use_cache=False)
+    except pipeline.NoFeaturesError as exc:
+        assert "FINDINGS OF FACT" in str(exc)
+    else:
+        raise AssertionError("heading-only text produced a recommendation")
 
 
 if __name__ == "__main__":
