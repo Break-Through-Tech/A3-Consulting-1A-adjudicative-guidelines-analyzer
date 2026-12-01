@@ -1,8 +1,6 @@
 # Evaluation
 
-Some numbers do not exist yet. A todo mark stands in for each and names the item that will produce it.
-As of this draft, no person has finished a check of the labels, the traceability, the retrieval relevance
-or the extractor.
+This report uses the frozen test split and the completed label, traceability, retrieval and extractor checks.
 
 ## Labels
 
@@ -10,10 +8,11 @@ Every guideline metric uses the judge-ruled `guideline_findings` labels, never t
 these labels from each decision's formal findings. The extraction scores use the rule-based extractor as
 truth instead. The outcome comparison uses the case outcome.
 
-A guideline that is at issue with no FOR or AGAINST ruling stays out of the metrics. The check that will measure the labels is
+A guideline that is at issue with no FOR or AGAINST ruling stays out of the metrics. The manual check is
 described in [LABEL_CHECK.md](Challenge_Data/LABEL_CHECK.md).
 
-The label check accuracy goes here. `TODO(S4.1) label check accuracy and 95% interval from R2.1`
+Stored-label accuracy was 96.2% (76/79; 95% Wilson interval 89.4% to 98.7%), from
+[label_check.md](results/label_check.md). This pooled estimate is not a per-guideline accuracy claim.
 
 ## Split
 
@@ -155,35 +154,42 @@ keyword precision on those six is between 0.890 and 0.994, and recall is between
 ## Composed vs. direct
 
 A composed prediction is DENIED when any guideline head says AGAINST, and GRANTED otherwise. The direct
-prediction is a separately trained TF-IDF outcome head. The ModernBERT-4096 row picks the likelier
-direction for each guideline. These numbers come from
+prediction is a separately trained TF-IDF outcome head. The default ModernBERT-4096 row picks the likelier
+direction; the tuned row applies the validation-tuned AGAINST cutoffs. These numbers come from
 [composed_vs_direct_outcome_by_regime.csv](composed_vs_direct_outcome_by_regime.csv).
 
 | Regime | Cases | Method | Accuracy | Macro F1 |
 |---|---|---|---|---|
 | overall | 3,133 | TF-IDF composed | 0.821 | 0.811 |
 | overall | 3,133 | ModernBERT-4096 composed | 0.835 | 0.824 |
+| overall | 3,133 | ModernBERT-4096 composed, tuned | 0.831 | 0.820 |
 | overall | 3,133 | TF-IDF direct | 0.824 | 0.817 |
 | sead4 | 2,496 | TF-IDF composed | 0.833 | 0.824 |
 | sead4 | 2,496 | ModernBERT-4096 composed | 0.845 | 0.834 |
+| sead4 | 2,496 | ModernBERT-4096 composed, tuned | 0.840 | 0.829 |
 | sead4 | 2,496 | TF-IDF direct | 0.837 | 0.830 |
 | directive | 373 | TF-IDF composed | 0.772 | 0.746 |
 | directive | 373 | ModernBERT-4096 composed | 0.772 | 0.744 |
+| directive | 373 | ModernBERT-4096 composed, tuned | 0.788 | 0.765 |
 | directive | 373 | TF-IDF direct | 0.775 | 0.765 |
 | unknown | 264 | TF-IDF composed | 0.773 | 0.770 |
 | unknown | 264 | ModernBERT-4096 composed | 0.833 | 0.831 |
+| unknown | 264 | ModernBERT-4096 composed, tuned | 0.814 | 0.812 |
 | unknown | 264 | TF-IDF direct | 0.773 | 0.772 |
 
-ModernBERT-4096 composed has the best overall accuracy. Direct beats TF-IDF composed in sead4 and
-directive, and they tie on accuracy in unknown. On accuracy, direct leads ModernBERT-4096 composed only in directive, by
-0.003. The full text is in
+The default ModernBERT-4096 composition has the best overall accuracy. Tuned direction cutoffs improve
+the Directive result but reduce overall and unknown-regime scores. The detailed table, including per-class
+metrics, is in [final_metrics.md](results/final_metrics.md); reproduction details are in
 [composed_vs_direct_outcome_results.txt](composed_vs_direct_outcome_results.txt).
-
-A composed row at the tuned cutoffs goes here. `TODO(S4.1) ModernBERT composed at tuned cutoffs from S3.1`
 
 ## Mitigator head
 
-`TODO(S4.1) mitigator head metrics from S2.1`
+The fine-tuned ModernBERT-4096 mitigator head scored macro test AP 0.936, AUC 0.872 and F1 0.890
+across five conditions. The word-count baseline had higher test AP (0.943) and F1 (0.891); the
+fine-tuned head is retained to reuse the guideline classifier. Per-condition and regime results are in
+[mitigator/metrics.csv](results/mitigator/metrics.csv), and baseline comparisons are in
+[mitigator/README.md](results/mitigator/README.md). These scores measure agreement with parser-extracted
+condition citations, not whether a condition mitigated the concern.
 
 ## Extraction
 
@@ -202,7 +208,9 @@ With the short forms, the current extractor finds a condition in 669 of the 931 
 262, as `python -m src.conditions` reports. [PROJECT_PLAN.md](PROJECT_PLAN.md) §6 says it finds no citation
 in 603 F cases.
 
-The extractor hand check goes here. `TODO(S4.1) extractor hand check precision and recall from B1.3`
+The 20-case hand check found 74 cited conditions, no wrong codes and 6 missed codes: precision 100% and
+recall 92.5%. By regime, precision/recall were 100%/100% for SEAD-4, 100%/100% for Directive and
+100%/50% for unknown. See [CONDITIONS_CHECK.md](Challenge_Data/CONDITIONS_CHECK.md).
 
 ### LLM pilot
 
@@ -247,7 +255,9 @@ The extractor reads post-verdict sections, so it gives labels, never features.
 
 ## Traceability pass rate
 
-`TODO(S4.1) traceability pass rate from R2.2`
+Overall, 78 of 100 reviewed findings supported their condition (78.0%; 95% Wilson interval 68.9% to
+85.0%). The rule channel passed 34/50 (68%) and the LLM channel 44/50 (88%). Results by regime and
+channel are in [traceability.md](results/traceability.md).
 
 ## Span check
 
@@ -260,11 +270,14 @@ span supports its condition. The current result comes from [span_check.md](resul
 | LLM kept quotes | 1,001 | 1,001 | 100% |
 | Total | 1,339 | 1,339 | 100% |
 
-The final span check goes here. `TODO(S4.1) final span check pass rate from R2.3`
+The final check resolved all 1,339 of 1,339 spans (100%). The breakdown is in
+[span_check.md](results/span_check.md).
 
 ## Retrieval
 
-`TODO(S4.1) precision@5 and MRR from A3.1`
+On the 50 human-labelled queries, overall P@5 was 0.480 and MRR was 0.601. The rule-scored comparison
+was 0.356 P@5 and 0.457 MRR. Regime breakdowns and the relevance definition are in
+[retrieval_eval.md](results/retrieval_eval.md).
 
 ## Leakage test
 
@@ -272,7 +285,10 @@ The test retrains the outcome baseline on `text_features`. [PROJECT_PLAN.md](PRO
 the score should stay near the leak-free result. A move toward the leaky score would mean verdict text is
 back in the features.
 
-`TODO(S4.1) leakage test accuracy and result from S1.4`
+The frozen-split retrain on `text_features` scored 0.824 test accuracy, matching the 0.824 reference
+and passing the 0.03 tolerance. The negative checks reject both the leaky 0.957 score and the 0.620
+majority baseline. See [test_leakage.py](tests/test_leakage.py) and
+[updated-baseline-frozen-split.txt](updated-baseline-frozen-split.txt).
 
 ## Limitations
 
