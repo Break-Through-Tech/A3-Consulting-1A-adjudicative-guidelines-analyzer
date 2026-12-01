@@ -1,4 +1,7 @@
-"""The mitigator head: which of AG ¶ 20(a) to 20(e) the judge cited.
+"""The mitigator labels, and a baseline head on frozen embeddings.
+
+The head the project reports is src.mitigator_finetune. This one writes to
+results/mitigator/frozen/.
 
     python -m src.mitigator --embeddings results/heads/modernbert-4096/mitigator_embeddings.npz
 
@@ -26,7 +29,14 @@ CLASSES = tuple(f"AG ¶ 20({letter})" for letter in "abcde")
 REPORTED_ONLY = ("AG ¶ 20(f)", "AG ¶ 20(g)")
 C_VALUES = (0.01, 0.1, 1, 10)
 SCORES = ("precision", "recall", "f1", "average_precision", "auc")
-OUT_DIR = config.REPO_ROOT / "results" / "mitigator"
+OUT_DIR = config.REPO_ROOT / "results" / "mitigator" / "frozen"
+# The "Label source" text of both READMEs.
+LABEL_SOURCE = (
+    "The labels are the Guideline F mitigating conditions a decision names, read by `src.conditions` from",
+    "the analysis and conclusions. A positive means the condition was named there, whether the judge quoted",
+    "it, applied it or rejected it. It does not mean the condition mitigated.",
+    "A Directive code counts as its SEAD-4 equivalent when it has one.",
+)
 
 
 def case_codes(hits: list[dict]) -> set[str]:
@@ -179,14 +189,15 @@ def _readme(counts: dict, class_counts: dict, table: pd.DataFrame) -> str:
         return "" if pd.isna(value) else f"{value:.3f}"
 
     lines = [
-        "# Mitigator head",
+        "# Mitigator baseline on frozen embeddings",
+        "",
+        "This is not the reported head. That one is `src.mitigator_finetune`, described in `../README.md`.",
         "",
         "    python -m src.mitigator --embeddings results/heads/modernbert-4096/mitigator_embeddings.npz",
         "",
         "## Label source",
         "",
-        "The labels are the Guideline F mitigating conditions the judge cited, read by `src.conditions`",
-        "from the analysis and conclusions. A Directive code counts as its SEAD-4 equivalent when it has one.",
+        *LABEL_SOURCE,
         "Those sections hold the verdict, so they are labels, never features. The features are the",
         "ModernBERT-4096 embeddings of `text_features`.",
         "",
