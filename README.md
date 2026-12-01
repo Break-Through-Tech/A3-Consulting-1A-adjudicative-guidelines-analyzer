@@ -300,7 +300,7 @@ The numbered-form claim holds. The cases file does not show that every unknown-r
 
 <!-- Aryan writes this section in A4.1. -->
 
-[![CI](https://github.com/Break-Through-Tech/A3-Consulting-1C-adjudicative-guidelines-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/Break-Through-Tech/A3-Consulting-1C-adjudicative-guidelines-analyzer/actions/workflows/ci.yml)
+[![CI](https://github.com/Break-Through-Tech/A3-Consulting-1A-adjudicative-guidelines-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/Break-Through-Tech/A3-Consulting-1A-adjudicative-guidelines-analyzer/actions/workflows/ci.yml)
 
 The [CI workflow](.github/workflows/ci.yml) runs on every pull request to `main` and every push to it. It uses
 Python 3.14 on CPU and runs these steps:

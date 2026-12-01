@@ -138,7 +138,7 @@ Follow these steps to get a working development environment and a quick baseline
 Clone the project repo (where this overview lives) and the DOHA data/tools repo:
 
 ```bash
-git clone https://github.com/Break-Through-Tech/A3-Consulting-1C-adjudicative-guidelines-analyzer.git
+git clone https://github.com/Break-Through-Tech/A3-Consulting-1A-adjudicative-guidelines-analyzer.git
 git clone https://github.com/TeneikaAskew/doha.git
 cd doha
 ```
@@ -154,7 +154,7 @@ source .venv/bin/activate   # macOS/Linux
 pip install --upgrade pip
 pip install -r requirements.txt
 # If the project repo has its own requirements file, run that too from its root:
-# pip install -r ../A3-Consulting-1C-adjudicative-guidelines-analyzer/requirements.txt
+# pip install -r ../A3-Consulting-1A-adjudicative-guidelines-analyzer/requirements.txt
 ```
 
 ### 3) Optional: Install Playwright (only if you plan to re-run PDF downloads)
