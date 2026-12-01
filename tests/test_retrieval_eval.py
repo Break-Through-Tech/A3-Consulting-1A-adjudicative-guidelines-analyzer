@@ -28,7 +28,8 @@ def labels(*queries) -> pd.DataFrame:
     for qid, regime, human, rule in queries:
         for rank, (h, r) in enumerate(zip(human, rule), 1):
             rows.append({"query_id": qid, "regime": regime, "rank": rank, "relevant": h,
-                         "rule_relevant": r, "query_findings": "F AGAINST",
+                         "rule_relevant": r, "query_guidelines": "F, J", "query_findings": "F AGAINST",
+                         "query_url": f"https://example.test/{qid}/",
                          "precedent_url": f"https://example.test/{qid}/{rank}/"})
     return pd.DataFrame(rows)
 
@@ -126,6 +127,24 @@ def test_agreement_counts_matching_hits():
     assert res["agreement"] == {"agree": 3, "hits": 5, "share": 0.6}
 
 
+def test_query_without_a_dataset_ruling_is_listed():
+    df = labels(("Q01", "sead4", [1, 0, 1, 0, 0], [0] * 5), ("Q02", "sead4", [1, 0, 0, 0, 0], [1, 0, 0, 0, 0]))
+    gap = Q.missing_dataset_rulings(df, {"https://example.test/Q02/": {"F": "AGAINST"}})
+    assert gap == {"queries": ["Q01"], "hits": 5, "human_relevant": 2, "rule_relevant": 0}
+
+
+def test_a_ruling_on_one_query_guideline_is_enough():
+    df = labels(("Q01", "sead4", [1, 0, 0, 0, 0], [1, 0, 0, 0, 0]))
+    gap = Q.missing_dataset_rulings(df, {"https://example.test/Q01/": {"F": None, "J": "FOR"}})
+    assert gap["queries"] == []
+
+
+def test_a_ruling_on_another_guideline_does_not_count():
+    df = labels(("Q01", "sead4", [1, 0, 0, 0, 0], [0] * 5))
+    gap = Q.missing_dataset_rulings(df, {"https://example.test/Q01/": {"E": "AGAINST"}})
+    assert gap["queries"] == ["Q01"]
+
+
 def test_committed_results_match_the_committed_labels():
     out = Path(tempfile.mkdtemp())
     payload = Q.run_score_labels(Q.LABELS_PATH, md_path=out / "e.md", json_path=out / "e.json")
@@ -133,6 +152,7 @@ def test_committed_results_match_the_committed_labels():
     assert payload == committed
     assert (out / "e.md").read_text(encoding="utf-8") == (ROOT / "results" / "retrieval_eval.md").read_text(encoding="utf-8")
     assert (payload["hits"], payload["queries"]) == (250, 50)
+    assert payload["dataset_missing_ruling"]["queries"] == ["Q07", "Q20", "Q27", "Q30"]
 
 
 def test_rule_scores_match_the_hybrid_benchmark_run():

@@ -8,14 +8,14 @@ P@5 is the relevant hits in a query's top 5 divided by 5. MRR is 1 over the rank
 
 | Regime | Queries | Human P@5 | Human MRR | Rule P@5 | Rule MRR |
 |---|---|---|---|---|---|
-| overall | 50 | 0.448 | 0.562 | 0.356 | 0.457 |
-| sead4 | 39 | 0.451 | 0.549 | 0.354 | 0.447 |
-| directive | 5 | 0.280 | 0.500 | 0.200 | 0.350 |
-| unknown | 6 | 0.567 | 0.700 | 0.500 | 0.617 |
+| overall | 50 | 0.480 | 0.601 | 0.356 | 0.457 |
+| sead4 | 39 | 0.456 | 0.554 | 0.354 | 0.447 |
+| directive | 5 | 0.520 | 0.800 | 0.200 | 0.350 |
+| unknown | 6 | 0.600 | 0.742 | 0.500 | 0.617 |
 
-The hand label and the rule agree on 223 of 250 hits, 89.2%.
+The hand label and the rule agree on 215 of 250 hits, 86.0%.
 
-Q07, Q20, Q27 and Q30 have no judge ruling on the query case, so every hit for them is 0 under both the hand labels and the rule.
+The dataset has no FOR or AGAINST ruling for the query case of Q07, Q20, Q27 and Q30, although each decision states its rulings. The reviewers read the rulings from the decisions and marked 8 of these 20 hits relevant. The rule needs the dataset's ruling, so it scores all 20 as 0.
 
 ## Dense and BM25, rule only
 
