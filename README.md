@@ -180,17 +180,59 @@ The code stops at a $1.00 spending cap. The project has spent $0.21, as recorded
 
 ## Models
 
-<!-- Sam writes this section in S5.1. -->
+The guideline heads use the same frozen test split and labels. Macro F1 gives equal weight to the not-at-issue,
+FOR and AGAINST classes:
 
-The project compares a TF-IDF baseline, Legal-BERT and ModernBERT guideline heads. See the
-[model card](MODEL_CARD.md).
+| Guideline model | SEAD-4 macro F1 | Directive macro F1 | Unknown macro F1 |
+|---|---:|---:|---:|
+| TF-IDF baseline | 0.814 | 0.752 | 0.786 |
+| Legal-BERT 512 | 0.726 | 0.727 | 0.722 |
+| ModernBERT 2,048 | 0.828 | 0.790 | 0.824 |
+| ModernBERT 4,096 | 0.839 | 0.801 | 0.848 |
+
+ModernBERT 4,096 has the highest macro F1 of these four models in each regime. Its full class-level metrics,
+calibration and caveats are in [EVALUATION.md](EVALUATION.md) and the [model card](MODEL_CARD.md).
+
+The outcome comparison composes guideline predictions into an outcome (DENIED if any guideline is AGAINST)
+and compares that with a separately trained direct TF-IDF outcome model:
+
+| Overall test outcome model | Accuracy | Macro F1 |
+|---|---:|---:|
+| TF-IDF composed | 0.821 | 0.811 |
+| ModernBERT 4,096 composed, default cutoffs | 0.835 | 0.824 |
+| ModernBERT 4,096 composed, tuned cutoffs | 0.831 | 0.820 |
+| TF-IDF direct | 0.824 | 0.817 |
+
+The separate fine-tuned ModernBERT-4,096 mitigator head predicts cited Guideline F conditions; it is not used
+by the pipeline. Its test macro average precision, AUC and F1 are 0.936, 0.872 and 0.890. The word-count
+baseline is slightly higher on test average precision (0.943) and F1 (0.891). These scores measure agreement
+with parser-extracted condition citations, not whether a condition mitigated a concern. See
+[results/mitigator/README.md](results/mitigator/README.md).
 
 ## Evaluation
 
-<!-- Sam writes this section in S5.1. -->
+The manual label check found 76 of 79 stored labels correct: **96.2% accuracy**, with a 95% Wilson interval
+of 89.4% to 98.7%. This is a pooled audit, not a per-guideline accuracy estimate. Read the complete
+[evaluation](EVALUATION.md) and [model card](MODEL_CARD.md) for metrics, methods and limitations.
 
-See [EVALUATION.md](EVALUATION.md). The label check has not finished, so the accuracy of the labels is not
-measured yet.
+Headline results:
+
+| Measure | Result |
+|---|---|
+| ModernBERT 4,096 guideline accuracy / macro F1, SEAD-4 | 0.970 / 0.839 |
+| ModernBERT 4,096 guideline accuracy / macro F1, Directive | 0.967 / 0.801 |
+| ModernBERT 4,096 guideline accuracy / macro F1, unknown | 0.978 / 0.848 |
+| Composed ModernBERT 4,096 outcome accuracy / macro F1, default | 0.835 / 0.824 |
+| Fine-tuned mitigator macro AP / AUC / F1 | 0.936 / 0.872 / 0.890 |
+| Human-labelled retrieval P@5 / MRR | 0.480 / 0.601 |
+| Extractor hand-check precision / recall | 1.000 / 0.925 |
+| Traceability supported findings | 78 / 100 (78.0%) |
+| Final span resolution | 1,339 / 1,339 (100%) |
+| Frozen-split leakage baseline accuracy | 0.824 |
+
+The retrieval rule baseline scored P@5 0.356 and MRR 0.457. The mitigator word-count baseline scored macro
+average precision 0.943 and F1 0.891. The label-check accuracy above applies to the stored labels overall;
+it is not a correction factor for any model score.
 
 ## Retrieval
 
