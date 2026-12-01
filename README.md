@@ -2,18 +2,13 @@
 
 ## What this is
 
-<!-- Sam writes this section. -->
-
 This project reads DOHA security clearance decisions and estimates which SEAD-4 guidelines are at issue and
 which way each goes. It is a Break Through Tech AI Studio project for A3 Consulting, and it doesn't decide a
 clearance.
 
 ## Quickstart
 
-<!-- Sam writes this section. -->
-
-Use Python 3.14 and run these from the repo root. The last command needs the analyzer app, which is not
-merged yet.
+Use Python 3.14 and run these from the repo root. The last command starts the analyzer app.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -22,8 +17,6 @@ streamlit run app/analyzer.py
 ```
 
 ## Data
-
-<!-- Aryan writes this section in A4.1. -->
 
 The data is public Defense Office of Hearings and Appeals decisions. Teneika Askew's
 [doha](https://github.com/TeneikaAskew/doha) project collected them and extracted the PDF text. Our cleaned
@@ -60,8 +53,6 @@ A hand check of 79 stored guideline labels on 50 cases found 76 correct, or 96.2
 89.4% to 98.7%. See [label_check.md](results/label_check.md).
 
 ## Pipeline
-
-<!-- Rashed writes this section in R4.2. -->
 
 [src/pipeline.py](src/pipeline.py) turns one decision into one SEAD-4 JSON document, in the format
 [src/schema.py](src/schema.py) defines. It takes a PDF or the decision's text.
@@ -106,8 +97,6 @@ a decision with headings but no statement of the case or findings of fact, raise
 
 ## Heads
 
-<!-- Rashed writes this section in R4.2. -->
-
 One ModernBERT-base encoder reads up to 4,096 tokens of `text_features`. It feeds 13 heads, one per guideline
 A to M. Each head gives a probability for not at issue, FOR and AGAINST.
 
@@ -142,8 +131,6 @@ A separate [mitigator head](results/mitigator/README.md) predicts which of the G
 AG ¶ 20(a) to 20(e) a decision names. The pipeline and the app do not use it.
 
 ## LLM layer
-
-<!-- Rashed writes this section in R4.2. -->
 
 Claude Haiku 5.5 does three jobs through [src/llm/](src/llm/), all on the Message Batches API. It gives no
 prediction and no confidence. Every probability comes from the heads.
@@ -235,8 +222,6 @@ average precision 0.943 and F1 0.891. The label-check accuracy above applies to 
 it is not a correction factor for any model score.
 
 ## Retrieval
-
-<!-- Aryan writes this section in A4.1. -->
 
 Precedent search combines two searches over 24,238 decisions:
 
@@ -340,8 +325,6 @@ The numbered-form claim holds. The cases file does not show that every unknown-r
 
 ## CI and tests
 
-<!-- Aryan writes this section in A4.1. -->
-
 [![CI](https://github.com/Break-Through-Tech/A3-Consulting-1A-adjudicative-guidelines-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/Break-Through-Tech/A3-Consulting-1A-adjudicative-guidelines-analyzer/actions/workflows/ci.yml)
 
 The [CI workflow](.github/workflows/ci.yml) runs on every pull request to `main` and every push to it. It uses
@@ -376,13 +359,9 @@ those changes unless the data changed.
 
 ## Repository layout
 
-<!-- Sam writes this section. -->
-
 `src/` holds the library code, `app/` the Streamlit pages, `notebooks/` the numbered scripts and `tests/` the
 tests. `Challenge_Data/` holds the dataset and `results/` the committed outputs.
 
 ## Team
-
-<!-- Sam writes this section. -->
 
 Rashed Alsaidi, Aryan Sigdel, Brian Martinez Flores and Samriddhi Srivastava.
