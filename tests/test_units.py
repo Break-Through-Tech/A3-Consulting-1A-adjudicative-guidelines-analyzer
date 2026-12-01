@@ -328,6 +328,18 @@ def test_published_heads_use_the_tuned_direction_cutoff_when_provided():
     assert compose_outcomes(tuned_predictions).tolist() == ["GRANTED"]
 
 
+def test_published_heads_reject_a_cutoff_table_without_every_guideline():
+    url = "https://example.test/case"
+    probabilities = _published_head_rows(url)
+    thresholds = {code: 0.5 for code in config.GUIDELINE_CODES}
+    try:
+        compose_published_heads(pd.Series([url]), probabilities, thresholds, {"F": 0.5})
+    except ValueError as exc:
+        assert "Missing against cutoffs" in str(exc)
+    else:
+        raise AssertionError("A cutoff table without every guideline should raise")
+
+
 def test_published_heads_reject_missing_source_url():
     probabilities = _published_head_rows("https://example.test/other")
     thresholds = {code: 0.5 for code in config.GUIDELINE_CODES}

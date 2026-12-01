@@ -47,11 +47,16 @@ GRANTED          193      996
 Conclusion
 ----------
 The default 0.5 ModernBERT composition has the best overall accuracy (0.835)
-and macro F1 (0.824). The tuned direction cutoffs improve the Directive
-results versus the default cutoff (0.788 vs 0.772 accuracy; 0.765 vs 0.744
-macro F1), but reduce overall accuracy and macro F1. Direct TF-IDF leads
-accuracy in Directive (0.775); its SEAD-4 accuracy (0.837) is below both
-ModernBERT variants. In unknown, it ties TF-IDF composed accuracy.
+and macro F1 (0.824). The tuned direction cutoffs lift Directive accuracy from
+0.772 to 0.788 and macro F1 from 0.744 to 0.765, but lower overall accuracy to
+0.831, SEAD-4 to 0.840 and unknown to 0.814. The cutoffs were tuned on
+validation to maximise FOR and AGAINST macro F1 within each guideline, not to
+improve the outcome, and Directive has only 373 test cases.
+
+Direct TF-IDF beats the 0.5 ModernBERT row only in Directive, by 0.003 (0.775
+vs 0.772), and trails the tuned row there by 0.013. In SEAD-4 it scores 0.837,
+below both ModernBERT rows. It beats TF-IDF composed in SEAD-4 and Directive
+and ties it in unknown (0.773 each).
 
 Reproduction
 ------------
