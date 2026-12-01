@@ -1,9 +1,11 @@
-"""Cached analyzer for the ten demo decisions.
+"""Analyzer for the ten demo decisions, or one uploaded or pasted decision.
 
     streamlit run app/analyzer.py
 
-Nothing here calls a model. The heads, the extractor and the language-model
-notes are already in results/demo/.
+The demo cases are read from results/demo/. A new decision runs through
+src.pipeline, which runs the heads, the extractor and precedent search. Neither
+path makes a language-model call. Precedent search for a new decision needs
+BAAI/bge-small-en-v1.5 in the Hugging Face cache, so run the app online once.
 """
 from __future__ import annotations
 
@@ -15,8 +17,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import fitz
 import streamlit as st
 
+from src import pipeline
 from src.analyzer_view import (
     case_texts,
     confidence,
@@ -24,6 +28,23 @@ from src.analyzer_view import (
     highlight,
     load_documents,
 )
+
+BROKEN_PDF = "This file could not be read as a PDF."
+LOCKED_PDF = "This PDF is password protected, so its text can't be read."
+
+
+def run_analysis(source: str | bytes) -> tuple[tuple[dict, str] | None, str | None]:
+    """((document, full_text), None), or (None, why the decision can't be analyzed)."""
+    try:
+        if isinstance(source, bytes):
+            with fitz.open(stream=source, filetype="pdf") as pdf:
+                if pdf.needs_pass:
+                    return None, LOCKED_PDF
+        return pipeline.analyze_with_text(source), None
+    except pipeline.NoFeaturesError as exc:
+        return None, str(exc)
+    except fitz.FileDataError:
+        return None, BROKEN_PDF
 
 
 @st.cache_data(show_spinner="Loading the ten cached decisions…")
@@ -61,18 +82,42 @@ def main() -> None:
         "Case",
         options=list(labels),
         format_func=lambda number: f"{number} · {labels[number]['case']['date'] or 'no date'}",
+        on_change=lambda: st.session_state.pop("live", None),
     )
-    document = labels[choice]
-    case = document["case"]
-    full_text = texts[case["source_url"]]
 
-    st.title(case["case_number"])
+    st.sidebar.header("Analyze a decision")
+    uploaded = st.sidebar.file_uploader("Decision PDF", type=["pdf"])
+    pasted = st.sidebar.text_area("Pasted decision text", height=180)
+    analyze_clicked = st.sidebar.button("Analyze", type="primary")
+
+    if analyze_clicked:
+        st.session_state.pop("live", None)
+        source = uploaded.getvalue() if uploaded is not None else pasted
+        with st.spinner("Analyzing the decision. Live ModernBERT on a CPU can take a while…"):
+            result, problem = run_analysis(source)
+        if problem:
+            st.error(problem)
+            return
+        st.session_state["live"] = result
+
+    if "live" in st.session_state:
+        document, full_text = st.session_state["live"]
+    else:
+        document = labels[choice]
+        full_text = texts[document["case"]["source_url"]]
+    case = document["case"]
+    model = document["provenance"].get("llm_model")
+
+    st.title(case["case_number"] or "New decision")
     st.write(
-        "A cached reading of one decision: the guidelines the heads put at issue, "
-        "the conditions found in the text, similar precedents, and a rationale. "
-        "The language model writes the notes and the rationale. It does not make "
-        "the prediction or the confidence. Those come from the heads."
+        "The guidelines the heads put at issue, the conditions found in the text and similar precedents. "
+        "The prediction and the confidence come from the heads."
     )
+    for warning in document["provenance"].get("warnings", []):
+        st.warning(warning)
+    heads_model = document["provenance"].get("heads_model")
+    if heads_model:
+        st.caption(f"Heads model: {heads_model}")
 
     st.header("Case")
     date = case["date"] or "no date"
@@ -101,11 +146,13 @@ def main() -> None:
     st.caption(recommendation["rule"])
     st.write(f"Direct outcome: {direct_text}.")
 
-    model = document["provenance"].get("llm_model") or "the language model"
-    st.caption(
-        f"The similarity notes and the rationale were written by {model}. "
-        "The language model gives no prediction and no confidence. Those come from the heads."
-    )
+    if model:
+        st.caption(
+            f"The similarity notes and the rationale were written by {model}. "
+            "The language model gives no prediction and no confidence. Those come from the heads."
+        )
+    else:
+        st.info("This is new text, so it has no language-model quotes, similarity notes or rationale.")
 
     st.header("Conditions")
     if not document["conditions"]:
@@ -134,7 +181,7 @@ def main() -> None:
     st.download_button(
         "Download JSON",
         data=json.dumps(document, indent=2),
-        file_name=f"{case['case_number']}.json",
+        file_name=f"{case['case_number'] or 'decision'}.json",
         mime="application/json",
     )
 
