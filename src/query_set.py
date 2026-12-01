@@ -462,7 +462,8 @@ def load_relevance_labels(path: Path = LABELS_PATH) -> pd.DataFrame:
     and every query must have one regime out of sead4, directive and unknown.
     """
     df = pd.read_csv(path, dtype=str, keep_default_na=False)
-    missing = {"query_id", "regime", "rank", "relevant", "precedent_url"} - set(df.columns)
+    missing = {"query_id", "query_guidelines", "regime", "rank", "relevant", "query_url",
+               "precedent_url"} - set(df.columns)
     if missing:
         raise ValueError(f"{path} lacks the columns {sorted(missing)}")
     df["relevant"] = df["relevant"].str.strip()
@@ -530,16 +531,29 @@ def score_relevance_labels(labels: pd.DataFrame) -> dict[str, Any]:
             row[k] = round(float(sub[k].mean()), 4) if len(sub) else None
         rows.append(row)
     agree = int((labels["relevant"] == labels["rule_relevant"]).sum())
-    no_ruling: list[str] = []
-    if "query_findings" in labels.columns:
-        no_ruling = sorted(labels.loc[labels["query_findings"].str.strip() == "", "query_id"].unique())
     return {
         "hits": int(len(labels)),
         "queries": int(len(pq)),
         "rows": rows,
         "agreement": {"agree": agree, "hits": int(len(labels)), "share": round(agree / len(labels), 4)},
-        "no_ruling_queries": no_ruling,
     }
+
+
+def missing_dataset_rulings(labels: pd.DataFrame, findings_by_url: dict[str, dict[str, str]]) -> dict[str, Any]:
+    """Queries whose case has no FOR or AGAINST ruling in the dataset on any of its guidelines.
+
+    The rule needs that ruling, so it scores every hit for these queries 0. The reviewers
+    read the rulings from the decisions, so their labels can still count a hit.
+    """
+    queries = []
+    for qid, g in labels.groupby("query_id"):
+        found = findings_by_url.get(g["query_url"].iloc[0], {})
+        guidelines = [x.strip() for x in g["query_guidelines"].iloc[0].split(",") if x.strip()]
+        if not any(found.get(x) in ("FOR", "AGAINST") for x in guidelines):
+            queries.append(qid)
+    sub = labels[labels["query_id"].isin(queries)]
+    return {"queries": sorted(queries), "hits": int(len(sub)),
+            "human_relevant": int(sub["relevant"].sum()), "rule_relevant": int(sub["rule_relevant"].sum())}
 
 
 def rule_only_modes(benchmark: dict[str, dict[str, float]]) -> list[dict[str, Any]]:
@@ -580,9 +594,13 @@ def render_retrieval_eval(res: dict[str, Any], rule_only: list[dict[str, Any]]) 
                      f"{num(r['rule_p5'])} | {num(r['rule_mrr'])} |")
     lines += ["", f"The hand label and the rule agree on {agreement['agree']} of {agreement['hits']} "
                   f"hits, {100 * agreement['share']:.1f}%."]
-    if res["no_ruling_queries"]:
-        lines += ["", f"{_join_names(res['no_ruling_queries'])} have no judge ruling on the query case, so "
-                      "every hit for them is 0 under both the hand labels and the rule."]
+    gap = res.get("dataset_missing_ruling") or {}
+    if gap.get("queries"):
+        names = _join_names(gap["queries"])
+        lines += ["", f"The dataset has no FOR or AGAINST ruling for the query case of {names}, although "
+                      "each decision states its rulings. The reviewers read the rulings from the decisions and "
+                      f"marked {gap['human_relevant']} of these {gap['hits']} hits relevant. The rule needs the "
+                      f"dataset's ruling, so it scores all {gap['hits']} as 0."]
     lines += [
         "",
         "## Dense and BM25, rule only",
@@ -604,6 +622,7 @@ def run_score_labels(
     benchmark_path: Path = BENCHMARK_PATH,
     md_path: Path = EVAL_MD,
     json_path: Path = EVAL_JSON,
+    findings_by_url: dict[str, dict[str, str]] | None = None,
 ) -> dict[str, Any]:
     """Score a filled labels file and write results/retrieval_eval.md and .json."""
     path = Path(path)
@@ -611,6 +630,9 @@ def run_score_labels(
     with open(tasks_path, encoding="utf-8") as f:
         labels = attach_rule_labels(labels, json.load(f))
     res = score_relevance_labels(labels)
+    if findings_by_url is None:
+        findings_by_url = _load_findings_by_url()
+    res["dataset_missing_ruling"] = missing_dataset_rulings(labels, findings_by_url)
     with open(benchmark_path, encoding="utf-8") as f:
         rule_only = rule_only_modes(json.load(f))
     try:

@@ -8,47 +8,52 @@
     {
       "regime": "all",
       "queries": 50,
-      "human_p5": 0.448,
-      "human_mrr": 0.5623,
+      "human_p5": 0.48,
+      "human_mrr": 0.6013,
       "rule_p5": 0.356,
       "rule_mrr": 0.4573
     },
     {
       "regime": "sead4",
       "queries": 39,
-      "human_p5": 0.4513,
-      "human_mrr": 0.5491,
+      "human_p5": 0.4564,
+      "human_mrr": 0.5543,
       "rule_p5": 0.3538,
       "rule_mrr": 0.4466
     },
     {
       "regime": "directive",
       "queries": 5,
-      "human_p5": 0.28,
-      "human_mrr": 0.5,
+      "human_p5": 0.52,
+      "human_mrr": 0.8,
       "rule_p5": 0.2,
       "rule_mrr": 0.35
     },
     {
       "regime": "unknown",
       "queries": 6,
-      "human_p5": 0.5667,
-      "human_mrr": 0.7,
+      "human_p5": 0.6,
+      "human_mrr": 0.7417,
       "rule_p5": 0.5,
       "rule_mrr": 0.6167
     }
   ],
   "agreement": {
-    "agree": 223,
+    "agree": 215,
     "hits": 250,
-    "share": 0.892
+    "share": 0.86
   },
-  "no_ruling_queries": [
-    "Q07",
-    "Q20",
-    "Q27",
-    "Q30"
-  ],
+  "dataset_missing_ruling": {
+    "queries": [
+      "Q07",
+      "Q20",
+      "Q27",
+      "Q30"
+    ],
+    "hits": 20,
+    "human_relevant": 8,
+    "rule_relevant": 0
+  },
   "rule_only": [
     {
       "mode": "dense",
