@@ -5,12 +5,14 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 import torch  # noqa: E402
 from _harness import run_module  # noqa: E402
 
@@ -63,6 +65,28 @@ def test_the_comparison_adds_the_always_yes_row():
     assert (right["average_precision"], right["auc"], right["f1"]) == (1.0, 1.0, 1.0)
     assert yes["auc"] == 0.5
     assert abs(yes["f1"] - 2 / 3) < 1e-9
+
+
+def test_a_missing_model_file_is_reported():
+    try:
+        F.load_model(Path(tempfile.mkdtemp()) / "absent.pt")
+    except FileNotFoundError as exc:
+        assert "--train" in str(exc)
+    else:
+        raise AssertionError("a missing model file was loaded")
+
+
+def _by_model(fine: float, words: float) -> dict:
+    return {name: pd.DataFrame({"average_precision": [value]}, index=["val"])
+            for name, value in (("fine-tuned ModernBERT", fine), ("word counts", words))}
+
+
+def test_the_readme_says_when_word_counts_score_higher():
+    assert "0.948 against 0.942" in " ".join(F.why_this_head(_by_model(0.942, 0.948)))
+
+
+def test_the_readme_does_not_claim_that_when_word_counts_score_lower():
+    assert "Word counts" not in " ".join(F.why_this_head(_by_model(0.95, 0.94)))
 
 
 if __name__ == "__main__":

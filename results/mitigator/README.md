@@ -6,13 +6,15 @@ ModernBERT-4096, fine-tuned from the guideline checkpoint on five mitigating con
     python -m src.mitigator_finetune            # score the saved model again
 
 The model is `runs/mitigator/mitigator_modernbert.pt`. It is about 600 MB and not in git.
-It is the epoch 3 weights, the epoch with the best val average precision of 3.
+It holds the weights of epoch 3 of 3, the one with the best val average precision.
 The pipeline and the app do not use this head.
 
 ## Label source
 
-The labels are the Guideline F mitigating conditions the judge cited, read by `src.conditions`
-from the analysis and conclusions. A Directive code counts as its SEAD-4 equivalent when it has one.
+The labels are the Guideline F mitigating conditions a decision names, read by `src.conditions` from
+the analysis and conclusions. A positive means the condition was named there, whether the judge quoted
+it, applied it or rejected it. It does not mean the condition mitigated.
+A Directive code counts as its SEAD-4 equivalent when it has one.
 Those sections hold the verdict, so they are labels, never features. The input is `text_features`.
 The scores measure agreement with these rule based labels, not with labels checked by hand.
 
@@ -50,6 +52,9 @@ Macro averages over the five classes, on the same cases and split. `comparison.c
 | always yes | 0.737 | 0.734 | 0.500 | 0.833 |
 
 One run with one seed.
+
+The fine-tuned model is the head because the plan asks for one that reuses the guideline classifier.
+It is not the best scorer. Word counts are higher on val average precision, 0.948 against 0.942.
 
 ## Test metrics by regime
 

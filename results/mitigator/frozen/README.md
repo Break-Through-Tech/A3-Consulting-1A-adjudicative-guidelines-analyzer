@@ -1,11 +1,15 @@
-# Mitigator head
+# Mitigator baseline on frozen embeddings
+
+This is not the reported head. That one is `src.mitigator_finetune`, described in `../README.md`.
 
     python -m src.mitigator --embeddings results/heads/modernbert-4096/mitigator_embeddings.npz
 
 ## Label source
 
-The labels are the Guideline F mitigating conditions the judge cited, read by `src.conditions`
-from the analysis and conclusions. A Directive code counts as its SEAD-4 equivalent when it has one.
+The labels are the Guideline F mitigating conditions a decision names, read by `src.conditions` from
+the analysis and conclusions. A positive means the condition was named there, whether the judge quoted
+it, applied it or rejected it. It does not mean the condition mitigated.
+A Directive code counts as its SEAD-4 equivalent when it has one.
 Those sections hold the verdict, so they are labels, never features. The features are the
 ModernBERT-4096 embeddings of `text_features`.
 

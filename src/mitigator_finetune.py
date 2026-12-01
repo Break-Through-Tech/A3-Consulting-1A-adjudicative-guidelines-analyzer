@@ -1,4 +1,4 @@
-"""The mitigator head: ModernBERT fine-tuned on which of AG ¶ 20(a) to 20(e) the judge cited.
+"""The mitigator head: ModernBERT fine-tuned on which of AG ¶ 20(a) to 20(e) a decision names.
 
     python -m src.mitigator_finetune --train    # train, save the model, write the results
     python -m src.mitigator_finetune            # score the saved model, write the results
@@ -231,6 +231,17 @@ def _table(header: list[str], rows: list[list[str]]) -> list[str]:
             *("| " + " | ".join(row) + " |" for row in rows)]
 
 
+def why_this_head(by_model: dict) -> list[str]:
+    """Why the fine-tuned model is the head, and whether word counts beat it on val."""
+    fine = by_model["fine-tuned ModernBERT"].loc["val", "average_precision"]
+    words = by_model["word counts"].loc["val", "average_precision"]
+    lines = ["The fine-tuned model is the head because the plan asks for one that reuses the guideline classifier."]
+    if words > fine:
+        lines.append(f"It is not the best scorer. Word counts are higher on val average precision, "
+                     f"{words:.3f} against {fine:.3f}.")
+    return lines
+
+
 def readme(counts: dict, class_counts: dict, summary: pd.DataFrame, table: pd.DataFrame, epoch: int) -> str:
     def cell(value) -> str:
         return "" if pd.isna(value) else f"{value:.3f}"
@@ -252,13 +263,12 @@ def readme(counts: dict, class_counts: dict, summary: pd.DataFrame, table: pd.Da
         "    python -m src.mitigator_finetune            # score the saved model again",
         "",
         "The model is `runs/mitigator/mitigator_modernbert.pt`. It is about 600 MB and not in git.",
-        f"It is the epoch {epoch} weights, the epoch with the best val average precision of {EPOCHS}.",
+        f"It holds the weights of epoch {epoch} of {EPOCHS}, the one with the best val average precision.",
         "The pipeline and the app do not use this head.",
         "",
         "## Label source",
         "",
-        "The labels are the Guideline F mitigating conditions the judge cited, read by `src.conditions`",
-        "from the analysis and conclusions. A Directive code counts as its SEAD-4 equivalent when it has one.",
+        *mitigator.LABEL_SOURCE,
         "Those sections hold the verdict, so they are labels, never features. The input is `text_features`.",
         "The scores measure agreement with these rule based labels, not with labels checked by hand.",
         "",
@@ -287,6 +297,8 @@ def readme(counts: dict, class_counts: dict, summary: pd.DataFrame, table: pd.Da
         *_table(["Model", "Val AP", "Test AP", "Test AUC", "Test F1"], compared),
         "",
         "One run with one seed.",
+        "",
+        *why_this_head(by_model),
         "",
         "## Test metrics by regime",
         "",
