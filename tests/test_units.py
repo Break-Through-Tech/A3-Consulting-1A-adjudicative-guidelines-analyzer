@@ -310,6 +310,36 @@ def test_one_published_against_head_composes_to_denied():
     assert compose_outcomes(predictions).tolist() == ["DENIED"]
 
 
+def test_published_heads_use_the_tuned_direction_cutoff_when_provided():
+    url = "https://example.test/case"
+    probabilities = _published_head_rows(url, against_code="F")
+    probabilities.loc[0, "p_for_F"] = 0.35
+    probabilities.loc[0, "p_against_F"] = 0.65
+    thresholds = {code: 0.5 for code in config.GUIDELINE_CODES}
+    cutoffs = {code: 0.5 for code in config.GUIDELINE_CODES}
+    cutoffs["F"] = 0.7
+
+    default_predictions = compose_published_heads(pd.Series([url]), probabilities, thresholds)
+    tuned_predictions = compose_published_heads(
+        pd.Series([url]), probabilities, thresholds, cutoffs
+    )
+
+    assert compose_outcomes(default_predictions).tolist() == ["DENIED"]
+    assert compose_outcomes(tuned_predictions).tolist() == ["GRANTED"]
+
+
+def test_published_heads_reject_a_cutoff_table_without_every_guideline():
+    url = "https://example.test/case"
+    probabilities = _published_head_rows(url)
+    thresholds = {code: 0.5 for code in config.GUIDELINE_CODES}
+    try:
+        compose_published_heads(pd.Series([url]), probabilities, thresholds, {"F": 0.5})
+    except ValueError as exc:
+        assert "Missing against cutoffs" in str(exc)
+    else:
+        raise AssertionError("A cutoff table without every guideline should raise")
+
+
 def test_published_heads_reject_missing_source_url():
     probabilities = _published_head_rows("https://example.test/other")
     thresholds = {code: 0.5 for code in config.GUIDELINE_CODES}
