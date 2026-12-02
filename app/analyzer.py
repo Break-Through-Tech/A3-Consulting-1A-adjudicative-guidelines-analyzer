@@ -20,12 +20,13 @@ if str(ROOT) not in sys.path:
 import fitz
 import streamlit as st
 
-from src import pipeline
+from src import pipeline, schema
 from src.analyzer_view import (
     case_texts,
+    condition_snippet,
     confidence,
+    grouped_conditions,
     guidelines_to_show,
-    highlight,
     load_documents,
     precedent_label,
 )
@@ -33,6 +34,29 @@ from src.authorities import authorities_for
 
 BROKEN_PDF = "This file could not be read as a PDF."
 LOCKED_PDF = "This PDF is password protected, so its text can't be read."
+NO_TEXT_PDF = (
+    "This PDF has no text layer, so it is probably a scan. The analyzer reads text only. "
+    "Paste the decision's text instead, or use a PDF with selectable text."
+)
+NO_INPUT = "Upload a decision PDF or paste the decision's text first."
+TWO_INPUTS = "Both a PDF and pasted text are in the sidebar. Remove one so it is clear which decision to analyze."
+NO_HEADS = (
+    "The TF-IDF fallback heads are not on disk and there is no ModernBERT checkpoint. "
+    "Run `python -m src.pipeline --fit-fallback` once, then analyze again."
+)
+NO_MODEL = (
+    "The analysis could not load a file or model it needs. If this machine is offline, run the app "
+    "online once so the BAAI/bge-small-en-v1.5 embedding model is cached."
+)
+STATUS_LABELS = {"NOT_AT_ISSUE": "Not at issue", "FOR": "FOR", "AGAINST": "AGAINST"}
+SOURCE_LABELS = {"rule": "Rule-based extractor", "llm": "Language-model quote, checked against the text"}
+LIVE = "live"
+
+
+@st.cache_data(show_spinner=False, max_entries=16)
+def _analyze(source: str | bytes) -> tuple[dict, str]:
+    """Only a finished analysis is cached. A failure raises, and Streamlit does not cache it."""
+    return pipeline.analyze_with_text(source)
 
 
 def run_analysis(source: str | bytes) -> tuple[tuple[dict, str] | None, str | None]:
@@ -42,11 +66,35 @@ def run_analysis(source: str | bytes) -> tuple[tuple[dict, str] | None, str | No
             with fitz.open(stream=source, filetype="pdf") as pdf:
                 if pdf.needs_pass:
                     return None, LOCKED_PDF
-        return pipeline.analyze_with_text(source), None
+                if not "".join(page.get_text() for page in pdf).strip():
+                    return None, NO_TEXT_PDF
+        return _analyze(source), None
     except pipeline.NoFeaturesError as exc:
         return None, str(exc)
     except fitz.FileDataError:
         return None, BROKEN_PDF
+    except schema.DocumentError as exc:
+        return None, f"The analysis built a document that failed the schema check, so it is not shown. {exc}"
+    except FileNotFoundError as exc:
+        if not pipeline.FALLBACK_PATH.exists():
+            return None, NO_HEADS
+        return None, f"A file the analysis needs is missing: {exc}"
+    except OSError as exc:
+        return None, f"{NO_MODEL} Details: {exc}"
+    except Exception as exc:  # noqa: BLE001 - the page shows a message, never a traceback
+        return None, f"The analysis failed with {type(exc).__name__}: {exc}"
+
+
+def chosen_source(uploaded, pasted: str) -> tuple[str | bytes | None, str | None]:
+    """(what to analyze, None), or (None, why nothing can be analyzed yet)."""
+    has_text = bool(pasted and pasted.strip())
+    if uploaded is not None and has_text:
+        return None, TWO_INPUTS
+    if uploaded is not None:
+        return uploaded.getvalue(), None
+    if has_text:
+        return pasted, None
+    return None, NO_INPUT
 
 
 @st.cache_data(show_spinner="Loading the ten cached decisions…")
@@ -60,6 +108,24 @@ def _percent(value: float | None) -> str:
     if value is None:
         return "—"
     return f"{value:.0%}"
+
+
+def _drop_live() -> None:
+    st.session_state.pop(LIVE, None)
+
+
+def guideline_lines(row: dict) -> tuple[str, str]:
+    """The status line and the probability line for one guideline."""
+    caveat = " Less reliable." if row["tier"] == "caveat" else ""
+    status = f"{STATUS_LABELS[row['status']]} · {row['tier']}.{caveat}"
+    shares = f"p(for) {_percent(row['p_for'])}. p(against) {_percent(row['p_against'])}."
+    if row["status"] == "NOT_AT_ISSUE":
+        return status, f"p(not at issue) {_percent(row['p_not_at_issue'])}. {shares}"
+    if row["model"] == pipeline.FALLBACK_MODEL:
+        lead = f"Probability {_percent(confidence(row))}, from the TF-IDF fallback heads, which are not calibrated."
+    else:
+        lead = f"Confidence {_percent(confidence(row))}."
+    return status, f"{lead} {shares}"
 
 
 def main() -> None:
@@ -84,8 +150,9 @@ def main() -> None:
         "Case",
         options=list(labels),
         format_func=lambda number: f"{number} · {labels[number]['case']['date'] or 'no date'}",
-        on_change=lambda: st.session_state.pop("live", None),
+        on_change=_drop_live,
     )
+    notice = st.sidebar.container()
 
     st.sidebar.header("Analyze a decision")
     uploaded = st.sidebar.file_uploader("Decision PDF", type=["pdf"])
@@ -93,17 +160,22 @@ def main() -> None:
     analyze_clicked = st.sidebar.button("Analyze", type="primary")
 
     if analyze_clicked:
-        st.session_state.pop("live", None)
-        source = uploaded.getvalue() if uploaded is not None else pasted
-        with st.spinner("Analyzing the decision. Live ModernBERT on a CPU can take a while…"):
-            result, problem = run_analysis(source)
+        _drop_live()
+        source, problem = chosen_source(uploaded, pasted)
+        if source is not None:
+            what = "the PDF" if isinstance(source, bytes) else "the pasted text"
+            with st.spinner(f"Analyzing {what}. Live ModernBERT on a CPU can take a while…"):
+                result, problem = run_analysis(source)
+            if result is not None:
+                st.session_state[LIVE] = result
         if problem:
             st.error(problem)
-            return
-        st.session_state["live"] = result
+            st.caption("The cached case chosen in the sidebar is shown below.")
 
-    if "live" in st.session_state:
-        document, full_text = st.session_state["live"]
+    if LIVE in st.session_state:
+        notice.info("The page shows the decision you analyzed, not the case above.")
+        notice.button("Back to the cached case", on_click=_drop_live)
+        document, full_text = st.session_state[LIVE]
     else:
         document = labels[choice]
         full_text = texts[document["case"]["source_url"]]
@@ -122,31 +194,30 @@ def main() -> None:
         st.caption(f"Heads model: {heads_model}")
 
     st.header("Case")
-    date = case["date"] or "no date"
-    st.write(f"{case['case_number']} · {date} · {case['regime']} · {case['split'] or 'no split'}")
+    parts = [
+        case["case_number"] or "No case number found",
+        case["date"] or "no date",
+        case["regime"],
+        case["split"] or "no split",
+    ]
+    st.write(" · ".join(parts))
 
     show_all = st.toggle("Show all 13 guidelines", value=False)
     shown = guidelines_to_show(document, show_all)
     st.header("Guidelines at issue" if not show_all else "All guidelines")
     if not shown:
-        st.info("No guideline is at issue in this cached reading.")
+        st.info("The heads put no guideline at issue in this decision.")
     for row in shown:
-        caveat = " Less reliable." if row["tier"] == "caveat" else ""
+        status, numbers = guideline_lines(row)
         st.subheader(f"{row['code']} · {row['name']}")
-        st.write(f"{row['status']} · {row['tier']}.{caveat}")
-        st.write(
-            f"Confidence {_percent(confidence(row))}. "
-            f"p(for) {_percent(row['p_for'])}. p(against) {_percent(row['p_against'])}."
-        )
+        st.write(status)
+        st.write(numbers)
 
     recommendation = document["recommendation"]
-    direct = recommendation["direct"]
-    direct_text = direct["outcome"] if direct else "not available"
     driven = ", ".join(recommendation["driven_by"]) or "none"
     st.header("Recommendation")
     st.write(f"{recommendation['composed']}. Driven by {driven}.")
     st.caption(recommendation["rule"])
-    st.write(f"Direct outcome: {direct_text}.")
 
     if model:
         st.caption(
@@ -159,9 +230,16 @@ def main() -> None:
     st.header("Conditions")
     if not document["conditions"]:
         st.info("No condition was found in this decision.")
-    for item in document["conditions"]:
-        st.subheader(f"{item['code']} · {item['kind']} · {item['source']}")
-        st.markdown(highlight(full_text, item["start"], item["end"]), unsafe_allow_html=True)
+    for first, items in grouped_conditions(document):
+        found = "1 passage" if len(items) == 1 else f"{len(items)} passages"
+        st.subheader(f"{first['code']} · {first['kind']} · {found}")
+        st.caption(first["text"])
+        for item in items:
+            st.markdown(
+                f"<small>{SOURCE_LABELS.get(item['source'], item['source'])}</small><br>"
+                f"{condition_snippet(full_text, item)}",
+                unsafe_allow_html=True,
+            )
 
     authorities = authorities_for(document, full_text)
     if authorities:
