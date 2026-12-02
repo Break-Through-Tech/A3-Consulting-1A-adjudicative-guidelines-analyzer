@@ -173,6 +173,30 @@ def test_precedents_search_in_hybrid_mode_and_drop_the_query_case():
                            "start", "end", "note"}
 
 
+def test_pasted_text_drops_precedents_with_its_own_case_number():
+    row = {**_case(), "source_url": "", "case_number": "c1"}
+    fake = _FakeRetriever(["https://x.test/0", "https://x.test/1", "https://x.test/2"])
+    original = pipeline._retriever
+    pipeline._retriever = lambda: fake
+    try:
+        got = pipeline.precedents(row, top_k=2)
+    finally:
+        pipeline._retriever = original
+    assert [p["case_number"] for p in got] == ["c0", "c2"]
+
+
+def test_a_pasted_train_case_does_not_find_itself():
+    from src.dataset import load_cases
+
+    df = load_cases(columns=["case_number", "source_url", "full_text", "split"])
+    row = df[df["case_number"].eq("22-01864") & df["split"].eq("train")].iloc[0]
+    doc, _ = pipeline.analyze_with_text(row["full_text"], heads_backend="tfidf", use_cache=False)
+    assert doc["case"]["case_number"] == "22-01864"
+    assert doc["precedents"]
+    assert "22-01864" not in {p["case_number"] for p in doc["precedents"]}
+    assert row["source_url"] not in {p["source_url"] for p in doc["precedents"]}
+
+
 def test_new_text_falls_back_to_the_tfidf_heads():
     if not pipeline.FALLBACK_PATH.exists():
         raise AssertionError("run `python -m src.pipeline --fit-fallback` first")

@@ -270,14 +270,28 @@ def _retriever():
     return PrecedentRetriever()
 
 
+def _is_query_case(hit: dict, row: dict) -> bool:
+    """The hit is the decision being analyzed, or another decision in the same case file.
+
+    Text from the app has no source_url, so a pasted train case would come back as
+    its own top precedent with its real outcome. The docket number read from the
+    text catches that, and also the hearing or appeal decision of the same case.
+    """
+    url, number = row.get("source_url"), row.get("case_number")
+    if url and hit["source_url"] == url:
+        return True
+    return bool(number) and str(hit["case_number"]) == str(number)
+
+
 def precedents(row: dict, top_k: int = TOP_K) -> list[dict]:
     """Train precedents for the case's findings of fact, by hybrid BM25 plus dense search."""
     start, end = row.get("sec_findings_of_fact_start"), row.get("sec_findings_of_fact_end")
     if start is None or end is None:
         return []
     query = normalize.normalize_body(row["full_text"][int(start):int(end)])
-    found = _retriever().search(query, top_k=top_k + 1, mode="hybrid", split="train")
-    found = [p for p in found if p["source_url"] != row.get("source_url")][:top_k]
+    # A few extra hits so that dropping the query case still leaves top_k.
+    found = _retriever().search(query, top_k=top_k + 3, mode="hybrid", split="train")
+    found = [p for p in found if not _is_query_case(p, row)][:top_k]
     return [{"case_number": str(p["case_number"]), "source_url": p["source_url"], "score": p["score"],
              "outcome": str(p["outcome"]), "guidelines": list(p["guidelines"]),
              "label_source": str(p["label_source"]), "start": int(p["best_paragraph_start"]),
