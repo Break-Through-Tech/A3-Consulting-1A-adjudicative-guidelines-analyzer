@@ -53,6 +53,34 @@ def guidelines_to_show(document: dict, show_all: bool = False) -> list[dict]:
     return [row for row in rows if row["status"] != "NOT_AT_ISSUE"]
 
 
+def chance_at_issue(guideline: dict) -> float:
+    """Probability the heads put this guideline at issue: p(for) plus p(against)."""
+    return float(guideline["p_for"]) + float(guideline["p_against"])
+
+
+def guidelines_for_codes(rows: list[dict], codes: list[str]) -> list[dict]:
+    """Keep rows whose letter is in `codes`. An empty selection keeps nothing."""
+    wanted = set(codes)
+    return [row for row in rows if row["code"] in wanted]
+
+
+def guideline_visual_rows(rows: list[dict]) -> list[dict]:
+    """One chart row per guideline: chance at issue, the cutoff, and both directions."""
+    visual = []
+    for row in rows:
+        visual.append({
+            "guideline": row["code"],
+            "name": row["name"],
+            "status": row["status"],
+            "tier": row["tier"],
+            "chance_at_issue": chance_at_issue(row),
+            "threshold": float(row["at_issue_threshold"]),
+            "p_for": float(row["p_for"]),
+            "p_against": float(row["p_against"]),
+        })
+    return visual
+
+
 def confidence(guideline: dict) -> float | None:
     """The calibrated probability for the predicted direction.
 

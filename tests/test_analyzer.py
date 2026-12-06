@@ -16,7 +16,15 @@ from _harness import run_module
 
 from src import schema
 from src import pipeline
-from src.analyzer_view import case_texts, highlight, load_documents, precedent_label
+from src.analyzer_view import (
+    case_texts,
+    chance_at_issue,
+    guideline_visual_rows,
+    guidelines_for_codes,
+    highlight,
+    load_documents,
+    precedent_label,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -55,6 +63,18 @@ def test_shifting_a_condition_start_fails_validation():
     found = schema.problems(doc, full_text)
     assert found
     assert any("not the quote" in problem or "offsets" in problem for problem in found)
+
+
+def test_chance_at_issue_is_the_sum_of_the_two_directions():
+    row = {"p_for": 0.2, "p_against": 0.55, "code": "F", "name": "Financial",
+           "status": "AGAINST", "tier": "defensible", "at_issue_threshold": 0.4}
+    assert chance_at_issue(row) == 0.75
+    shown = guidelines_for_codes([row, {**row, "code": "B"}], ["F"])
+    assert [item["code"] for item in shown] == ["F"]
+    assert guidelines_for_codes([row], []) == []
+    visual = guideline_visual_rows(shown)[0]
+    assert visual["chance_at_issue"] == 0.75
+    assert visual["threshold"] == 0.4
 
 
 def test_a_hybrid_score_is_a_rank_fusion_score_not_a_percentage():

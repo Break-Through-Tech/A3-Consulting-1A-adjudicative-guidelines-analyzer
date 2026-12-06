@@ -15,6 +15,7 @@ from _harness import run_module
 
 from src.dashboard_data import (
     apply_view,
+    cases_with_guidelines,
     decision_year,
     direction_rates,
     docket_year,
@@ -102,6 +103,15 @@ def test_tier_coverage_keeps_every_tier():
     assert coverage.loc["formal_ruling", "cases"] == 2
     assert coverage.loc["inherited_from_hearing", "cases"] == 0
     assert coverage.loc["regex_fallback", "share"] == 0.25
+
+
+def test_guideline_filter_keeps_cases_that_list_one_selected_letter():
+    df = pd.DataFrame({
+        "guidelines": [["F"], ["A", "B"], ["B"], []],
+    })
+    kept = cases_with_guidelines(df, ["F", "A"])
+    assert [list(codes) for codes in kept["guidelines"]] == [["F"], ["A", "B"]]
+    assert cases_with_guidelines(df, []).empty
 
 
 def test_cleaning_comparison_uses_the_stored_columns():

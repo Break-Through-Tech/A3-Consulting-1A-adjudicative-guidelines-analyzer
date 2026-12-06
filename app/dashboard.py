@@ -19,6 +19,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from src.config import GUIDELINE_NAMES
 from src.dashboard_data import (
     COLUMNS,
     OUTCOMES,
@@ -27,6 +28,7 @@ from src.dashboard_data import (
     TIER_LABELS,
     TIERS,
     apply_view,
+    cases_with_guidelines,
     direction_rates,
     guideline_comparison,
     outcome_comparison,
@@ -38,13 +40,20 @@ from src.dashboard_data import (
 from src.dataset import load_cases
 
 OUTCOME_COLORS = {
-    "DENIED": "#8c3a3a",
-    "GRANTED": "#2c6e8a",
-    "REMANDED": "#c48a2a",
-    "REVOKED": "#5c4a6a",
-    "Unresolved": "#9a958c",
+    "Denied": "#8c3a3a",
+    "Granted": "#2c6e8a",
+    "Sent back": "#c48a2a",
+    "Revoked": "#5c4a6a",
+    "No final ruling": "#9a958c",
 }
-DIRECTION_COLORS = {"AGAINST": "#8c3a3a", "FOR": "#2c6e8a"}
+OUTCOME_PLAIN = {
+    "DENIED": "Denied",
+    "GRANTED": "Granted",
+    "REMANDED": "Sent back",
+    "REVOKED": "Revoked",
+    "Unresolved": "No final ruling",
+}
+DIRECTION_COLORS = {"Against the person": "#8c3a3a", "For the person": "#2c6e8a"}
 
 
 @st.cache_data(show_spinner="Loading decisions…")
@@ -52,28 +61,18 @@ def load() -> pd.DataFrame:
     return prepare(load_cases(pool=False, columns=COLUMNS))
 
 
-def _outcome_colors() -> alt.Scale:
-    domain = OUTCOMES + ["Unresolved"]
+def _plain_outcome(value: str) -> str:
+    return OUTCOME_PLAIN.get(value, "No final ruling")
+
+
+def _outcome_scale() -> alt.Scale:
+    domain = list(OUTCOME_COLORS)
     return alt.Scale(domain=domain, range=[OUTCOME_COLORS[name] for name in domain])
 
 
-def outcome_by(data: pd.DataFrame, column: str, sort: list) -> alt.Chart:
-    grouped = (
-        data.groupby([column, "outcome"], dropna=False)
-        .size()
-        .reset_index(name="cases")
-    )
-    return (
-        alt.Chart(grouped)
-        .mark_bar()
-        .encode(
-            x=alt.X(f"{column}:N", title=None, sort=sort),
-            y=alt.Y("cases:Q", title="Decisions", stack="zero"),
-            color=alt.Color("outcome:N", title="Outcome", scale=_outcome_colors()),
-            tooltip=[f"{column}:N", "outcome:N", "cases:Q"],
-        )
-        .properties(height=320)
-    )
+def _concern(code: str) -> str:
+    name = GUIDELINE_NAMES.get(code, "")
+    return f"{code} · {name}" if name else str(code)
 
 
 def main() -> None:
@@ -107,6 +106,11 @@ def main() -> None:
         default=REGIMES,
         format_func=lambda key: REGIME_LABELS[key],
     )
+    guideline_choice = st.sidebar.multiselect(
+        "Guidelines",
+        options=list("ABCDEFGHIJKLM"),
+        default=list("ABCDEFGHIJKLM"),
+    )
     chosen_years = st.sidebar.slider(
         "Decision year",
         min_value=year_min,
@@ -126,25 +130,21 @@ def main() -> None:
     view, undated = apply_view(
         df, tier_choice, regime_choice, chosen_years[0], chosen_years[1]
     )
+    view = cases_with_guidelines(view, guideline_choice)
 
     st.title("DOHA security-clearance decisions")
-    st.write(
-        "Counts of Defense Office of Hearings and Appeals decisions by guideline, "
-        "decision year, and citation regime. The year is the date of the decision, "
-        "not the year in the docket number. FOR and AGAINST rates use only rulings "
-        "that state a direction. Label tiers stay separate, and the last section "
-        "compares the stored values with the cleaned ones."
-    )
+    st.caption("Decision year, not the docket year. A case counts when it lists a selected guideline.")
 
     if view.empty:
-        st.info("Nothing is in this filter. Widen the year or turn a regime back on.")
+        st.info("Nothing is in this filter. Widen the year, turn a regime back on, or pick a guideline.")
         return
 
     outcomes = view["outcome"].map(lambda value: value if value in OUTCOMES else "Unresolved")
+    plain = outcomes.map(_plain_outcome)
     total = len(view)
     denied = int((outcomes == "DENIED").sum())
     granted = int((outcomes == "GRANTED").sum())
-    open_cases = int((outcomes == "Unresolved").sum())
+    open_cases = int((plain == "No final ruling").sum())
 
     one, two, three, four = st.columns(4)
     one.metric("Decisions in view", f"{total:,}")
@@ -155,103 +155,148 @@ def main() -> None:
         st.caption(f"{undated:,} decisions in this tier and regime have no usable date, so they are not in the year range.")
 
     named = outcome_frame(view).dropna(subset=["guideline"])
+    named = named[named["guideline"].isin(guideline_choice)].copy()
+    named["result"] = named["outcome"].map(_plain_outcome)
+    named["concern"] = named["guideline"].map(_concern)
     cases = pd.DataFrame({
-        "outcome": outcomes,
+        "result": plain,
         "year": view["decision_year"].map(lambda year: None if pd.isna(year) else int(year)),
-        "regime": view["guideline_regime"].map(lambda key: REGIME_LABELS.get(key, "Unstated")),
+        "rulebook": view["guideline_regime"].map(lambda key: REGIME_LABELS.get(key, "Unstated")),
     })
 
-    st.header("Outcomes")
-    left, right = st.columns(2)
-    with left:
-        st.altair_chart(
-            outcome_by(named, "guideline", list("ABCDEFGHIJKLM")),
-            width="stretch",
+    st.header("How these cases ended")
+    share = cases.groupby("result", dropna=False).size().reset_index(name="cases")
+    ended = (
+        alt.Chart(share)
+        .mark_arc(innerRadius=68)
+        .encode(
+            theta=alt.Theta("cases:Q", stack=True),
+            color=alt.Color("result:N", title=None, scale=_outcome_scale(), sort=list(OUTCOME_COLORS)),
+            tooltip=["result:N", "cases:Q"],
         )
-        st.caption("By guideline. A decision that cites two guidelines is counted under both.")
-    with right:
-        by_year = cases.dropna(subset=["year"])
-        st.altair_chart(
-            outcome_by(by_year, "year", sorted(by_year["year"].unique())),
-            width="stretch",
+        .properties(height=280, title="Share of cases in this filter")
+    )
+    by_concern = (
+        named.groupby(["concern", "result"], dropna=False)
+        .size()
+        .reset_index(name="cases")
+    )
+    concern_order = (
+        by_concern.groupby("concern")["cases"].sum().sort_values(ascending=False).index.tolist()
+    )
+    concerns = (
+        alt.Chart(by_concern)
+        .mark_bar()
+        .encode(
+            y=alt.Y("concern:N", title=None, sort=concern_order),
+            x=alt.X("cases:Q", title="Decisions", stack="zero"),
+            color=alt.Color("result:N", title=None, scale=_outcome_scale()),
+            tooltip=["concern:N", "result:N", "cases:Q"],
         )
-        st.caption("By decision year. Each decision is counted once.")
-
-    st.altair_chart(
-        outcome_by(cases, "regime", [REGIME_LABELS[key] for key in REGIMES]),
-        width="stretch",
+        .properties(height=max(280, 28 * len(concern_order)), title="Each concern, colored by how the case ended")
     )
-    st.caption("By citation regime. SEAD-4 and Directive 5220.6 number the rules differently.")
+    ring, bars = st.columns([1, 2])
+    with ring:
+        st.altair_chart(ended, width="stretch")
+    with bars:
+        st.altair_chart(concerns, width="stretch")
+    st.caption("A case that raises two concerns is counted under both bars. The ring counts each case once.")
 
-    st.header("FOR and AGAINST")
-    st.caption(
-        "Share of stated rulings that went AGAINST the applicant. "
-        "The count is rulings on that guideline, not every decision in the filter."
+    yearly = (
+        cases.dropna(subset=["year"])
+        .loc[lambda frame: frame["result"].isin(["Denied", "Granted"])]
+        .groupby(["year", "result"])
+        .size()
+        .reset_index(name="cases")
     )
+    over_time = (
+        alt.Chart(yearly)
+        .mark_line(point=True)
+        .encode(
+            x=alt.X("year:O", title="Year of the decision"),
+            y=alt.Y("cases:Q", title="Decisions"),
+            color=alt.Color(
+                "result:N",
+                title=None,
+                scale=alt.Scale(domain=["Denied", "Granted"], range=["#8c3a3a", "#2c6e8a"]),
+            ),
+            tooltip=["year:O", "result:N", "cases:Q"],
+        )
+        .properties(height=280, title="Denied and granted, by the year the decision was written")
+    )
+    by_rule = cases.groupby(["rulebook", "result"]).size().reset_index(name="cases")
+    rulebooks = (
+        alt.Chart(by_rule)
+        .mark_bar()
+        .encode(
+            y=alt.Y(
+                "rulebook:N",
+                title=None,
+                sort=[REGIME_LABELS[key] for key in REGIMES],
+            ),
+            x=alt.X("cases:Q", title="Decisions", stack="zero"),
+            color=alt.Color("result:N", title=None, scale=_outcome_scale()),
+            tooltip=["rulebook:N", "result:N", "cases:Q"],
+        )
+        .properties(height=180, title="Which rulebook the case was written under")
+    )
+    st.altair_chart(over_time, width="stretch")
+    st.altair_chart(rulebooks, width="stretch")
+
+    st.header("Did the judge side with the person?")
+    st.caption("Only rulings that say for or against. A concern with no stated direction is left off.")
     directions = direction_rates(view)
+    directions = directions[directions["guideline"].isin(guideline_choice)]
     stated = directions[directions["stated"] > 0].copy()
     if stated.empty:
-        st.info("This tier does not record a FOR or AGAINST on any guideline.")
+        st.info("This tier does not record a for or against on any concern.")
     else:
+        stated["concern"] = stated["guideline"].map(_concern)
         long = stated.melt(
-            id_vars=["guideline", "stated"],
+            id_vars=["concern", "stated"],
             value_vars=["for", "against"],
             var_name="direction",
             value_name="rulings",
         )
-        long["direction"] = long["direction"].map({"for": "FOR", "against": "AGAINST"})
+        long["direction"] = long["direction"].map({
+            "for": "For the person",
+            "against": "Against the person",
+        })
+        ruling_order = stated.sort_values("against", ascending=False)["concern"].tolist()
         chart = (
             alt.Chart(long)
             .mark_bar()
             .encode(
-                x=alt.X("guideline:N", title=None, sort=list("ABCDEFGHIJKLM")),
-                y=alt.Y("rulings:Q", title="Rulings", stack="normalize"),
+                y=alt.Y("concern:N", title=None, sort=ruling_order),
+                x=alt.X("rulings:Q", title="Share of stated rulings", stack="normalize"),
                 color=alt.Color(
                     "direction:N",
                     title=None,
                     scale=alt.Scale(
-                        domain=["AGAINST", "FOR"],
-                        range=[DIRECTION_COLORS["AGAINST"], DIRECTION_COLORS["FOR"]],
+                        domain=["Against the person", "For the person"],
+                        range=[DIRECTION_COLORS["Against the person"], DIRECTION_COLORS["For the person"]],
                     ),
                 ),
-                tooltip=["guideline:N", "direction:N", "rulings:Q", "stated:Q"],
+                tooltip=["concern:N", "direction:N", "rulings:Q", "stated:Q"],
             )
-            .properties(height=280)
+            .properties(height=max(240, 32 * stated["concern"].nunique()), title="Redder means the judge more often ruled against the person")
         )
         st.altair_chart(chart, width="stretch")
-        table = stated[["guideline", "name", "against", "for", "stated"]].rename(columns={
-            "guideline": "Guideline",
-            "name": "Name",
-            "against": "Against",
-            "for": "For",
-            "stated": "Stated",
-        })
-        st.dataframe(table, hide_index=True, width="stretch")
 
-    st.header("Label tiers")
-    st.caption(
-        "This count ignores the tier filter. It still respects the year and the regime. "
-        "Keyword guesses are about 60% precise, so they are not mixed into the rates above "
-        "unless you chose All tiers."
-    )
+    st.header("How sure the labels are")
+    st.caption("This chart ignores the label-tier filter. Keyword guesses are weaker than a judge's written ruling.")
     tier_base, _ = apply_view(df, "all", regime_choice, chosen_years[0], chosen_years[1])
     coverage = tier_coverage(tier_base)
-    coverage["Cases"] = coverage["cases"]
-    coverage["Share"] = coverage["share"].map(lambda value: f"{value:.0%}")
-    st.dataframe(
-        coverage[["label", "Cases", "Share"]].rename(columns={"label": "Tier"}),
-        hide_index=True,
-        width="stretch",
-    )
+    tier_order = [TIER_LABELS[tier] for tier in TIERS]
     tier_chart = (
         alt.Chart(coverage)
         .mark_bar(color="#2c6e8a")
         .encode(
-            x=alt.X("label:N", title=None, sort=[TIER_LABELS[tier] for tier in TIERS]),
-            y=alt.Y("cases:Q", title="Decisions"),
-            tooltip=["label:N", "cases:Q"],
+            y=alt.Y("label:N", title=None, sort=tier_order),
+            x=alt.X("cases:Q", title="Decisions"),
+            tooltip=["label:N", "cases:Q", alt.Tooltip("share:Q", title="Share", format=".0%")],
         )
-        .properties(height=240)
+        .properties(height=200, title="Where each decision's label came from")
     )
     st.altair_chart(tier_chart, width="stretch")
 
@@ -275,9 +320,12 @@ def main() -> None:
     outcomes_wide = outcome_comparison(df).melt(
         "outcome", var_name="version", value_name="cases"
     )
+    outcomes_wide["result"] = outcomes_wide["outcome"].map(_plain_outcome)
     guidelines_wide = guideline_comparison(df).melt(
         "guideline", var_name="version", value_name="cases"
     )
+    guidelines_wide = guidelines_wide[guidelines_wide["guideline"].isin(guideline_choice)].copy()
+    guidelines_wide["concern"] = guidelines_wide["guideline"].map(_concern)
     before_after = alt.Scale(
         domain=["Before cleaning", "After cleaning"],
         range=["#9a958c", "#1f4e3d"],
@@ -286,25 +334,25 @@ def main() -> None:
         alt.Chart(outcomes_wide)
         .mark_bar()
         .encode(
-            x=alt.X("outcome:N", title=None, sort=OUTCOMES + ["Unresolved"]),
-            y=alt.Y("cases:Q", title="Decisions"),
+            y=alt.Y("result:N", title=None, sort=list(OUTCOME_COLORS)),
+            x=alt.X("cases:Q", title="Decisions"),
             color=alt.Color("version:N", title=None, scale=before_after),
-            xOffset="version:N",
-            tooltip=["outcome:N", "version:N", "cases:Q"],
+            yOffset="version:N",
+            tooltip=["result:N", "version:N", "cases:Q"],
         )
-        .properties(height=280, title="Outcomes")
+        .properties(height=260, title="Case result, before and after the text was re-read")
     )
     guideline_chart = (
         alt.Chart(guidelines_wide)
         .mark_bar()
         .encode(
-            x=alt.X("guideline:N", title=None, sort=list("ABCDEFGHIJKLM")),
-            y=alt.Y("cases:Q", title="Decisions listing it"),
+            y=alt.Y("concern:N", title=None, sort=[_concern(code) for code in "ABCDEFGHIJKLM"]),
+            x=alt.X("cases:Q", title="Decisions that mention it"),
             color=alt.Color("version:N", title=None, scale=before_after),
-            xOffset="version:N",
-            tooltip=["guideline:N", "version:N", "cases:Q"],
+            yOffset="version:N",
+            tooltip=["concern:N", "version:N", "cases:Q"],
         )
-        .properties(height=280, title="Guidelines")
+        .properties(height=420, title="Concerns mentioned, before and after cleaning")
     )
     st.altair_chart(outcome_chart, width="stretch")
     st.altair_chart(guideline_chart, width="stretch")
