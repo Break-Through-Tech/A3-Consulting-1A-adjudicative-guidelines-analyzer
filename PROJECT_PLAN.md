@@ -276,7 +276,7 @@ those outputs from his cached runs.
 | Fri Oct 16 (done) | Rashed | Laptop GPU ready: CUDA 12.8+ PyTorch | — |
 | Tue Oct 20 (done) | Aryan | `Challenge_Data/DATA_CARD.md` | EDA report |
 | Tue Oct 20 (done) | Brian | `src/sead4_reference.py`, the closed list of condition codes | — |
-| Sat Nov 28, results Sun Nov 29 | Everyone | Label check: 50 cases, ~13 each (§7) | — |
+| Sun Nov 29 (done, PR #70) | Everyone | Label check: 50 cases, ~13 each (§7) | — |
 | Fri Oct 23 (done) | Sam | 13-head TF-IDF baseline (per-guideline FOR/AGAINST) | Split, baseline |
 | Fri Oct 23 (done) | Rashed | LLM prompt templates and `src/llm/verify.py` | Code list |
 | Tue Oct 27 (done) | Brian | Rule-based extractor `src/conditions.py`, with negative tests | Code list |
@@ -285,20 +285,20 @@ those outputs from his cached runs.
 | Fri Oct 30 (done) | Rashed | First ModernBERT run (2,048-token cap) | 13-head baseline |
 | Tue Nov 10 (done) | Rashed | LLM run on the test split's uncited F cases, PR #49; `src/schema.py`, PR #51 | Pilot, split, extractor |
 | Tue Nov 10 (done) | Rashed | ModernBERT at 4,096 tokens and the Legal-BERT comparison; per-head calibration | First run |
-| Sat Nov 28 (in review, PR #45) | Sam | Composed-vs-direct outcome | Head outputs |
-| Sat Nov 28 (built on `aryan_hybrid_search`, no PR yet) | Aryan | Hybrid retrieval (BM25 + dense, RRF); the 50-query set with relevance defined | Index v1 |
-| Sat Nov 28 (in review, PR #44) | Brian | Dashboard | Loader |
-| Rows Sat Nov 28, pass rate Sun Nov 29 (sheet built, PR #48 merged) | Everyone | Traceability check: ~25 findings each (§7) | Extractor, pilot |
-| Sun Nov 29 | Everyone | Retrieval relevance labels: ~13 queries each (§7) | Query set |
-| Sun Nov 29 (built and merged, PR #52; rationale rule done, PR #57; hybrid re-run Sun Nov 29) | Rashed | LLM layer, part two: similarity notes and narrative rationale | Retrieval, classifier |
-| Sun Nov 29 | Sam | Mitigator head; metrics against the judge-ruled labels by regime, with the label check's accuracy | Extractor, classifier, label check |
-| Sun Nov 29 | Aryan | precision@5 and MRR | Relevance labels |
-| Sat Nov 28 | Brian | Analyzer app shell running on cached outputs | `schema.py` |
-| Sun Nov 29 (skeleton merged, PR #53; live ModernBERT and pasted text done, PR #59; final demo cache Sun Nov 29) | Rashed | Pipeline integration, plus cached outputs for the demo | Classifier, extraction, retrieval, LLM layer |
-| Sun Nov 29 | Brian | Analyzer wired to the pipeline, end to end from a raw PDF | Integration |
-| Sun Nov 29 | Sam | Evaluation write-up, model card, README draft | All metrics |
-| Sat Nov 28 | Aryan | CI: `pytest`, pre-commit and GitHub Actions running the tests and `src.validate` | — |
-| README Sun Nov 29, presentation Tue Dec 1 | Everyone | Final README, demo rehearsal, final presentation | Everything above |
+| Sat Nov 28 (done, PR #45; tuned-cutoff row in PR #78) | Sam | Composed-vs-direct outcome | Head outputs |
+| Sat Nov 28 (done, PR #62) | Aryan | Hybrid retrieval (BM25 + dense, RRF); the 50-query set with relevance defined | Index v1 |
+| Sat Nov 28 (done, PR #44) | Brian | Dashboard | Loader |
+| Sun Nov 29 (done, sheet in PR #48, pass rate in PR #71) | Everyone | Traceability check: ~25 findings each (§7) | Extractor, pilot |
+| Sun Nov 29 (done, scored in PR #75) | Everyone | Retrieval relevance labels: ~13 queries each (§7) | Query set |
+| Sun Nov 29 (built and merged, PR #52; rationale rule done, PR #57; hybrid re-run done, PR #72) | Rashed | LLM layer, part two: similarity notes and narrative rationale | Retrieval, classifier |
+| Sun Nov 29 (done, PRs #66 and #73; metrics in PRs #64 and #78) | Sam | Mitigator head; metrics against the judge-ruled labels by regime, with the label check's accuracy | Extractor, classifier, label check |
+| Sun Nov 29 (done, PR #75) | Aryan | precision@5 and MRR | Relevance labels |
+| Sat Nov 28 (done, PR #69) | Brian | Analyzer app shell running on cached outputs | `schema.py` |
+| Sun Nov 29 (skeleton merged, PR #53; live ModernBERT and pasted text done, PR #59; final demo cache done, PR #72) | Rashed | Pipeline integration, plus cached outputs for the demo | Classifier, extraction, retrieval, LLM layer |
+| Sun Nov 29 (done, PR #74; final demo check in PR #79) | Brian | Analyzer wired to the pipeline, end to end from a raw PDF | Integration |
+| Sun Nov 29 (done, PRs #67 and #80) | Sam | Evaluation write-up, model card, README draft | All metrics |
+| Sat Nov 28 (done, PR #63) | Aryan | CI: `pytest`, pre-commit and GitHub Actions running the tests and `src.validate` | — |
+| README Sun Nov 29 (sections merged in PRs #77 and #79, final README in PR #81), presentation Tue Dec 1 | Everyone | Final README, demo rehearsal, final presentation | Everything above |
 
 **Two chains decide the final date.** Extraction: code list (Oct 20) → extractor (Oct 27) → LLM pilot
 (Oct 30) → LLM run (done, PR #49). Retrieval: index (done, PR #24) → hybrid retrieval (Nov 28) → similarity
@@ -420,14 +420,14 @@ evaluation follows in November. `sentence-transformers` for embeddings, FAISS fo
 over FINDINGS OF FACT paragraphs. Never index `full_text` — retrieving a verdict-bearing passage would
 leak the answer into the demo.
 
-**5. Label check — due Oct 23, now Sat Nov 28 with results Sun Nov 29.** 50 pool cases, about 13 each. See §7.
+**5. Label check — due Oct 23, done in PR #70.** 50 pool cases, about 13 each. See §7.
 
 **Done when (Oct 30):** the 13-head TF-IDF baseline and a first ModernBERT run, each in a 13-label table
 with tier caveats; rule-based extractor validated on a hand-checked sample; LLM pilot scored against it;
 index returns sensible neighbours; 50-case label check done. Calibration curves, the Legal-BERT comparison
-and the composed-vs-direct outcome comparison follow by Nov 10. As of Nov 27, the extractor hand check and the
-label check are due Sat Nov 28. The Legal-BERT comparison and per-head temperature scaling are done in PR #26.
-The reliability curve plots with the pooled curve, and composed-vs-direct in PR #45, are due Sat Nov 28.
+and the composed-vs-direct outcome comparison follow by Nov 10. The extractor hand check (PR #69) and the
+label check (PR #70) are done. The Legal-BERT comparison and per-head temperature scaling are done in PR #26.
+The reliability curve plots with the pooled curve (PR #64) and composed-vs-direct (PR #45) are done.
 
 ---
 
@@ -462,8 +462,7 @@ only from findings the classifier and extractor already established. Same guardr
 
 **4. Evaluation and portfolio.** Report every metric against the judge-ruled labels, with the label
 check's measured accuracy beside it. Traceability pass rate and retrieval relevance (§7). Rewrite
-`README.md` — it is still the unedited Break Through Tech template and it is the graded portfolio
-artifact. Keep `requirements.txt` pinned as dependencies are added. Add `pytest`, pre-commit hooks and
+`README.md`, the graded portfolio artifact. It is written now: the sections are merged in PRs #77 and #79, and the final README is PR #81. Keep `requirements.txt` pinned as dependencies are added. Add `pytest`, pre-commit hooks and
 GitHub Actions CI running `tests/test_units.py` and `python -m src.validate`. Model card. Final
 presentation.
 
@@ -476,7 +475,7 @@ app and the presentation. Each item's date is in the schedule above. The present
 
 **Done when (Nov 29):** the app runs end to end from a raw PDF, offline; every displayed span resolves in
 `full_text`; metrics carry the label check's measured accuracy; README is no longer a template; CI is
-green.
+green. As of Dec 1 this holds on `main`, and the README rewrite finishes with PR #81.
 
 ---
 
@@ -488,10 +487,10 @@ green.
    2006 move from Directive 5220.6 to the Adjudicative Guidelines (and to SEAD-4 in 2017) is a real change
    in the legal standard and would otherwise read as model inconsistency. Do this one first.
 2. **Counterfactual judge-name swap** — if a prediction flips when only the judge's name changes, the
-   model learned a spurious correlation.
+   model learned a spurious correlation. Done in `results/judge_swap.md`: on 300 test cases a real judge's name flips at most 0.9% of pairs at issue, as the control name does.
 3. **FCRA / policy-authority citation layer** — rule-based: a credit-report-based `AG ¶ 19(c)` finding
-   surfaces the governing FCRA sections.
-4. **`cleanlab` confident learning** to recover usable labels from the 6,142 `regex_fallback` rows.
+   surfaces the governing FCRA sections. Done in PR #79.
+4. **`cleanlab` confident learning** to recover usable labels from the 6,142 `regex_fallback` rows. Started on the PR #81 branch; the hand check of 20 flagged and 20 kept rows against the PDFs is not done.
 5. **Fine-tuning a compact open LLM** is the brief's fourth stretch goal. We are consciously not
    pursuing it, so that the write-up records a decision rather than an omission.
 
@@ -511,9 +510,9 @@ rather than a full gold set.
 
 | Check | What a person does | When |
 |---|---|---|
-| **Label check** — 50 pool cases, ~13 each | Read the decision's FORMAL FINDINGS and confirm each stored guideline and FOR/AGAINST, noting any guideline the labels missed | Rows Sat Nov 28, results Sun Nov 29 |
-| **Traceability** — ~100 extracted findings | Confirm each cited span supports the `AG ¶` condition it is attached to | Rows Sat Nov 28, pass rate Sun Nov 29 |
-| **Retrieval relevance** — 50 queries × top 5 | Mark each precedent relevant or not, against a definition fixed before looking at results | Due Sun Nov 29, after the query set (Sat Nov 28) |
+| **Label check** — 50 pool cases, ~13 each | Read the decision's FORMAL FINDINGS and confirm each stored guideline and FOR/AGAINST, noting any guideline the labels missed | Done, PR #70: 96.2% (76 of 79), 95% interval 89.4% to 98.7% |
+| **Traceability** — ~100 extracted findings | Confirm each cited span supports the `AG ¶` condition it is attached to | Done, PR #71: 78 of 100, 78.0%, 95% interval 68.9% to 85.0% |
+| **Retrieval relevance** — 50 queries × top 5 | Mark each precedent relevant or not, against a definition fixed before looking at results | Done, PR #75: human P@5 0.480 and MRR 0.601 |
 
 **What 50 cases buys, stated plainly:** the judge-ruled labels' accuracy to roughly ±6 points (95% CI, if
 it is near 95%), corpus-wide. Not per guideline, and not the Guideline F conditions — the LLM channel is
@@ -660,22 +659,22 @@ Anything that would invalidate a result, checked as a test rather than by eye:
    `test_bare_paragraphs_and_invented_codes_do_not_match` and `test_a_policies_recitation_is_not_a_citation`,
    not in `tests/test_units.py`.
 3. **Leakage** — retrain the outcome baseline on `text_features` and confirm it lands near 82.5%, not
-   95.7%. Movement toward 95% means verdict text has re-entered the features.
+   95.7%. Movement toward 95% means verdict text has re-entered the features. Done: 0.824 on the frozen split, in `tests/test_leakage.py`.
 4. **Split integrity** — zero `split_group` overlap across train/val/test, and every guideline and
    regime present in all three folds at close to the pool rate. The tail guidelines are what will fail
-   this; catch it here, not in the results.
+   this; catch it here, not in the results. Done in `tests/test_splits.py`.
 5. **Sentinel check** — no column filtered with `.isna()` where `''` is the real sentinel. Make it a
-   test, because this pattern has already caused two separate issues.
+   test, because this pattern has already caused two separate issues. Done in `tests/test_sentinels.py`.
 6. Model metrics against the judge-ruled labels, never the keyword tier, with the label check's measured
-   accuracy beside them, broken out by regime.
+   accuracy beside them, broken out by regime. Done in `results/final_metrics.md`.
 7. LLM extraction scored against the rule-based channel on the cases where the judge cited, before being
-   applied to those where they did not. Dropped quotes counted and reported, not silently discarded.
-8. Retrieval precision@5 and MRR on the 50-query set, relevance criterion fixed beforehand.
+   applied to those where they did not. Dropped quotes counted and reported, not silently discarded. Done in `results/llm/REPORT.md`.
+8. Retrieval precision@5 and MRR on the 50-query set, relevance criterion fixed beforehand. Done: human P@5 0.480 and MRR 0.601, in `results/retrieval_eval.md`.
 9. Every span the app displays resolves exactly in `full_text`; report the pass rate. Done in PR #56 with
    `python -m src.span_check`. 1,339 of 1,339 spans resolve, 338 in the 10 demo documents and 1,001 kept
    LLM quotes.
 10. End to end: feed a held-out case never seen in training, download the JSON, and confirm each offset
-    quotes the text it claims to.
+    quotes the text it claims to. Done on Dec 1 with ISCR 20-01720, a test case outside the demo set: all 8 conditions quote the text they claim, and `schema.problems` is empty.
 
 ---
 

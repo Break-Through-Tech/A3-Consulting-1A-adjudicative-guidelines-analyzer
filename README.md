@@ -2,18 +2,13 @@
 
 ## What this is
 
-<!-- Sam writes this section. -->
-
 This project reads DOHA security clearance decisions and estimates which SEAD-4 guidelines are at issue and
 which way each goes. It is a Break Through Tech AI Studio project for A3 Consulting, and it doesn't decide a
 clearance.
 
 ## Quickstart
 
-<!-- Sam writes this section. -->
-
-Use Python 3.14 and run these from the repo root. The last command needs the analyzer app, which is not
-merged yet.
+Use Python 3.14 and run these from the repo root. The last command starts the analyzer app.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -23,52 +18,222 @@ streamlit run app/analyzer.py
 
 ## Data
 
-<!-- Aryan writes this section in A4.1. -->
+The cleaned dataset contains **30,517** deduplicated DOHA security clearance decisions (1996–2026) across 66
+columns in `Challenge_Data/cases_clean_*.parquet`; see [Challenge_Data/DATA_CARD.md](Challenge_Data/DATA_CARD.md)
+and [Challenge_Data/README.md](Challenge_Data/README.md) for the full schema, cleaning repairs, and label-quality
+tiers (`label_source`: `formal_ruling`, `inherited_from_hearing`, `regex_fallback`, `none`).
 
-The cleaned decisions are in `Challenge_Data/` and load through [src/dataset.py](src/dataset.py). See the
-[data card](Challenge_Data/DATA_CARD.md).
+- **Trainable pool (`21,959` rows):** Decisions with `use_for_training=True`, `label_source="formal_ruling"`,
+  and non-empty leak-free `text_features` (pre-verdict sections only).
+- **Frozen split (`Challenge_Data/splits.parquet`):** Stratified 71.4% / 14.3% / 14.3% partition —
+  **`train` (`15,685`)**, **`val` (`3,137`)**, **`test` (`3,137`)** — grouped by `split_group` (`case_number`)
+  with zero case overlap across splits.
+- **Loading data:** Always load through [src/dataset.py](src/dataset.py):
+
+  ```python
+  from src.dataset import load_cases
+
+  pool = load_cases()                 # 21,959-row trainable pool with `split` attached (omits heavy `full_text`)
+  all_rows = load_cases(pool=False)   # all 30,517 cleaned rows for EDA / corpus tasks
+  ```
 
 ## Pipeline
 
-<!-- Rashed writes this section in R4.2. -->
-
 [src/pipeline.py](src/pipeline.py) turns one decision into one SEAD-4 JSON document, in the format
-[src/schema.py](src/schema.py) defines.
+[src/schema.py](src/schema.py) defines. It takes a PDF or the decision's text.
+
+```bash
+python -m src.pipeline --fit-fallback
+python -m src.pipeline decision.pdf --out doc.json
+```
+
+The first command trains the fallback heads once, in about 2 minutes. From Python, call
+`analyze("decision.pdf")`.
+
+The pipeline runs these steps:
+
+1. Read the PDF with PyMuPDF, the same way the dataset's text was built.
+2. Cut the decision into sections and build `text_features`.
+3. Predict all 13 guidelines with the [heads](#heads).
+4. Find the cited conditions with the [extractor](#extractor).
+5. Add the checked LLM quotes, when the case has them cached.
+6. Find 5 similar train cases from the findings of fact. See [retrieval](#retrieval).
+7. Check the document against the schema. Every quote must equal `full_text` at its offsets.
+
+The recommendation is DENIED when any guideline is AGAINST, and GRANTED otherwise.
+
+Which heads run depends on the input. `provenance.heads_model` in the document names them.
+
+| Input | Heads |
+|---|---|
+| A validation or test case, passed with its `source_url` | published ModernBERT-4096 outputs |
+| Other text, with the checkpoint in `runs/modernbert-4096/` | live ModernBERT-4096 |
+| Other text, without the checkpoint | TF-IDF fallback |
+
+The 10 demo cases are finished documents in `results/demo/`, so they need no GPU and no API key. The pipeline
+returns one when the `source_url` or the exact text matches. It never calls the LLM. Rationales and similarity
+notes exist only for the demo cases.
+
+The first search for similar cases downloads the `BAAI/bge-small-en-v1.5` embedding model. After that the
+pipeline works offline.
+
+Text with no decision headings is read whole as the facts, and the document carries a warning. Empty text, or
+a decision with headings but no statement of the case or findings of fact, raises `NoFeaturesError` instead of returning a recommendation.
 
 ## Heads
 
-<!-- Rashed writes this section in R4.2. -->
+One ModernBERT-base encoder reads up to 4,096 tokens of `text_features`. It feeds 13 heads, one per guideline
+A to M. Each head gives a probability for not at issue, FOR and AGAINST.
 
-13 three-way heads, one per guideline A to M, predict not at issue, FOR or AGAINST. See
-[src/heads/README.md](src/heads/README.md).
+Turning the probabilities into a status takes three settings, all chosen on validation data:
+
+- A temperature per head calibrates the probabilities.
+- A guideline is at issue when `p_for + p_against` reaches its threshold in
+  [calibration.json](results/heads/modernbert-4096/calibration.json).
+- An at-issue guideline is AGAINST when `p_against / (p_for + p_against)` is above its cutoff in
+  [direction_thresholds.json](results/heads/modernbert-4096/direction_thresholds.json), and FOR otherwise.
+
+Guidelines B C D E F G H J have enough cases to report with confidence. Treat A I K L M with care. Guideline A
+has only 3 directional findings in the pool, and its threshold means it never predicts at issue.
+
+The validation and test probabilities are committed in `results/heads/modernbert-4096/`. Join them to the data
+on `source_url`, because several decisions share a case number. The 600 MB checkpoint is not in git.
+
+The TF-IDF fallback is a logistic regression per guideline. It uses no temperature and a direction cutoff of
+0.5.
+
+These commands check the published probabilities and rebuild the metric report. Neither needs a GPU.
+
+```bash
+python -m src.heads.publish --check-only --out-dir results/heads/modernbert-4096
+python -m src.heads.report
+```
+
+[src/heads/README.md](src/heads/README.md) has the training commands. The metrics are in the
+[model card](MODEL_CARD.md) and [EVALUATION.md](EVALUATION.md).
+
+A separate [mitigator head](results/mitigator/README.md) predicts which of the Guideline F conditions
+AG ¶ 20(a) to 20(e) a decision names. The pipeline and the app do not use it.
 
 ## LLM layer
 
-<!-- Rashed writes this section in R4.2. -->
+Claude Haiku 5.5 does three jobs through [src/llm/](src/llm/), all on the Message Batches API. It gives no
+prediction and no confidence. Every probability comes from the heads.
 
-Claude Haiku 5.5 extracts quotes and writes similarity notes and rationales through [src/llm/](src/llm/). It
-gives no prediction and no confidence.
+| Job | What the model gets | What is kept |
+|---|---|---|
+| Extract Guideline F conditions | the analysis and conclusions, with citations hidden | quotes found in `full_text` |
+| Write a similarity note | the case's findings of fact and one precedent paragraph | notes that state no score |
+| Write a rationale | the predicted statuses, recommendation and conditions | rationales that pass every check |
+
+The model never supplies offsets. [src/llm/verify.py](src/llm/verify.py) finds each quote in the decision and
+drops the ones it can't find. A rationale is dropped if it quotes text outside its condition's sentence, adds a
+number, states a probability, or speaks for a guideline with no condition. On the 10 demo cases, 8 rationales
+and 49 of 50 notes passed.
+
+The extraction input includes the analysis, which holds the verdict. Its quotes are evidence and labels, never
+model features.
+
+Against the rule extractor as truth, F1 was 83.3% on the 50-case pilot with citations hidden. With recited
+guideline wording hidden too, it was 80.0% on the pilot and 80.8% on 100 test cases. In the hand
+[traceability check](results/traceability.md), 44 of 50 LLM spans supported their condition. See
+[REPORT.md](results/llm/REPORT.md) for the full results.
+
+The app and pipeline read cached results, so they need no API key. To run the LLM stages again, set
+`ANTHROPIC_API_KEY` in the environment or in `.env`. The `predict` stages count tokens before any paid call.
+
+```bash
+python -m src.llm.pilot run-predict
+python -m src.llm.notes predict
+```
+
+The code stops at a $1.00 spending cap. The project has spent $0.21, as recorded in
+`results/llm/spend.jsonl`. Running a stage again rewrites the committed files in `results/llm/`.
 
 ## Models
 
-<!-- Sam writes this section in S5.1. -->
+The guideline heads use the same frozen test split and labels. Macro F1 gives equal weight to the not-at-issue,
+FOR and AGAINST classes:
 
-The project compares a TF-IDF baseline, Legal-BERT and ModernBERT guideline heads. See the
-[model card](MODEL_CARD.md).
+| Guideline model | SEAD-4 macro F1 | Directive macro F1 | Unknown macro F1 |
+|---|---:|---:|---:|
+| TF-IDF baseline | 0.814 | 0.752 | 0.786 |
+| Legal-BERT 512 | 0.726 | 0.727 | 0.722 |
+| ModernBERT 2,048 | 0.828 | 0.790 | 0.824 |
+| ModernBERT 4,096 | 0.839 | 0.801 | 0.848 |
+
+ModernBERT 4,096 has the highest macro F1 of these four models in each regime. Its full class-level metrics,
+calibration and caveats are in [EVALUATION.md](EVALUATION.md) and the [model card](MODEL_CARD.md).
+
+The outcome comparison composes guideline predictions into an outcome (DENIED if any guideline is AGAINST)
+and compares that with a separately trained direct TF-IDF outcome model:
+
+| Overall test outcome model | Accuracy | Macro F1 |
+|---|---:|---:|
+| TF-IDF composed | 0.821 | 0.811 |
+| ModernBERT 4,096 composed, default cutoffs | 0.835 | 0.824 |
+| ModernBERT 4,096 composed, tuned cutoffs | 0.831 | 0.820 |
+| TF-IDF direct | 0.824 | 0.817 |
+
+The separate fine-tuned ModernBERT-4,096 mitigator head predicts cited Guideline F conditions; it is not used
+by the pipeline. Its test macro average precision, AUC and F1 are 0.936, 0.872 and 0.890. The word-count
+baseline is slightly higher on test average precision (0.943) and F1 (0.891). These scores measure agreement
+with parser-extracted condition citations, not whether a condition mitigated a concern. See
+[results/mitigator/README.md](results/mitigator/README.md).
 
 ## Evaluation
 
-<!-- Sam writes this section in S5.1. -->
+The manual label check found 76 of 79 stored labels correct: **96.2% accuracy**, with a 95% Wilson interval
+of 89.4% to 98.7%. This is a pooled audit, not a per-guideline accuracy estimate. Read the complete
+[evaluation](EVALUATION.md) and [model card](MODEL_CARD.md) for metrics, methods and limitations.
 
-See [EVALUATION.md](EVALUATION.md). The label check has not finished, so the accuracy of the labels is not
-measured yet.
+Headline results:
+
+| Measure | Result |
+|---|---|
+| ModernBERT 4,096 guideline accuracy / macro F1, SEAD-4 | 0.970 / 0.839 |
+| ModernBERT 4,096 guideline accuracy / macro F1, Directive | 0.967 / 0.801 |
+| ModernBERT 4,096 guideline accuracy / macro F1, unknown | 0.978 / 0.848 |
+| Composed ModernBERT 4,096 outcome accuracy / macro F1, default | 0.835 / 0.824 |
+| Fine-tuned mitigator macro AP / AUC / F1 | 0.936 / 0.872 / 0.890 |
+| Human-labelled retrieval P@5 / MRR | 0.480 / 0.601 |
+| Extractor hand-check precision / recall | 1.000 / 0.925 |
+| Traceability supported findings | 78 / 100 (78.0%) |
+| Final span resolution | 1,339 / 1,339 (100%) |
+| Frozen-split leakage baseline accuracy | 0.824 |
+
+The retrieval rule baseline scored P@5 0.356 and MRR 0.457. The mitigator word-count baseline scored macro
+average precision 0.943 and F1 0.891. The label-check accuracy above applies to the stored labels overall;
+it is not a correction factor for any model score.
 
 ## Retrieval
 
-<!-- Aryan writes this section in A4.1. -->
+Precedent search ([src/retrieval.py](src/retrieval.py) and [src/bm25.py](src/bm25.py)) indexes **24,238**
+qualified cases (`Challenge_Data/precedents_metadata.parquet`) and fuses two signals with **Reciprocal Rank
+Fusion** (`RRF`, `k=60`):
 
-Precedent search combines BM25 and dense search in [src/retrieval.py](src/retrieval.py) and
-[src/bm25.py](src/bm25.py).
+- **Dense search (`Challenge_Data/precedents.faiss`):** L2-normalized mean of `BAAI/bge-small-en-v1.5`
+  (`384`-d) paragraph embeddings over Findings of Fact (`IndexFlatIP`).
+- **BM25 (`Challenge_Data/precedents_bm25.pkl.gz`):** Okapi BM25 inverted index preserving docket numbers and
+  `AG ¶` citations.
+
+**Relevance rule & benchmark:** Fixed before labelling, a candidate precedent is relevant only when it is not
+the query case itself, shares at least one guideline with the query, and matches the query's `FOR` or `AGAINST`
+ruling on at least one shared guideline. On the 50-query stratified test set
+(`Challenge_Data/retrieval_queries_50.json`: 12 guidelines B–M, `26` AGAINST / `24` FOR; `39` `sead4`,
+`5` `directive`, `6` `unknown`), hybrid search achieves **Human P@5 = `0.480`** and
+**Human MRR = `0.601`** across 250 hand-labelled hits (`86.0%` agreement with the automatic rule; rule-only
+hybrid `0.356` / `0.457`, BM25 `0.376` / `0.526`, dense `0.316` / `0.394`). See
+[results/retrieval_eval.md](results/retrieval_eval.md).
+
+**Rebuilding & re-scoring:**
+
+```bash
+python -m src.retrieval --build      # rebuilds precedents.faiss and precedents_metadata.parquet
+python -c "from src.bm25 import BM25_INDEX_PATH, get_bm25_index; BM25_INDEX_PATH.unlink(missing_ok=True); get_bm25_index()"
+python -m src.query_set --eval       # benchmark dense, bm25, hybrid under the rule
+python -m src.query_set --score-labels Challenge_Data/retrieval_relevance_labels.csv
+```
 
 ## App and dashboard
 
@@ -128,20 +293,30 @@ The numbered-form claim holds. The cases file does not show that every unknown-r
 
 ## CI and tests
 
-<!-- Aryan writes this section in A4.1. -->
+[![CI](https://github.com/Break-Through-Tech/A3-Consulting-1A-adjudicative-guidelines-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/Break-Through-Tech/A3-Consulting-1A-adjudicative-guidelines-analyzer/actions/workflows/ci.yml)
 
-Run the tests with `pytest` after fitting the fallback heads. The
-[CI workflow](.github/workflows/ci.yml) runs pre-commit, `src.validate` and the tests.
+[GitHub Actions CI](.github/workflows/ci.yml) runs on Python `3.14` for every push and PR to `main`:
+1. `pre-commit run --all-files --show-diff-on-failure` (trailing whitespace, EOF newlines, YAML syntax,
+   large-file guard; `Challenge_Data/` and `results/` excluded)
+2. `python -m src.validate` (dataset schema, frozen-split balance, index checks, and condition/LLM-quote span
+   assertions)
+3. `python -m src.pipeline --fit-fallback` (trains the TF-IDF fallback heads into `runs/pipeline/`)
+4. `pytest` (runs the full test suite via [pytest.ini](pytest.ini) and [tests/_harness.py](tests/_harness.py))
+
+Run locally from the repo root:
+
+```bash
+python -m src.pipeline --fit-fallback
+pytest
+# or run a single suite directly:
+python tests/test_retrieval.py
+```
 
 ## Repository layout
-
-<!-- Sam writes this section. -->
 
 `src/` holds the library code, `app/` the Streamlit pages, `notebooks/` the numbered scripts and `tests/` the
 tests. `Challenge_Data/` holds the dataset and `results/` the committed outputs.
 
 ## Team
-
-<!-- Sam writes this section. -->
 
 Rashed Alsaidi, Aryan Sigdel, Brian Martinez Flores and Samriddhi Srivastava.

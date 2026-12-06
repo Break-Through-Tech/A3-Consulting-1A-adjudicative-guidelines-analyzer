@@ -3,6 +3,9 @@
 The composed recommendations use either TF-IDF or ModernBERT guideline heads:
 DENIED when at least one head predicts AGAINST, GRANTED otherwise.
 
+ModernBERT is evaluated with both the default 0.5 direction cutoff and the
+per-guideline cutoffs tuned on validation.
+
 The direct recommendation trains a separate TF-IDF + logistic outcome head.
 All methods are evaluated once on test and broken out by citation regime.
 """
@@ -34,6 +37,7 @@ from src.outcome_comparison import (
     compose_outcomes,
     outcome_metrics,
 )
+from src.schema import read_against_cutoffs
 
 TEXT_COL = "text_features"
 SPLITS = ("train", "val", "test")
@@ -173,16 +177,27 @@ def main() -> None:
     published_test = pd.read_parquet(heads_dir / "test_probabilities.parquet")
     with (heads_dir / "calibration.json").open(encoding="utf-8") as calibration_file:
         calibration = json.load(calibration_file)
-    modernbert_predictions = compose_published_heads(
+    at_issue_thresholds = {
+        code: float(calibration[code]["at_issue_threshold"])
+        for code in config.GUIDELINE_CODES
+    }
+    modernbert_predictions_0_5 = compose_published_heads(
         test_df["source_url"],
         published_test,
-        {
-            code: float(calibration[code]["at_issue_threshold"])
-            for code in config.GUIDELINE_CODES
-        },
+        at_issue_thresholds,
     )
-    test_df["composed_modernbert_4096_prediction"] = compose_outcomes(
-        modernbert_predictions
+    test_df["composed_modernbert_4096_0_5_prediction"] = compose_outcomes(
+        modernbert_predictions_0_5
+    )
+    against_cutoffs, _ = read_against_cutoffs(heads_dir)
+    modernbert_predictions_tuned = compose_published_heads(
+        test_df["source_url"],
+        published_test,
+        at_issue_thresholds,
+        against_cutoffs,
+    )
+    test_df["composed_modernbert_4096_tuned_prediction"] = compose_outcomes(
+        modernbert_predictions_tuned
     )
 
     direct_model = LogisticRegression(max_iter=1000, class_weight="balanced")
@@ -194,7 +209,8 @@ def main() -> None:
 
     comparison_rows: list[dict[str, object]] = []
     methods = (
-        ("composed_modernbert_4096", "composed_modernbert_4096_prediction"),
+        ("composed_modernbert_4096_0_5", "composed_modernbert_4096_0_5_prediction"),
+        ("composed_modernbert_4096_tuned", "composed_modernbert_4096_tuned_prediction"),
         ("composed_tfidf", "composed_tfidf_prediction"),
         ("direct_tfidf", "direct_tfidf_prediction"),
     )
