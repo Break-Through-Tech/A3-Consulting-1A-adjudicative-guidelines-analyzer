@@ -145,12 +145,17 @@ def main() -> None:
     denied = int((outcomes == "DENIED").sum())
     granted = int((outcomes == "GRANTED").sum())
     open_cases = int((outcomes == "Unresolved").sum())
+    other = total - denied - granted - open_cases
 
     one, two, three, four = st.columns(4)
     one.metric("Decisions in view", f"{total:,}")
-    two.metric("Denied", f"{denied / total:.0%}" if total else "—")
-    three.metric("Granted", f"{granted / total:.0%}" if total else "—")
-    four.metric("No outcome", f"{open_cases:,}")
+    two.metric("Denied", f"{denied / total:.0%}", help=f"{denied:,} decisions")
+    three.metric("Granted", f"{granted / total:.0%}", help=f"{granted:,} decisions")
+    four.metric("No outcome", f"{open_cases / total:.0%}", help=f"{open_cases:,} decisions")
+    st.caption(
+        f"Shares of every decision in view. Remanded or revoked: {other / total:.0%}, "
+        f"{other:,} decisions."
+    )
     if undated:
         st.caption(f"{undated:,} decisions in this tier and regime have no usable date, so they are not in the year range.")
 
@@ -164,11 +169,14 @@ def main() -> None:
     st.header("Outcomes")
     left, right = st.columns(2)
     with left:
-        st.altair_chart(
-            outcome_by(named, "guideline", list("ABCDEFGHIJKLM")),
-            width="stretch",
-        )
-        st.caption("By guideline. A decision that cites two guidelines is counted under both.")
+        if named.empty:
+            st.info("No decision in this filter lists a guideline, so there is no chart by guideline.")
+        else:
+            st.altair_chart(
+                outcome_by(named, "guideline", list("ABCDEFGHIJKLM")),
+                width="stretch",
+            )
+            st.caption("By guideline. A decision that cites two guidelines is counted under both.")
     with right:
         by_year = cases.dropna(subset=["year"])
         st.altair_chart(
@@ -257,6 +265,7 @@ def main() -> None:
 
     st.header("Before and after cleaning")
     st.caption(
+        "This section covers every decision in the corpus and ignores the sidebar filters. "
         "Stored values are what the old parser wrote. Cleaned values are what this project re-read. "
         "Both columns are on the same surviving decisions."
     )
