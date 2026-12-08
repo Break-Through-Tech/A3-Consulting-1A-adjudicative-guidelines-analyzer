@@ -342,7 +342,7 @@ def main() -> None:
         for first, items in grouped_conditions(document)
         if first.get("guideline") in guideline_filter
     ]
-    if document["conditions"] and not groups:
+    if document["conditions"] and guideline_filter and not groups:
         st.info("No cited condition is on a selected guideline.")
     for first, items in groups:
         found = "1 passage" if len(items) == 1 else f"{len(items)} passages"

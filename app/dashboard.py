@@ -53,7 +53,7 @@ OUTCOME_COLORS = {
     "Revoked": "#5c4a6a",
     "No final ruling": "#9a958c",
 }
-DIRECTION_COLORS = {"AGAINST": "#8c3a3a", "FOR": "#2c6e8a"}
+DIRECTION_COLORS = {"Against the person": "#8c3a3a", "For the person": "#2c6e8a"}
 
 
 @st.cache_data(show_spinner="Loading decisions…")
@@ -136,7 +136,7 @@ def main() -> None:
     st.write(
         "Counts of Defense Office of Hearings and Appeals decisions by guideline, "
         "decision year, and citation regime. The year is the date of the decision, "
-        "not the year in the docket number. FOR and AGAINST rates use only rulings "
+        "not the year in the docket number. For and against rates use only rulings "
         "that state a direction. Label tiers stay separate, and the last section "
         "compares the stored values with the cleaned ones."
     )
@@ -156,9 +156,9 @@ def main() -> None:
     one.metric("Decisions in view", f"{total:,}")
     two.metric("Denied", f"{denied / total:.0%}", help=f"{denied:,} decisions")
     three.metric("Granted", f"{granted / total:.0%}", help=f"{granted:,} decisions")
-    four.metric("No outcome", f"{open_cases / total:.0%}", help=f"{open_cases:,} decisions")
+    four.metric("No final ruling", f"{open_cases / total:.0%}", help=f"{open_cases:,} decisions")
     st.caption(
-        f"Shares of every decision in view. Remanded or revoked: {other / total:.0%}, "
+        f"Shares of every decision in view. Sent back or revoked: {other / total:.0%}, "
         f"{other:,} decisions."
     )
     if undated:
@@ -250,17 +250,18 @@ def main() -> None:
             .properties(height=180, title="Which rulebook the case was written under"),
             width="stretch",
         )
+        st.caption("SEAD-4 and Directive 5220.6 number the rules differently.")
 
-    st.header("FOR and AGAINST")
+    st.header("For and against the person")
     st.caption(
-        "Share of stated rulings that went AGAINST the applicant. "
+        "Share of stated rulings that went against the person. "
         "The count is rulings on that guideline, not every decision in the filter."
     )
     directions = direction_rates(view)
     directions = directions[directions["guideline"].isin(guideline_choice)]
     stated = directions[directions["stated"] > 0].copy()
     if stated.empty:
-        st.info("This tier does not record a FOR or AGAINST on any guideline.")
+        st.info("This tier does not record a for or against on any guideline.")
     else:
         long = stated.melt(
             id_vars=["guideline", "stated"],
@@ -268,7 +269,7 @@ def main() -> None:
             var_name="direction",
             value_name="rulings",
         )
-        long["direction"] = long["direction"].map({"for": "FOR", "against": "AGAINST"})
+        long["direction"] = long["direction"].map({"for": "For the person", "against": "Against the person"})
         chart = (
             alt.Chart(long)
             .mark_bar()
@@ -279,8 +280,8 @@ def main() -> None:
                     "direction:N",
                     title=None,
                     scale=alt.Scale(
-                        domain=["AGAINST", "FOR"],
-                        range=[DIRECTION_COLORS["AGAINST"], DIRECTION_COLORS["FOR"]],
+                        domain=["Against the person", "For the person"],
+                        range=[DIRECTION_COLORS["Against the person"], DIRECTION_COLORS["For the person"]],
                     ),
                 ),
                 tooltip=["guideline:N", "direction:N", "rulings:Q", "stated:Q"],
