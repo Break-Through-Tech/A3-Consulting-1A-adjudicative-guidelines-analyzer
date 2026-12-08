@@ -111,6 +111,21 @@ def apply_view(
     return view.loc[dated].copy(), undated
 
 
+def cases_with_guidelines(df: pd.DataFrame, codes: list[str]) -> pd.DataFrame:
+    """Decisions that list at least one of `codes`. An empty selection matches nothing.
+
+    Selecting every guideline letter leaves the frame unchanged, including
+    decisions that list no guideline. A narrower selection drops those.
+    """
+    wanted = set(codes)
+    if not wanted:
+        return df.iloc[0:0].copy()
+    if set(GUIDELINE_CODES) <= wanted:
+        return df
+    mask = df["guidelines"].map(lambda value: bool(wanted.intersection(as_codes(value))))
+    return df.loc[mask].copy()
+
+
 def outcome_label(value) -> str:
     if value in OUTCOMES:
         return str(value)
