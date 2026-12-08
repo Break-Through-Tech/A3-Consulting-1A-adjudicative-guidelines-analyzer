@@ -17,7 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import altair as alt
 import fitz
+import pandas as pd
 import streamlit as st
 
 from src import pipeline, schema
@@ -26,6 +28,8 @@ from src.analyzer_view import (
     condition_snippet,
     confidence,
     grouped_conditions,
+    guideline_visual_rows,
+    guidelines_for_codes,
     guidelines_to_show,
     load_documents,
     precedent_label,
@@ -49,6 +53,17 @@ NO_MODEL = (
     "online once so the BAAI/bge-small-en-v1.5 embedding model is cached."
 )
 STATUS_LABELS = {"NOT_AT_ISSUE": "Not at issue", "FOR": "FOR", "AGAINST": "AGAINST"}
+STATUS_COLORS = {
+    "Against the person": "#8c3a3a",
+    "For the person": "#2c6e8a",
+    "Not part of this case": "#9a958c",
+}
+STATUS_PLAIN = {
+    "AGAINST": "Against the person",
+    "FOR": "For the person",
+    "NOT_AT_ISSUE": "Not part of this case",
+}
+LETTERS = list("ABCDEFGHIJKLM")
 SOURCE_LABELS = {"rule": "Rule-based extractor", "llm": "Language-model quote, checked against the text"}
 LIVE = "live"
 
@@ -128,6 +143,88 @@ def guideline_lines(row: dict) -> tuple[str, str]:
     return status, f"{lead} {shares}"
 
 
+def _concern_label(row: pd.Series) -> str:
+    return f"{row['guideline']} · {row['name']}"
+
+
+def _chance_chart(rows: list[dict]) -> alt.Chart:
+    frame = pd.DataFrame(guideline_visual_rows(rows))
+    frame["concern"] = frame.apply(_concern_label, axis=1)
+    frame["call"] = frame["status"].map(STATUS_PLAIN)
+    order = frame["concern"].tolist()
+    top = max(1.0, float(frame["threshold"].max()))
+    bars = (
+        alt.Chart(frame)
+        .mark_bar(size=18)
+        .encode(
+            y=alt.Y("concern:N", title=None, sort=order),
+            x=alt.X(
+                "chance_at_issue:Q",
+                title="Chance this concern is part of the case",
+                scale=alt.Scale(domain=[0, top]),
+                axis=alt.Axis(format="%"),
+            ),
+            color=alt.Color(
+                "call:N",
+                title="Model's call",
+                scale=alt.Scale(domain=list(STATUS_COLORS), range=list(STATUS_COLORS.values())),
+            ),
+            tooltip=[
+                "concern:N",
+                "call:N",
+                alt.Tooltip("chance_at_issue:Q", title="Chance it is part of the case", format=".0%"),
+                alt.Tooltip("threshold:Q", title="It counts once it passes", format=".0%"),
+            ],
+        )
+    )
+    cutoff = (
+        alt.Chart(frame)
+        .mark_tick(color="#1a1a1a", thickness=2, size=22)
+        .encode(y=alt.Y("concern:N", sort=order), x="threshold:Q")
+    )
+    return (bars + cutoff).properties(
+        height=max(180, 42 * len(frame)),
+        title="Longer bar means the model is more sure this concern is in play. The tick is the cutoff.",
+    )
+
+
+def _direction_chart(rows: list[dict]) -> alt.Chart:
+    frame = pd.DataFrame(guideline_visual_rows(rows))
+    frame["concern"] = frame.apply(_concern_label, axis=1)
+    long = frame.melt(
+        id_vars=["concern"],
+        value_vars=["p_for", "p_against"],
+        var_name="direction",
+        value_name="probability",
+    )
+    long["direction"] = long["direction"].map({
+        "p_for": "For the person",
+        "p_against": "Against the person",
+    })
+    return (
+        alt.Chart(long)
+        .mark_bar()
+        .encode(
+            y=alt.Y("concern:N", title=None, sort=frame["concern"].tolist()),
+            x=alt.X("probability:Q", title="Chance", axis=alt.Axis(format="%")),
+            color=alt.Color(
+                "direction:N",
+                title=None,
+                scale=alt.Scale(
+                    domain=["Against the person", "For the person"],
+                    range=[STATUS_COLORS["Against the person"], STATUS_COLORS["For the person"]],
+                ),
+            ),
+            yOffset="direction:N",
+            tooltip=["concern:N", "direction:N", alt.Tooltip("probability:Q", format=".0%")],
+        )
+        .properties(
+            height=max(180, 56 * len(frame)),
+            title="For each concern, the chance it goes against the person or for them",
+        )
+    )
+
+
 def main() -> None:
     st.set_page_config(page_title="DOHA analyzer", layout="wide")
     st.markdown(
@@ -152,6 +249,7 @@ def main() -> None:
         format_func=lambda number: f"{number} · {labels[number]['case']['date'] or 'no date'}",
         on_change=_drop_live,
     )
+    guideline_filter = st.sidebar.multiselect("Guidelines", options=LETTERS, default=LETTERS)
     notice = st.sidebar.container()
 
     st.sidebar.header("Analyze a decision")
@@ -183,41 +281,50 @@ def main() -> None:
     model = document["provenance"].get("llm_model")
 
     st.title(case["case_number"] or "New decision")
-    st.write(
-        "The guidelines the heads put at issue, the conditions found in the text and similar precedents. "
-        "The prediction and the confidence come from the heads."
-    )
     for warning in document["provenance"].get("warnings", []):
         st.warning(warning)
-    heads_model = document["provenance"].get("heads_model")
-    if heads_model:
-        st.caption(f"Heads model: {heads_model}")
 
-    st.header("Case")
+    recommendation = document["recommendation"]
+    driven = ", ".join(recommendation["driven_by"]) or "none"
+    heads_model = document["provenance"].get("heads_model") or "—"
+    one, two, three, four = st.columns(4)
+    one.metric("Recommendation", recommendation["composed"])
+    two.metric("Driven by", driven)
+    three.metric("Regime", case["regime"] or "—")
+    four.metric("Heads", heads_model)
     parts = [
         case["case_number"] or "No case number found",
         case["date"] or "no date",
         case["regime"],
         case["split"] or "no split",
     ]
-    st.write(" · ".join(parts))
+    st.caption(" · ".join(parts))
+    st.caption(recommendation["rule"])
 
     show_all = st.toggle("Show all 13 guidelines", value=False)
-    shown = guidelines_to_show(document, show_all)
-    st.header("Guidelines at issue" if not show_all else "All guidelines")
-    if not shown:
-        st.info("The heads put no guideline at issue in this decision.")
-    for row in shown:
-        status, numbers = guideline_lines(row)
-        st.subheader(f"{row['code']} · {row['name']}")
-        st.write(status)
-        st.write(numbers)
-
-    recommendation = document["recommendation"]
-    driven = ", ".join(recommendation["driven_by"]) or "none"
-    st.header("Recommendation")
-    st.write(f"{recommendation['composed']}. Driven by {driven}.")
-    st.caption(recommendation["rule"])
+    shown = guidelines_for_codes(guidelines_to_show(document, show_all), guideline_filter)
+    st.header("Is this concern part of the case?" if not show_all else "All 13 concerns")
+    if not guideline_filter:
+        st.info("Pick at least one guideline in the sidebar.")
+    elif not shown:
+        st.info("None of the selected guidelines are at issue. Turn on all 13 to see the rest.")
+    else:
+        left, right = st.columns(2)
+        with left:
+            st.altair_chart(_chance_chart(shown), width="stretch")
+        with right:
+            st.altair_chart(_direction_chart(shown), width="stretch")
+        if any(row.get("model") == pipeline.FALLBACK_MODEL for row in shown):
+            st.caption(
+                "These chances come from the TF-IDF fallback heads, which are not calibrated."
+            )
+        cards = st.columns(min(len(shown), 4) or 1)
+        for index, row in enumerate(shown):
+            status, numbers = guideline_lines(row)
+            card = cards[index % len(cards)]
+            card.markdown(f"**{row['code']} · {row['name']}**")
+            card.write(status)
+            card.write(numbers)
 
     if model:
         st.caption(
@@ -230,7 +337,14 @@ def main() -> None:
     st.header("Conditions")
     if not document["conditions"]:
         st.info("No condition was found in this decision.")
-    for first, items in grouped_conditions(document):
+    groups = [
+        (first, items)
+        for first, items in grouped_conditions(document)
+        if first.get("guideline") in guideline_filter
+    ]
+    if document["conditions"] and not groups:
+        st.info("No cited condition is on a selected guideline.")
+    for first, items in groups:
         found = "1 passage" if len(items) == 1 else f"{len(items)} passages"
         st.subheader(f"{first['code']} · {first['kind']} · {found}")
         st.caption(first["text"])
@@ -253,15 +367,34 @@ def main() -> None:
     st.header("Precedents")
     if not document["precedents"]:
         st.info("No precedent was retrieved.")
+    else:
+        scores = pd.DataFrame([
+            {"case": item["case_number"], "rank": rank, "score": item["score"], "outcome": item["outcome"]}
+            for rank, item in enumerate(document["precedents"], start=1)
+        ])
+        st.altair_chart(
+            alt.Chart(scores)
+            .mark_bar(color="#1f4e3d")
+            .encode(
+                x=alt.X("score:Q", title="Rank-fusion score"),
+                y=alt.Y("case:N", title=None, sort=list(scores["case"])),
+                tooltip=["rank:Q", "case:N", alt.Tooltip("score:Q", format=".3f"), "outcome:N"],
+            )
+            .properties(
+                height=max(140, 32 * len(scores)),
+                title="Closer past cases score higher. The number is a match score, not a percent.",
+            ),
+            width="stretch",
+        )
     for rank, item in enumerate(document["precedents"], start=1):
         guidelines = ", ".join(item["guidelines"]) or "none"
-        st.markdown(f"[{item['case_number']}]({item['source_url']})")
-        st.write(
-            f"{precedent_label(rank, item['score'])} "
-            f"{item['outcome']} · guidelines {guidelines}"
+        st.markdown(
+            f"[{item['case_number']}]({item['source_url']}) · "
+            f"{precedent_label(rank, item['score'])} {item['outcome']} · {guidelines}"
         )
         if item["note"]:
-            st.write(item["note"])
+            with st.expander("Similarity note"):
+                st.write(item["note"])
 
     st.header("Rationale")
     rationale = document["rationale"]

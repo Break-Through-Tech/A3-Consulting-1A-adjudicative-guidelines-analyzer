@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pandas as pd
 from _harness import run_module
 
+from src.config import GUIDELINE_CODES
 from src.dashboard_data import (
     apply_view,
     cases_with_guidelines,
@@ -112,6 +113,8 @@ def test_guideline_filter_keeps_cases_that_list_one_selected_letter():
     kept = cases_with_guidelines(df, ["F", "A"])
     assert [list(codes) for codes in kept["guidelines"]] == [["F"], ["A", "B"]]
     assert cases_with_guidelines(df, []).empty
+    every = cases_with_guidelines(df, list(GUIDELINE_CODES))
+    assert [list(codes) for codes in every["guidelines"]] == [["F"], ["A", "B"], ["B"], []]
 
 
 def test_cleaning_comparison_uses_the_stored_columns():
