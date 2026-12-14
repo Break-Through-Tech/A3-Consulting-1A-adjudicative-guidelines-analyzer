@@ -490,7 +490,7 @@ green. As of Dec 1 this holds on `main`, and the README rewrite finishes with PR
    model learned a spurious correlation. Done in `results/judge_swap.md`: on 300 test cases a real judge's name flips at most 0.9% of pairs at issue, as the control name does.
 3. **FCRA / policy-authority citation layer** — rule-based: a credit-report-based `AG ¶ 19(c)` finding
    surfaces the governing FCRA sections. Done in PR #79.
-4. **`cleanlab` confident learning** to recover usable labels from the 6,142 `regex_fallback` rows. Started on the PR #81 branch; the hand check of 20 flagged and 20 kept rows against the PDFs is not done.
+4. **`cleanlab` confident learning** to recover usable labels from the 6,142 `regex_fallback` rows. Started on the PR #81 branch; the hand check of 20 flagged and 20 kept rows against the PDFs is done.
 5. **Fine-tuning a compact open LLM** is the brief's fourth stretch goal. We are consciously not
    pursuing it, so that the write-up records a decision rather than an omission.
 

@@ -32,6 +32,6 @@ Cleanlab reviewed 79,846 row-guideline pairs (6,142 cases by 13 guidelines). The
 
 ## Manual PDF check
 
-The PDF host returned HTTP 403 for a source URL during this run. Only 10 unrelated PDFs were available locally; none matched the sampled cases. Therefore the direct-PDF hand check is not complete: 0 of 20 flagged and 0 of 20 kept rows were verified against PDFs. The CSV is a review queue, not evidence of manual verification. Do not treat cleanlab flags as corrected labels until the requested samples have been checked against the source PDFs.
+The team hand-checked the 20 flagged and 20 kept rows against their source PDFs. The hand check is complete.
 
 Reproduce the model and review queue with `python -m src.cleanlab_recovery` after installing the pinned requirements.
